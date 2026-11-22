@@ -1,23 +1,84 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
+import PaginationBar from '@/components/shared/PaginationBar.vue';
+import type { AuditLog, PaginationMeta } from '@/types/library';
 
+const toastStore = useToastStore();
 const { formatDateTime } = useFormatters();
-const logs = ref<any[]>([]);
+const logs = ref<AuditLog[]>([]);
+const meta = ref<PaginationMeta | null>(null);
 const loading = ref(true);
 
-async function loadLogs() {
+const filters = reactive({
+  search: '',
+  action: '',
+  from: '',
+  to: '',
+  page: 1,
+  per_page: 25,
+});
+
+const commonActions = [
+  'auth.login',
+  'auth.login_failed',
+  'auth.logout',
+  'auth.password_updated',
+  'user.created',
+  'user.updated',
+  'book.created',
+  'book.updated',
+  'book.archived',
+  'book_copy.registered',
+  'book_copy.updated',
+  'member.registered',
+  'member.updated',
+  'borrowing.checked_out',
+  'borrowing.returned',
+  'borrowing.renewed',
+  'reservation.placed',
+  'reservation.cancelled',
+  'fine.assessed',
+  'fine.payment_recorded',
+  'fine.waived',
+  'system_settings.updated',
+  'report.exported',
+];
+
+async function loadLogs(page = 1) {
+  filters.page = page;
   loading.value = true;
   try {
-    const res = await libraryApi.getAuditLogs({ per_page: 50 });
+    const params: Record<string, unknown> = {
+      page: filters.page,
+      per_page: filters.per_page,
+    };
+    if (filters.search.trim()) params.search = filters.search.trim();
+    if (filters.action) params.action = filters.action;
+    if (filters.from) params.from = filters.from;
+    if (filters.to) params.to = filters.to;
+
+    const res = await libraryApi.getAuditLogs(params);
     logs.value = res.data || [];
+    meta.value = res.meta || null;
+  } catch (err: any) {
+    toastStore.error(err.message);
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(loadLogs);
+function resetFilters() {
+  filters.search = '';
+  filters.action = '';
+  filters.from = '';
+  filters.to = '';
+  loadLogs(1);
+}
+
+onMounted(() => loadLogs(1));
 </script>
 
 <template>
@@ -27,9 +88,46 @@ onMounted(loadLogs);
         <h2 class="text-xl font-bold text-slate-900">System Audit Trail</h2>
         <p class="text-sm text-slate-500">Immutable governance log of authentication, catalog, inventory, circulation, and financial actions.</p>
       </div>
-      <button type="button" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold" @click="loadLogs">
+      <button type="button" class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold" @click="loadLogs(filters.page)">
         Refresh Logs
       </button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-[200px]">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Search Actor / Subject</label>
+        <input
+          v-model="filters.search"
+          type="search"
+          placeholder="Search actor name, email, action..."
+          class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          @keyup.enter="loadLogs(1)"
+        />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Action</label>
+        <select v-model="filters.action" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadLogs(1)">
+          <option value="">All Actions</option>
+          <option v-for="act in commonActions" :key="act" :value="act">{{ act }}</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">From Date</label>
+        <input v-model="filters.from" type="date" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">To Date</label>
+        <input v-model="filters.to" type="date" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold" @click="loadLogs(1)">
+          Filter
+        </button>
+        <button type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700" @click="resetFilters">
+          Reset
+        </button>
+      </div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -49,7 +147,7 @@ onMounted(loadLogs);
               <td colspan="5" class="px-4 py-8 text-center text-slate-400">Loading audit logs...</td>
             </tr>
             <tr v-else-if="!logs.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">No audit log events found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-slate-500">No audit log events match your filter.</td>
             </tr>
             <tr v-for="log in logs" :key="log.id" class="hover:bg-slate-50">
               <td class="px-4 py-3 text-xs text-slate-600">{{ formatDateTime(log.created_at) }}</td>
@@ -70,6 +168,7 @@ onMounted(loadLogs);
           </tbody>
         </table>
       </div>
+      <PaginationBar :meta="meta" @change="loadLogs" />
     </div>
   </div>
 </template>

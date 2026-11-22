@@ -9,7 +9,7 @@ use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class MemberService
 {
@@ -27,15 +27,17 @@ class MemberService
             );
 
             $fullName = trim("{$data['first_name']} {$data['last_name']}");
+            $rawPassword = ! empty($data['password']) ? (string) $data['password'] : Str::password(16);
 
             $user = User::create([
                 'role_id' => $memberRole->id,
                 'name' => $fullName,
                 'email' => $data['email'],
                 'status' => UserStatus::Active,
-                'password' => Hash::make((string) ($data['password'] ?? 'password123')),
-                'email_verified_at' => now(),
+                'password' => $rawPassword,
             ]);
+
+            $user->forceFill(['email_verified_at' => now()])->save();
 
             $memberNumber = $data['member_number'] ?? sprintf('MBR-%s-%04d', now()->format('Y'), $user->id);
 
@@ -87,6 +89,8 @@ class MemberService
 
             $member->update($memberFields);
 
+            $member->loadMissing('user');
+
             if ($member->user) {
                 $userUpdates = [];
                 if (isset($data['first_name']) || isset($data['last_name'])) {
@@ -107,6 +111,10 @@ class MemberService
 
                 if (! empty($userUpdates)) {
                     $member->user->update($userUpdates);
+
+                    if (isset($userUpdates['status']) && $userUpdates['status'] !== UserStatus::Active) {
+                        $member->user->tokens()->delete();
+                    }
                 }
             }
 

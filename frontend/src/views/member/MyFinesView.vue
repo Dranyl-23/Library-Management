@@ -1,21 +1,32 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import PaginationBar from '@/components/shared/PaginationBar.vue';
+import type { Fine, PaginationMeta } from '@/types/library';
 
+const toastStore = useToastStore();
 const { formatCurrency, formatDateTime } = useFormatters();
-const fines = ref<any[]>([]);
+const fines = ref<Fine[]>([]);
+const meta = ref<PaginationMeta | null>(null);
 const loading = ref(true);
 
-onMounted(async () => {
+async function loadFines(page = 1) {
+  loading.value = true;
   try {
-    const res = await libraryApi.getFines();
+    const res = await libraryApi.getFines({ page });
     fines.value = res.data || [];
+    meta.value = res.meta || null;
+  } catch (err: any) {
+    toastStore.error(err.message);
   } finally {
     loading.value = false;
   }
-});
+}
+
+onMounted(() => loadFines(1));
 </script>
 
 <template>
@@ -33,7 +44,7 @@ onMounted(async () => {
               <th class="px-4 py-3">Book & Reason</th>
               <th class="px-4 py-3">Assessed Date</th>
               <th class="px-4 py-3">Total Fine</th>
-              <th class="px-4 py-3">Paid</th>
+              <th class="px-4 py-3">Paid & Receipts</th>
               <th class="px-4 py-3">Balance Due</th>
               <th class="px-4 py-3">Status</th>
             </tr>
@@ -52,13 +63,19 @@ onMounted(async () => {
               </td>
               <td class="px-4 py-3 text-xs text-slate-600">{{ formatDateTime(f.assessed_at) }}</td>
               <td class="px-4 py-3 font-medium text-slate-900">{{ formatCurrency(f.amount) }}</td>
-              <td class="px-4 py-3 text-emerald-700 font-medium">{{ formatCurrency(f.paid_amount) }}</td>
+              <td class="px-4 py-3">
+                <div class="text-emerald-700 font-medium">{{ formatCurrency(f.paid_amount) }}</div>
+                <div v-for="p in f.payments || []" :key="p.id" class="text-[11px] font-mono text-slate-500 mt-0.5">
+                  {{ p.reference_number || 'Receipt #' + p.id }} • {{ formatCurrency(p.amount) }} ({{ p.method }})
+                </div>
+              </td>
               <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
               <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
             </tr>
           </tbody>
         </table>
       </div>
+      <PaginationBar :meta="meta" @change="loadFines" />
     </div>
   </div>
 </template>

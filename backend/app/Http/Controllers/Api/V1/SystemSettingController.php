@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\UpdateSystemSettingsRequest;
 use App\Models\SystemSetting;
 use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SystemSettingController extends Controller
 {
@@ -19,32 +20,47 @@ class SystemSettingController extends Controller
         ]);
     }
 
-    public function update(Request $request): JsonResponse
+    public function update(UpdateSystemSettingsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'settings' => ['required', 'array'],
-            'settings.*.setting_key' => ['required', 'string', 'max:100'],
-            'settings.*.value' => ['required'],
-        ]);
+        $validated = $request->validated();
 
-        $updated = [];
-        foreach ($validated['settings'] as $item) {
-            $setting = SystemSetting::updateOrCreate(
-                ['setting_key' => $item['setting_key']],
-                [
-                    'setting_value' => ['value' => $item['value']],
-                    'updated_by' => $request->user()?->id,
-                ]
+        $updated = DB::transaction(function () use ($validated, $request): array {
+            $keys = array_column($validated['settings'], 'setting_key');
+            $existing = SystemSetting::query()
+                ->whereIn('setting_key', $keys)
+                ->get()
+                ->keyBy('setting_key');
+
+            $beforeSnapshot = [];
+            $afterSnapshot = [];
+            $records = [];
+
+            foreach ($validated['settings'] as $item) {
+                $key = $item['setting_key'];
+                $beforeSnapshot[$key] = $existing->get($key)?->setting_value['value'] ?? config("library.policies.{$key}");
+
+                $setting = SystemSetting::updateOrCreate(
+                    ['setting_key' => $key],
+                    [
+                        'setting_value' => ['value' => $item['value']],
+                        'updated_by' => $request->user()?->id,
+                    ]
+                );
+
+                $afterSnapshot[$key] = $item['value'];
+                $records[] = $setting;
+            }
+
+            $this->auditLogService->record(
+                actor: $request->user(),
+                action: 'system_settings.updated',
+                subjectType: SystemSetting::class,
+                before: $beforeSnapshot,
+                after: $afterSnapshot,
             );
-            $updated[] = $setting;
-        }
 
-        $this->auditLogService->record(
-            actor: $request->user(),
-            action: 'system_settings.updated',
-            subjectType: SystemSetting::class,
-            after: ['count' => count($updated)],
-        );
+            return $records;
+        });
 
         return response()->json(['data' => $updated]);
     }

@@ -52,16 +52,18 @@ class ReservationController extends Controller
         Gate::authorize('create', Reservation::class);
 
         $validated = $request->validated();
+
+        /** @var User $user */
         $user = $request->user();
 
         // Members can only place reservations for their own member record
-        if ($user && $user->isMember()) {
+        if ($user->isMember()) {
             if (isset($validated['member_id']) && (int) $validated['member_id'] !== (int) $user->member?->id) {
                 abort(403, 'You may only place reservations for your own account.');
             }
             $memberId = $user->member?->id;
         } else {
-            $memberId = $validated['member_id'] ?? $user?->member?->id;
+            $memberId = $validated['member_id'] ?? $user->member?->id;
         }
 
         $member = Member::findOrFail($memberId);
@@ -76,7 +78,9 @@ class ReservationController extends Controller
     {
         Gate::authorize('cancel', $reservation);
 
-        $actor = $request->user() ?? User::firstOrFail();
+        /** @var User $actor */
+        $actor = $request->user();
+
         $cancelled = $this->reservationService->cancelReservation($reservation, $actor);
 
         return new ReservationResource($cancelled);
@@ -90,7 +94,9 @@ class ReservationController extends Controller
             'copy_id' => ['nullable', 'integer', 'exists:book_copies,id'],
         ]);
 
-        $staff = $request->user() ?? User::firstOrFail();
+        /** @var User $staff */
+        $staff = $request->user();
+
         $copy = isset($validated['copy_id']) ? BookCopy::findOrFail($validated['copy_id']) : null;
 
         $borrowing = $this->reservationService->fulfillReservation($reservation, $staff, $copy);

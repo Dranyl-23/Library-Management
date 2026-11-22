@@ -10,8 +10,8 @@ use App\Models\User;
 use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -65,12 +65,14 @@ class AuthController extends Controller
             ], 403);
         }
 
-        if ($request->hasSession()) {
-            Auth::guard('web')->login($user);
-            $request->session()->regenerate();
-        }
+        $expirationMinutes = config('sanctum.expiration');
+        $expiresAt = is_numeric($expirationMinutes) ? now()->addMinutes((int) $expirationMinutes) : null;
 
-        $tokenResult = $user->createToken($validated['device_name'] ?? 'vue-spa');
+        $tokenResult = $user->createToken(
+            name: $validated['device_name'] ?? 'vue-spa',
+            abilities: ['*'],
+            expiresAt: $expiresAt,
+        );
 
         $this->auditLogService->record(
             actor: $user,
@@ -84,6 +86,7 @@ class AuthController extends Controller
             'data' => [
                 'user' => new UserResource($user),
                 'token' => $tokenResult->plainTextToken,
+                'expires_at' => $expiresAt?->toIso8601String(),
             ],
         ]);
     }
@@ -100,8 +103,9 @@ class AuthController extends Controller
         $user = $request->user();
 
         if ($user) {
-            if ($user->currentAccessToken()) {
-                $user->currentAccessToken()->delete();
+            $currentToken = $user->currentAccessToken();
+            if ($currentToken instanceof PersonalAccessToken) {
+                $currentToken->delete();
             } else {
                 $user->tokens()->delete();
             }
@@ -112,12 +116,6 @@ class AuthController extends Controller
                 subjectType: User::class,
                 subjectId: $user->id,
             );
-        }
-
-        if ($request->hasSession()) {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
         }
 
         return response()->json(null, 204);
@@ -143,8 +141,14 @@ class AuthController extends Controller
         }
 
         $user->update([
-            'password' => Hash::make($validated['password']),
+            'password' => $validated['password'],
         ]);
+
+        // Revoke all other active sessions/tokens after a password change
+        $currentToken = $user->currentAccessToken();
+        if ($currentToken instanceof PersonalAccessToken) {
+            $user->tokens()->whereKeyNot($currentToken->getKey())->delete();
+        }
 
         $this->auditLogService->record(
             actor: $user,

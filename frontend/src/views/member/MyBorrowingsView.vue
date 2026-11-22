@@ -4,20 +4,26 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import PaginationBar from '@/components/shared/PaginationBar.vue';
+import type { Borrowing, PaginationMeta } from '@/types/library';
 
 const toastStore = useToastStore();
 const { formatDateTime } = useFormatters();
 
-const tab = ref('active');
-const loans = ref<any[]>([]);
+const tab = ref<'active' | 'history'>('active');
+const loans = ref<Borrowing[]>([]);
+const meta = ref<PaginationMeta | null>(null);
+const page = ref(1);
 const loading = ref(true);
 
-async function loadLoans() {
+async function loadLoans(targetPage = 1) {
+  page.value = targetPage;
   loading.value = true;
   try {
-    const params = tab.value === 'active' ? { status: 'active' } : {};
+    const params = tab.value === 'active' ? { status: 'open', page: targetPage } : { page: targetPage };
     const res = await libraryApi.getBorrowings(params);
     loans.value = res.data || [];
+    meta.value = res.meta || null;
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
@@ -25,17 +31,17 @@ async function loadLoans() {
   }
 }
 
-async function handleRenew(loan: any) {
+async function handleRenew(loan: Borrowing) {
   try {
     await libraryApi.renewBorrowing(loan.id);
     toastStore.success('Loan renewed successfully.');
-    await loadLoans();
+    await loadLoans(page.value);
   } catch (err: any) {
     toastStore.error(err.message);
   }
 }
 
-onMounted(loadLoans);
+onMounted(() => loadLoans(1));
 </script>
 
 <template>
@@ -43,22 +49,22 @@ onMounted(loadLoans);
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-slate-900">My Borrowings & Borrowing History</h2>
-        <p class="text-sm text-slate-500">Track active book loans, check due dates, request eligible renewals, and view past returns.</p>
+        <p class="text-sm text-slate-500">Track active and overdue book loans, check due dates, request eligible renewals, and view past returns.</p>
       </div>
       <div class="inline-flex rounded-lg border border-slate-300 bg-white p-1">
         <button
           type="button"
           class="px-3 py-1.5 rounded-md text-xs font-semibold"
           :class="tab === 'active' ? 'bg-[#991B1B] text-white' : 'text-slate-600'"
-          @click="tab = 'active'; loadLoans()"
+          @click="tab = 'active'; loadLoans(1)"
         >
-          Active Loans
+          Active & Overdue
         </button>
         <button
           type="button"
           class="px-3 py-1.5 rounded-md text-xs font-semibold"
           :class="tab === 'history' ? 'bg-[#991B1B] text-white' : 'text-slate-600'"
-          @click="tab = 'history'; loadLoans()"
+          @click="tab = 'history'; loadLoans(1)"
         >
           Complete History
         </button>
@@ -109,6 +115,7 @@ onMounted(loadLoans);
           </tbody>
         </table>
       </div>
+      <PaginationBar :meta="meta" @change="loadLoans" />
     </div>
   </div>
 </template>

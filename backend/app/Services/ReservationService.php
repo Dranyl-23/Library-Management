@@ -25,7 +25,7 @@ class ReservationService
     public function placeReservation(Member $member, Book $book, ?User $actor = null): Reservation
     {
         return DB::transaction(function () use ($member, $book, $actor): Reservation {
-            $lockedMember = Member::whereKey($member->id)->lockForUpdate()->firstOrFail();
+            $lockedMember = Member::with('user')->whereKey($member->id)->lockForUpdate()->firstOrFail();
 
             if (! $lockedMember->isActive() || ($lockedMember->user && ! $lockedMember->user->isActive())) {
                 throw new DomainException(
@@ -178,13 +178,21 @@ class ReservationService
     public function fulfillReservation(Reservation $reservation, User $staff, ?BookCopy $copy = null): Borrowing
     {
         return DB::transaction(function () use ($reservation, $staff, $copy): Borrowing {
-            $lockedReservation = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
+            $lockedReservation = Reservation::with('member')->whereKey($reservation->id)->lockForUpdate()->firstOrFail();
 
             if (! in_array($lockedReservation->status, [ReservationStatus::Pending, ReservationStatus::ReadyForPickup], true)) {
                 throw new DomainException(
                     message: 'Only active reservations can be fulfilled.',
                     errorCode: 'RESERVATION_NOT_ACTIVE',
                     statusCode: 409,
+                );
+            }
+
+            if ($copy !== null && $copy->book_id !== $lockedReservation->book_id) {
+                throw new DomainException(
+                    message: 'The selected physical copy does not belong to the reserved book title.',
+                    errorCode: 'COPY_BOOK_MISMATCH',
+                    statusCode: 422,
                 );
             }
 

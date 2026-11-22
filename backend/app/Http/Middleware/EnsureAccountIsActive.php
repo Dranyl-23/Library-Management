@@ -6,6 +6,7 @@ use App\Enums\MembershipStatus;
 use App\Enums\UserStatus;
 use Closure;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAccountIsActive
@@ -22,7 +23,10 @@ class EnsureAccountIsActive
         }
 
         if ($user->status !== UserStatus::Active) {
-            $user->currentAccessToken()?->delete();
+            $token = $user->currentAccessToken();
+            if ($token instanceof PersonalAccessToken) {
+                $token->delete();
+            }
 
             return response()->json([
                 'message' => 'Your user account is inactive or suspended.',
@@ -30,7 +34,14 @@ class EnsureAccountIsActive
             ], 403);
         }
 
+        $user->loadMissing(['role', 'member']);
+
         if ($user->isMember() && $user->member && in_array($user->member->membership_status, [MembershipStatus::Inactive, MembershipStatus::Suspended], true)) {
+            $token = $user->currentAccessToken();
+            if ($token instanceof PersonalAccessToken) {
+                $token->delete();
+            }
+
             return response()->json([
                 'message' => 'Your library membership is currently inactive or suspended.',
                 'error_code' => 'MEMBERSHIP_INACTIVE',

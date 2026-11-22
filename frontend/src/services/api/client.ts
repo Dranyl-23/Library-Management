@@ -3,6 +3,13 @@ import type { NormalizedApiError } from '@/types/library';
 
 const AUTH_TOKEN_KEY = 'lms_auth_token';
 
+type UnauthorizedHandler = () => void;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function registerUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+    unauthorizedHandler = handler;
+}
+
 export function getStoredAuthToken(): string | null {
     return sessionStorage.getItem(AUTH_TOKEN_KEY);
 }
@@ -17,8 +24,6 @@ export function setStoredAuthToken(token: string | null): void {
 
 const apiClient: AxiosInstance = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
-    withCredentials: true,
-    withXSRFToken: true,
     timeout: 15000,
     headers: {
         Accept: 'application/json',
@@ -40,9 +45,14 @@ apiClient.interceptors.response.use(
     (error: AxiosError<{ message?: string; error_code?: string; errors?: Record<string, string[]> }>) => {
         const status = error.response?.status;
         const data = error.response?.data || {};
+        const requestUrl = error.config?.url || '';
 
         if (status === 401) {
+            const hadToken = Boolean(getStoredAuthToken());
             setStoredAuthToken(null);
+            if (hadToken && !requestUrl.includes('/auth/login') && unauthorizedHandler) {
+                unauthorizedHandler();
+            }
         }
 
         const normalizedError: NormalizedApiError = new Error(

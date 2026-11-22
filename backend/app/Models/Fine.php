@@ -75,6 +75,14 @@ class Fine extends Model
 
     public function totalPaidAmount(): string
     {
+        if ($this->relationLoaded('payments')) {
+            $paidCents = $this->payments
+                ->filter(fn (Payment $payment): bool => $payment->status === PaymentStatus::Completed)
+                ->sum(fn (Payment $payment): int => (int) round(((float) $payment->amount) * 100));
+
+            return number_format($paidCents / 100, 2, '.', '');
+        }
+
         $paid = $this->payments()
             ->where('status', PaymentStatus::Completed)
             ->sum('amount');
@@ -88,8 +96,10 @@ class Fine extends Model
             return '0.00';
         }
 
-        $remaining = max(0, (float) $this->amount - (float) $this->totalPaidAmount());
+        $amountCents = (int) round(((float) $this->amount) * 100);
+        $paidCents = (int) round(((float) $this->totalPaidAmount()) * 100);
+        $remainingCents = max(0, $amountCents - $paidCents);
 
-        return number_format($remaining, 2, '.', '');
+        return number_format($remainingCents / 100, 2, '.', '');
     }
 }

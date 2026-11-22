@@ -4,17 +4,26 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import PaginationBar from '@/components/shared/PaginationBar.vue';
+import type { PaginationMeta, Reservation } from '@/types/library';
 
 const toastStore = useToastStore();
 const { formatDateTime } = useFormatters();
-const reservations = ref<any[]>([]);
+const reservations = ref<Reservation[]>([]);
+const meta = ref<PaginationMeta | null>(null);
+const page = ref(1);
 const loading = ref(true);
+const cancelTarget = ref<Reservation | null>(null);
+const cancelling = ref(false);
 
-async function loadReservations() {
+async function loadReservations(targetPage = 1) {
+  page.value = targetPage;
   loading.value = true;
   try {
-    const res = await libraryApi.getReservations();
+    const res = await libraryApi.getReservations({ page: targetPage });
     reservations.value = res.data || [];
+    meta.value = res.meta || null;
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
@@ -22,17 +31,22 @@ async function loadReservations() {
   }
 }
 
-async function handleCancel(item: any) {
+async function confirmCancel() {
+  if (!cancelTarget.value) return;
+  cancelling.value = true;
   try {
-    await libraryApi.cancelReservation(item.id);
+    await libraryApi.cancelReservation(cancelTarget.value.id);
     toastStore.success('Reservation cancelled.');
-    await loadReservations();
+    cancelTarget.value = null;
+    await loadReservations(page.value);
   } catch (err: any) {
     toastStore.error(err.message);
+  } finally {
+    cancelling.value = false;
   }
 }
 
-onMounted(loadReservations);
+onMounted(() => loadReservations(1));
 </script>
 
 <template>
@@ -81,7 +95,7 @@ onMounted(loadReservations);
                   v-if="r.status === 'pending' || r.status === 'ready_for_pickup'"
                   type="button"
                   class="rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold"
-                  @click="handleCancel(r)"
+                  @click="cancelTarget = r"
                 >
                   Cancel
                 </button>
@@ -90,6 +104,17 @@ onMounted(loadReservations);
           </tbody>
         </table>
       </div>
+      <PaginationBar :meta="meta" @change="loadReservations" />
     </div>
+
+    <ConfirmDialog
+      :open="Boolean(cancelTarget)"
+      title="Cancel Reservation"
+      :message="`Cancel your reservation for &quot;${cancelTarget?.book?.title || 'this book'}&quot;? You will lose your current queue position.`"
+      confirm-label="Cancel Reservation"
+      :loading="cancelling"
+      @confirm="confirmCancel"
+      @cancel="cancelTarget = null"
+    />
   </div>
 </template>

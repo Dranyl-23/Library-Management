@@ -17,6 +17,11 @@ class FinePolicy
         return $user->isStaff() || ($user->isMember() && $fine->member_id === $user->member?->id);
     }
 
+    public function assess(User $user): bool
+    {
+        return $user->isStaff();
+    }
+
     public function recordPayment(User $user): bool
     {
         return $user->isStaff();

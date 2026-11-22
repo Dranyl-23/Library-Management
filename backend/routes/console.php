@@ -21,3 +21,4 @@ Artisan::command('library:process-circulation', function (
 })->purpose('Mark overdue loans and expire uncollected reservation holds');
 
 Schedule::command('library:process-circulation')->hourly()->withoutOverlapping();
+Schedule::command('sanctum:prune-expired --hours=24')->daily();

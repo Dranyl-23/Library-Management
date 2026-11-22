@@ -4,6 +4,7 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const toastStore = useToastStore();
@@ -13,6 +14,8 @@ const reservations = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
 const filters = reactive({ status: '', page: 1 });
+const cancelTarget = ref<any>(null);
+const cancelling = ref(false);
 
 async function loadReservations(page = 1) {
   filters.page = page;
@@ -38,13 +41,22 @@ async function handleFulfill(resItem: any) {
   }
 }
 
-async function handleCancel(resItem: any) {
+function requestCancel(resItem: any) {
+  cancelTarget.value = resItem;
+}
+
+async function confirmCancel() {
+  if (!cancelTarget.value) return;
+  cancelling.value = true;
   try {
-    await libraryApi.cancelReservation(resItem.id);
+    await libraryApi.cancelReservation(cancelTarget.value.id);
     toastStore.success('Reservation cancelled and queue updated.');
+    cancelTarget.value = null;
     await loadReservations(filters.page);
   } catch (err: any) {
     toastStore.error(err.message);
+  } finally {
+    cancelling.value = false;
   }
 }
 
@@ -117,7 +129,7 @@ onMounted(() => loadReservations(1));
                   <button
                     type="button"
                     class="rounded-md border border-rose-300 text-rose-700 hover:bg-rose-50 px-2.5 py-1 text-xs font-semibold"
-                    @click="handleCancel(r)"
+                    @click="requestCancel(r)"
                   >
                     Cancel
                   </button>
@@ -129,5 +141,15 @@ onMounted(() => loadReservations(1));
       </div>
       <PaginationBar :meta="meta" @change="loadReservations" />
     </div>
+
+    <ConfirmDialog
+      :open="Boolean(cancelTarget)"
+      title="Cancel Reservation"
+      :message="`Cancel reservation for ${cancelTarget?.member?.full_name || 'this member'} on &quot;${cancelTarget?.book?.title || 'this book'}&quot;? Any held copy will be released or reassigned to the next member in queue.`"
+      confirm-label="Cancel Reservation"
+      :loading="cancelling"
+      @confirm="confirmCancel"
+      @cancel="cancelTarget = null"
+    />
   </div>
 </template>

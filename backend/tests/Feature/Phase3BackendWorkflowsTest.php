@@ -11,7 +11,6 @@ use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Member;
 use App\Models\User;
-use App\Services\CatalogService;
 use App\Services\CirculationService;
 use App\Services\FinePaymentService;
 use App\Services\MemberService;

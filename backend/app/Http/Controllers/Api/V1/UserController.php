@@ -13,7 +13,7 @@ use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -47,22 +47,27 @@ class UserController extends Controller
     {
         $validated = $request->validated();
 
-        $user = User::create([
-            'role_id' => $validated['role_id'],
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'status' => $validated['status'] ?? UserStatus::Active,
-            'email_verified_at' => now(),
-        ]);
+        $user = DB::transaction(function () use ($validated, $request): User {
+            $user = User::create([
+                'role_id' => $validated['role_id'],
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'status' => $validated['status'] ?? UserStatus::Active,
+            ]);
 
-        $this->auditLogService->record(
-            actor: $request->user(),
-            action: 'user.created',
-            subjectType: User::class,
-            subjectId: $user->id,
-            after: $user->toArray(),
-        );
+            $user->forceFill(['email_verified_at' => now()])->save();
+
+            $this->auditLogService->record(
+                actor: $request->user(),
+                action: 'user.created',
+                subjectType: User::class,
+                subjectId: $user->id,
+                after: $user->toArray(),
+            );
+
+            return $user;
+        });
 
         return (new UserResource($user->load(['role.permissions', 'member'])))->response()->setStatusCode(201);
     }
@@ -74,27 +79,34 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user): UserResource
     {
-        $before = $user->toArray();
         $validated = $request->validated();
 
-        if (! empty($validated['password'])) {
-            $validated['password'] = Hash::make($validated['password']);
-        } else {
-            unset($validated['password']);
-        }
+        $updatedUser = DB::transaction(function () use ($validated, $user, $request): User {
+            $before = $user->toArray();
 
-        $user->update($validated);
+            if (empty($validated['password'])) {
+                unset($validated['password']);
+            }
 
-        $this->auditLogService->record(
-            actor: $request->user(),
-            action: 'user.updated',
-            subjectType: User::class,
-            subjectId: $user->id,
-            before: $before,
-            after: $user->fresh()?->toArray(),
-        );
+            $user->update($validated);
 
-        return new UserResource($user->load(['role.permissions', 'member']));
+            if ($user->status !== UserStatus::Active) {
+                $user->tokens()->delete();
+            }
+
+            $this->auditLogService->record(
+                actor: $request->user(),
+                action: 'user.updated',
+                subjectType: User::class,
+                subjectId: $user->id,
+                before: $before,
+                after: $user->fresh()?->toArray(),
+            );
+
+            return $user;
+        });
+
+        return new UserResource($updatedUser->load(['role.permissions', 'member']));
     }
 
     public function roles(): JsonResponse

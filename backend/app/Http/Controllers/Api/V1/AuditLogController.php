@@ -3,26 +3,54 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\AuditLogResource;
 use App\Models\AuditLog;
-use Illuminate\Http\JsonResponse;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AuditLogController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $perPage = min(max($request->integer('per_page', 25), 1), 100);
+        $validated = $request->validate([
+            'action' => ['nullable', 'string', 'max:100'],
+            'actor_user_id' => ['nullable', 'integer', 'min:1'],
+            'search' => ['nullable', 'string', 'max:120'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $perPage = (int) ($validated['per_page'] ?? 25);
 
         $query = AuditLog::query()->with('actor:id,name,email');
 
-        if ($action = $request->query('action')) {
-            $query->where('action', $action);
+        if (! empty($validated['action'])) {
+            $query->where('action', $validated['action']);
         }
 
-        if ($actorId = $request->integer('actor_user_id')) {
-            $query->where('actor_user_id', $actorId);
+        if (! empty($validated['actor_user_id'])) {
+            $query->where('actor_user_id', (int) $validated['actor_user_id']);
         }
 
-        return response()->json($query->latest('id')->paginate($perPage));
+        if (! empty($validated['search'])) {
+            $search = trim($validated['search']);
+            $query->where(function ($q) use ($search): void {
+                $q->where('action', 'like', "%{$search}%")
+                    ->orWhere('subject_type', 'like', "%{$search}%")
+                    ->orWhereHas('actor', fn ($aq) => $aq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+            });
+        }
+
+        if (! empty($validated['from'])) {
+            $query->where('created_at', '>=', Carbon::parse($validated['from'])->startOfDay());
+        }
+
+        if (! empty($validated['to'])) {
+            $query->where('created_at', '<=', Carbon::parse($validated['to'])->endOfDay());
+        }
+
+        return AuditLogResource::collection($query->latest('id')->paginate($perPage));
     }
 }

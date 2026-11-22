@@ -11,6 +11,9 @@ use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\RoleSlug;
 use App\Enums\UserStatus;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 test('library policy defaults and role permissions matrix are configured', function () {
     $policies = config('library.policies');

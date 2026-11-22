@@ -16,9 +16,15 @@ use App\Models\Member;
 use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
 class ReportService
 {
+    public const ALLOWED_TYPES = ['circulation', 'overdue', 'fines', 'inventory'];
+
+    public const MAX_EXPORT_ROWS = 5000;
+
     /**
      * Generate role-scoped dashboard summary metrics from actual database records.
      *
@@ -26,8 +32,15 @@ class ReportService
      */
     public function dashboardSummary(User $user): array
     {
+        $user->loadMissing(['role', 'member']);
+
         if ($user->isMember() && $user->member) {
             $member = $user->member;
+
+            $unpaidCents = $member->unpaidFines()
+                ->with('payments')
+                ->get()
+                ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
 
             return [
                 'role' => 'member',
@@ -36,14 +49,15 @@ class ReportService
                 'total_borrowing_history_count' => $member->borrowings()->count(),
                 'active_reservations_count' => $member->reservations()->active()->count(),
                 'ready_for_pickup_count' => $member->reservations()->where('status', ReservationStatus::ReadyForPickup)->count(),
-                'unpaid_fines_total' => number_format(
-                    (float) $member->unpaidFines()->get()->sum(fn (Fine $f) => (float) $f->remainingBalance()),
-                    2,
-                    '.',
-                    ''
-                ),
+                'unpaid_fines_total' => number_format($unpaidCents / 100, 2, '.', ''),
             ];
         }
+
+        $outstandingCents = Fine::query()
+            ->whereIn('status', [FineStatus::Unpaid, FineStatus::PartiallyPaid])
+            ->with('payments')
+            ->get()
+            ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
 
         return [
             'role' => $user->role?->slug ?? 'staff',
@@ -69,14 +83,7 @@ class ReportService
                 'active_reservations' => Reservation::active()->count(),
             ],
             'finance' => [
-                'outstanding_fines_amount' => number_format(
-                    (float) Fine::whereIn('status', [FineStatus::Unpaid, FineStatus::PartiallyPaid])
-                        ->get()
-                        ->sum(fn (Fine $f) => (float) $f->remainingBalance()),
-                    2,
-                    '.',
-                    ''
-                ),
+                'outstanding_fines_amount' => number_format($outstandingCents / 100, 2, '.', ''),
                 'total_collected_payments' => number_format(
                     (float) Payment::where('status', PaymentStatus::Completed)->sum('amount'),
                     2,
@@ -85,5 +92,122 @@ class ReportService
                 ),
             ],
         ];
+    }
+
+    /**
+     * Build a date-filtered query for the given report type.
+     *
+     * @return Builder<Borrowing>|Builder<Fine>|Builder<BookCopy>
+     */
+    public function reportQuery(string $type, ?string $from = null, ?string $to = null): Builder
+    {
+        $fromDate = $from ? Carbon::parse($from)->startOfDay() : null;
+        $toDate = $to ? Carbon::parse($to)->endOfDay() : null;
+
+        return match ($type) {
+            'overdue' => Borrowing::query()
+                ->with(['member.user:id,email,status', 'copy.book', 'fines.payments'])
+                ->where(function (Builder $q): void {
+                    $q->where('status', BorrowingStatus::Overdue)
+                        ->orWhere(fn (Builder $sq) => $sq->where('status', BorrowingStatus::Active)->where('due_date', '<', now()));
+                })
+                ->when($fromDate, fn (Builder $q) => $q->where('due_date', '>=', $fromDate))
+                ->when($toDate, fn (Builder $q) => $q->where('due_date', '<=', $toDate))
+                ->orderBy('due_date'),
+            'fines' => Fine::query()
+                ->with(['member.user:id,email,status', 'borrowing.copy.book', 'payments'])
+                ->when($fromDate, fn (Builder $q) => $q->where('assessed_at', '>=', $fromDate))
+                ->when($toDate, fn (Builder $q) => $q->where('assessed_at', '<=', $toDate))
+                ->latest('assessed_at'),
+            'inventory' => BookCopy::query()
+                ->with(['book.category:id,name', 'book.publisher:id,name'])
+                ->when($fromDate, fn (Builder $q) => $q->where('created_at', '>=', $fromDate))
+                ->when($toDate, fn (Builder $q) => $q->where('created_at', '<=', $toDate))
+                ->latest('id'),
+            default => Borrowing::query()
+                ->with(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines.payments'])
+                ->when($fromDate, fn (Builder $q) => $q->where('borrow_date', '>=', $fromDate))
+                ->when($toDate, fn (Builder $q) => $q->where('borrow_date', '<=', $toDate))
+                ->latest('borrow_date'),
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function csvHeaders(string $type): array
+    {
+        return match ($type) {
+            'overdue' => ['Borrowing ID', 'Member Number', 'Member Name', 'Book Title', 'Accession Number', 'Borrow Date', 'Due Date', 'Status'],
+            'fines' => ['Fine ID', 'Member Number', 'Member Name', 'Book Title', 'Reason', 'Amount', 'Paid Amount', 'Remaining Balance', 'Status', 'Assessed At'],
+            'inventory' => ['Copy ID', 'Accession Number', 'Barcode', 'Book Title', 'Category', 'Condition', 'Status', 'Acquired At'],
+            default => ['Borrowing ID', 'Member Number', 'Member Name', 'Book Title', 'Accession Number', 'Borrow Date', 'Due Date', 'Return Date', 'Status'],
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function csvRow(string $type, Borrowing|Fine|BookCopy $record): array
+    {
+        $raw = match ($type) {
+            'overdue' => $record instanceof Borrowing ? [
+                (string) $record->id,
+                (string) ($record->member?->member_number ?? ''),
+                (string) ($record->member?->full_name ?? ''),
+                (string) ($record->copy?->book?->title ?? ''),
+                (string) ($record->copy?->accession_number ?? ''),
+                $record->borrow_date?->toIso8601String() ?? '',
+                $record->due_date?->toIso8601String() ?? '',
+                $record->status->value,
+            ] : [],
+            'fines' => $record instanceof Fine ? [
+                (string) $record->id,
+                (string) ($record->member?->member_number ?? ''),
+                (string) ($record->member?->full_name ?? ''),
+                (string) ($record->borrowing?->copy?->book?->title ?? ''),
+                $record->reason->value,
+                (string) $record->amount,
+                $record->totalPaidAmount(),
+                $record->remainingBalance(),
+                $record->status->value,
+                $record->assessed_at?->toIso8601String() ?? '',
+            ] : [],
+            'inventory' => $record instanceof BookCopy ? [
+                (string) $record->id,
+                $record->accession_number,
+                (string) ($record->barcode ?? ''),
+                (string) ($record->book?->title ?? ''),
+                (string) ($record->book?->category?->name ?? ''),
+                $record->condition->value,
+                $record->status->value,
+                $record->acquired_at?->toDateString() ?? '',
+            ] : [],
+            default => $record instanceof Borrowing ? [
+                (string) $record->id,
+                (string) ($record->member?->member_number ?? ''),
+                (string) ($record->member?->full_name ?? ''),
+                (string) ($record->copy?->book?->title ?? ''),
+                (string) ($record->copy?->accession_number ?? ''),
+                $record->borrow_date?->toIso8601String() ?? '',
+                $record->due_date?->toIso8601String() ?? '',
+                $record->returnRecord?->return_date?->toIso8601String() ?? '',
+                $record->status->value,
+            ] : [],
+        };
+
+        return array_map($this->sanitizeCsvCell(...), $raw);
+    }
+
+    /**
+     * Neutralize spreadsheet formula injection characters (=, +, -, @, tab, CR).
+     */
+    public function sanitizeCsvCell(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

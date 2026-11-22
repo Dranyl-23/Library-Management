@@ -30,7 +30,9 @@ export const libraryApi = {
     // Dashboard & Reports
     getDashboardSummary: () => apiClient.get<{ data: Record<string, any> }>('/dashboard/summary').then((r) => r.data),
     getReport: (type: string, params: Record<string, unknown> = {}) =>
-        apiClient.get<{ data: PaginatedResponse<any> }>(`/reports/${type}`, { params }).then((r) => r.data),
+        apiClient.get<PaginatedResponse<any>>(`/reports/${type}`, { params }).then((r) => r.data),
+    exportReportCsv: (type: string, params: Record<string, unknown> = {}) =>
+        apiClient.get<Blob>(`/reports/${type}/export`, { params, responseType: 'blob' }).then((r) => r.data),
 
     // Users & Roles (Admin)
     getUsers: (params: Record<string, unknown> = {}) =>
@@ -115,6 +117,8 @@ export const libraryApi = {
     getFines: (params: Record<string, unknown> = {}) =>
         apiClient.get<PaginatedResponse<Fine>>('/fines', { params }).then((r) => r.data),
     getFine: (id: number) => apiClient.get<{ data: Fine }>(`/fines/${id}`).then((r) => r.data),
+    assessFine: (payload: { borrowing_id: number | string; amount: string | number; reason: string }) =>
+        apiClient.post<{ data: Fine }>('/fines', payload).then((r) => r.data),
     recordFinePayment: (fineId: number, payload: { amount: string | number; method: string; reference_number?: string }) =>
         apiClient.post<{ data: Payment }>(`/fines/${fineId}/payments`, payload).then((r) => r.data),
     waiveFine: (fineId: number, payload: { waiver_remarks: string }) =>

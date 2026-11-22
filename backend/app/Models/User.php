@@ -10,17 +10,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
-
-    protected ?PersonalAccessToken $accessToken = null;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -57,47 +54,6 @@ class User extends Authenticatable
             'password' => 'hashed',
             'status' => UserStatus::class,
         ];
-    }
-
-    /**
-     * @return MorphMany<PersonalAccessToken, $this>
-     */
-    public function tokens(): MorphMany
-    {
-        return $this->morphMany(PersonalAccessToken::class, 'tokenable');
-    }
-
-    /**
-     * @param  list<string>  $abilities
-     * @return object{accessToken: PersonalAccessToken, plainTextToken: string}
-     */
-    public function createToken(string $name, array $abilities = ['*'], ?\DateTimeInterface $expiresAt = null): object
-    {
-        $plainTextToken = Str::random(40);
-
-        $token = $this->tokens()->create([
-            'name' => $name,
-            'token' => hash('sha256', $plainTextToken),
-            'abilities' => $abilities,
-            'expires_at' => $expiresAt,
-        ]);
-
-        return (object) [
-            'accessToken' => $token,
-            'plainTextToken' => $token->getKey().'|'.$plainTextToken,
-        ];
-    }
-
-    public function currentAccessToken(): ?PersonalAccessToken
-    {
-        return $this->accessToken;
-    }
-
-    public function withAccessToken(?PersonalAccessToken $accessToken): static
-    {
-        $this->accessToken = $accessToken;
-
-        return $this;
     }
 
     /**

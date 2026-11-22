@@ -210,6 +210,7 @@ onMounted(() => loadData(1));
             required
             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
+          <p v-if="formErrors.name" class="text-xs text-rose-600 mt-1">{{ formErrors.name[0] }}</p>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
@@ -219,6 +220,7 @@ onMounted(() => loadData(1));
             required
             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
+          <p v-if="formErrors.email" class="text-xs text-rose-600 mt-1">{{ formErrors.email[0] }}</p>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -230,6 +232,7 @@ onMounted(() => loadData(1));
             >
               <option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option>
             </select>
+            <p v-if="formErrors.role_id" class="text-xs text-rose-600 mt-1">{{ formErrors.role_id[0] }}</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
@@ -242,6 +245,7 @@ onMounted(() => loadData(1));
               <option value="inactive">Inactive</option>
               <option value="suspended">Suspended</option>
             </select>
+            <p v-if="formErrors.status" class="text-xs text-rose-600 mt-1">{{ formErrors.status[0] }}</p>
           </div>
         </div>
         <div>
@@ -271,6 +275,7 @@ onMounted(() => loadData(1));
               </svg>
             </button>
           </div>
+          <p v-if="formErrors.password" class="text-xs text-rose-600 mt-1">{{ formErrors.password[0] }}</p>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button

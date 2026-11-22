@@ -99,11 +99,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // Fines & Payments
         Route::get('/fines', [FineController::class, 'index'])->name('fines.index');
+        Route::post('/fines', [FineController::class, 'store'])->middleware('permission:fines.assess')->name('fines.store');
         Route::get('/fines/{fine}', [FineController::class, 'show'])->name('fines.show');
         Route::post('/fines/{fine}/payments', [FineController::class, 'recordPayment'])->middleware('permission:fines.collect_payment')->name('fines.payments.store');
         Route::post('/fines/{fine}/waive', [FineController::class, 'waive'])->middleware('permission:fines.waive')->name('fines.waive');
 
-        // Operational Reports (Admin & Librarian)
+        // Operational Reports & CSV Exports (Admin & Librarian)
+        Route::get('/reports/{type}/export', [ReportController::class, 'export'])
+            ->middleware(['permission:reports.view', 'throttle:exports'])
+            ->name('reports.export');
         Route::get('/reports/{type}', [ReportController::class, 'show'])->middleware('permission:reports.view')->name('reports.show');
 
         // Administrator-Only Governance: Users, Roles, Settings, Audit Logs

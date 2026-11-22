@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\BorrowingStatus;
 use App\Enums\CopyCondition;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ReturnBorrowingRequest;
@@ -30,7 +31,7 @@ class BorrowingController extends Controller
         $user = $request->user();
 
         $query = Borrowing::query()
-            ->with(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines']);
+            ->with(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines.payments']);
 
         if ($user && $user->isMember()) {
             $query->where('member_id', $user->member?->id ?? 0);
@@ -39,13 +40,17 @@ class BorrowingController extends Controller
         }
 
         if ($status = $request->query('status')) {
-            $query->where('status', $status);
+            if ($status === 'open') {
+                $query->open();
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         if ($request->boolean('overdue_only', false)) {
             $query->where(function ($q): void {
-                $q->where('status', 'overdue')
-                    ->orWhere(fn ($sq) => $sq->where('status', 'active')->where('due_date', '<', now()));
+                $q->where('status', BorrowingStatus::Overdue)
+                    ->orWhere(fn ($sq) => $sq->where('status', BorrowingStatus::Active)->where('due_date', '<', now()));
             });
         }
 
@@ -59,7 +64,9 @@ class BorrowingController extends Controller
         $validated = $request->validated();
         $member = Member::findOrFail($validated['member_id']);
         $copy = BookCopy::findOrFail($validated['copy_id']);
-        $staff = $request->user() ?? User::firstOrFail();
+
+        /** @var User $staff */
+        $staff = $request->user();
 
         $borrowing = $this->circulationService->checkout(
             member: $member,
@@ -75,7 +82,7 @@ class BorrowingController extends Controller
     {
         Gate::authorize('view', $borrowing);
 
-        return new BorrowingResource($borrowing->load(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines']));
+        return new BorrowingResource($borrowing->load(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines.payments']));
     }
 
     public function returnCopy(ReturnBorrowingRequest $request, Borrowing $borrowing): ReturnRecordResource
@@ -83,7 +90,9 @@ class BorrowingController extends Controller
         Gate::authorize('returnCopy', $borrowing);
 
         $validated = $request->validated();
-        $staff = $request->user() ?? User::firstOrFail();
+
+        /** @var User $staff */
+        $staff = $request->user();
 
         $returnRecord = $this->circulationService->returnCopy(
             borrowing: $borrowing,
@@ -100,7 +109,9 @@ class BorrowingController extends Controller
     {
         Gate::authorize('renew', $borrowing);
 
-        $actor = $request->user() ?? User::firstOrFail();
+        /** @var User $actor */
+        $actor = $request->user();
+
         $renewed = $this->circulationService->renew($borrowing, $actor);
 
         return new BorrowingResource($renewed);

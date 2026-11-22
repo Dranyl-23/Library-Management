@@ -9,6 +9,8 @@ const toastStore = useToastStore();
 
 const savingProfile = ref(false);
 const savingPassword = ref(false);
+const profileErrors = ref<Record<string, string[]>>({});
+const passwordErrors = ref<Record<string, string[]>>({});
 const showCurrentPassword = ref(false);
 const showNewPassword = ref(false);
 const showConfirmPassword = ref(false);
@@ -40,11 +42,13 @@ async function updateProfile() {
   const memberId = authStore.user?.member?.id;
   if (!memberId) return;
   savingProfile.value = true;
+  profileErrors.value = {};
   try {
     await libraryApi.updateMember(memberId, profileForm);
     await authStore.refreshProfile();
     toastStore.success('Profile details updated.');
   } catch (err: any) {
+    profileErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     savingProfile.value = false;
@@ -53,6 +57,7 @@ async function updateProfile() {
 
 async function changePassword() {
   savingPassword.value = true;
+  passwordErrors.value = {};
   try {
     await libraryApi.updatePassword(passwordForm);
     passwordForm.current_password = '';
@@ -60,6 +65,7 @@ async function changePassword() {
     passwordForm.password_confirmation = '';
     toastStore.success('Password updated successfully.');
   } catch (err: any) {
+    passwordErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     savingPassword.value = false;
@@ -88,14 +94,17 @@ async function changePassword() {
       <div>
         <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
         <input v-model="profileForm.email" type="email" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <p v-if="profileErrors.email" class="text-xs text-rose-600 mt-1">{{ profileErrors.email[0] }}</p>
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number</label>
         <input v-model="profileForm.contact_number" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <p v-if="profileErrors.contact_number" class="text-xs text-rose-600 mt-1">{{ profileErrors.contact_number[0] }}</p>
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
         <input v-model="profileForm.address" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <p v-if="profileErrors.address" class="text-xs text-rose-600 mt-1">{{ profileErrors.address[0] }}</p>
       </div>
       <button type="submit" :disabled="savingProfile" class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold">
         {{ savingProfile ? 'Saving...' : 'Update Profile' }}
@@ -132,6 +141,7 @@ async function changePassword() {
             </svg>
           </button>
         </div>
+        <p v-if="passwordErrors.current_password" class="text-xs text-rose-600 mt-1">{{ passwordErrors.current_password[0] }}</p>
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
@@ -158,6 +168,7 @@ async function changePassword() {
             </svg>
           </button>
         </div>
+        <p v-if="passwordErrors.password" class="text-xs text-rose-600 mt-1">{{ passwordErrors.password[0] }}</p>
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>

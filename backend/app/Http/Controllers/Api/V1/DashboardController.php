@@ -14,7 +14,8 @@ class DashboardController extends Controller
 
     public function summary(Request $request): JsonResponse
     {
-        $user = $request->user() ?? User::with(['role', 'member'])->firstOrFail();
+        /** @var User $user */
+        $user = $request->user();
 
         return response()->json([
             'data' => $this->reportService->dashboardSummary($user),

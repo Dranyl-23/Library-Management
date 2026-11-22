@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const authStore = useAuthStore();
@@ -27,6 +28,8 @@ const bookModalOpen = ref(false);
 const refModalOpen = ref(false);
 const editingBook = ref<any>(null);
 const saving = ref(false);
+const bookErrors = ref<Record<string, string[]>>({});
+const refErrors = ref<Record<string, string[]>>({});
 
 const bookForm = reactive({
   isbn: '',
@@ -40,10 +43,36 @@ const bookForm = reactive({
   author_ids: [] as number[],
 });
 
+type RefTab = 'category' | 'author' | 'publisher';
+const activeRefTab = ref<RefTab>('category');
+const editingRef = ref<any>(null);
 const refForm = reactive({
-  type: 'category',
   name: '',
   description: '',
+  contact_number: '',
+  email: '',
+});
+
+const confirmState = reactive<{
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  loading: boolean;
+  action: (() => Promise<void>) | null;
+}>({
+  open: false,
+  title: '',
+  message: '',
+  confirmLabel: 'Confirm',
+  loading: false,
+  action: null,
+});
+
+const activeRefList = computed(() => {
+  if (activeRefTab.value === 'category') return categories.value;
+  if (activeRefTab.value === 'author') return authors.value;
+  return publishers.value;
 });
 
 async function loadCatalog(page = 1) {
@@ -70,6 +99,7 @@ async function loadCatalog(page = 1) {
 
 function openCreateBook() {
   editingBook.value = null;
+  bookErrors.value = {};
   bookForm.isbn = '';
   bookForm.title = '';
   bookForm.description = '';
@@ -84,6 +114,7 @@ function openCreateBook() {
 
 function openEditBook(book: any) {
   editingBook.value = book;
+  bookErrors.value = {};
   bookForm.isbn = book.isbn || '';
   bookForm.title = book.title;
   bookForm.description = book.description || '';
@@ -98,6 +129,7 @@ function openEditBook(book: any) {
 
 async function saveBook() {
   saving.value = true;
+  bookErrors.value = {};
   try {
     if (editingBook.value) {
       await libraryApi.updateBook(editingBook.value.id, bookForm);
@@ -109,41 +141,131 @@ async function saveBook() {
     bookModalOpen.value = false;
     await loadCatalog(filters.page);
   } catch (err: any) {
+    bookErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     saving.value = false;
   }
+}
+
+function openRefManager(tab: RefTab = 'category') {
+  activeRefTab.value = tab;
+  resetRefForm();
+  refModalOpen.value = true;
+}
+
+function switchRefTab(tab: RefTab) {
+  activeRefTab.value = tab;
+  resetRefForm();
+}
+
+function resetRefForm() {
+  editingRef.value = null;
+  refErrors.value = {};
+  refForm.name = '';
+  refForm.description = '';
+  refForm.contact_number = '';
+  refForm.email = '';
+}
+
+function editRefItem(item: any) {
+  editingRef.value = item;
+  refErrors.value = {};
+  refForm.name = item.name || '';
+  refForm.description = item.description || item.biography || item.address || '';
+  refForm.contact_number = item.contact_number || '';
+  refForm.email = item.email || '';
 }
 
 async function saveReference() {
   saving.value = true;
+  refErrors.value = {};
   try {
-    if (refForm.type === 'category') {
-      await libraryApi.createCategory({ name: refForm.name, description: refForm.description });
-    } else if (refForm.type === 'author') {
-      await libraryApi.createAuthor({ name: refForm.name, biography: refForm.description });
+    if (activeRefTab.value === 'category') {
+      const payload = { name: refForm.name, description: refForm.description || undefined };
+      if (editingRef.value) {
+        await libraryApi.updateCategory(editingRef.value.id, payload);
+        toastStore.success('Category updated.');
+      } else {
+        await libraryApi.createCategory(payload);
+        toastStore.success('Added new category.');
+      }
+    } else if (activeRefTab.value === 'author') {
+      const payload = { name: refForm.name, biography: refForm.description || undefined };
+      if (editingRef.value) {
+        await libraryApi.updateAuthor(editingRef.value.id, payload);
+        toastStore.success('Author updated.');
+      } else {
+        await libraryApi.createAuthor(payload);
+        toastStore.success('Added new author.');
+      }
     } else {
-      await libraryApi.createPublisher({ name: refForm.name, address: refForm.description });
+      const payload = {
+        name: refForm.name,
+        address: refForm.description || undefined,
+        contact_number: refForm.contact_number || undefined,
+        email: refForm.email || undefined,
+      };
+      if (editingRef.value) {
+        await libraryApi.updatePublisher(editingRef.value.id, payload);
+        toastStore.success('Publisher updated.');
+      } else {
+        await libraryApi.createPublisher(payload);
+        toastStore.success('Added new publisher.');
+      }
     }
-    toastStore.success(`Added new ${refForm.type}.`);
-    refForm.name = '';
-    refForm.description = '';
-    refModalOpen.value = false;
+    resetRefForm();
     await loadCatalog(filters.page);
   } catch (err: any) {
+    refErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     saving.value = false;
   }
 }
 
-async function handleArchive(book: any) {
-  try {
+function requestDeleteRef(item: any) {
+  const typeLabel = activeRefTab.value;
+  confirmState.title = `Delete ${typeLabel.charAt(0).toUpperCase() + typeLabel.slice(1)}`;
+  confirmState.message = `Delete "${item.name}"? Records linked to active books cannot be deleted unless unlinked first.`;
+  confirmState.confirmLabel = 'Delete';
+  confirmState.action = async () => {
+    if (activeRefTab.value === 'category') {
+      await libraryApi.deleteCategory(item.id);
+    } else if (activeRefTab.value === 'author') {
+      await libraryApi.deleteAuthor(item.id);
+    } else {
+      await libraryApi.deletePublisher(item.id);
+    }
+    toastStore.success(`Deleted ${typeLabel} "${item.name}".`);
+    if (editingRef.value?.id === item.id) resetRefForm();
+    await loadCatalog(filters.page);
+  };
+  confirmState.open = true;
+}
+
+function requestArchive(book: any) {
+  confirmState.title = 'Archive Catalog Title';
+  confirmState.message = `Archive "${book.title}"? All currently available physical copies will be marked archived. Titles with active borrowings or reservation holds cannot be archived.`;
+  confirmState.confirmLabel = 'Archive Title';
+  confirmState.action = async () => {
     await libraryApi.archiveBook(book.id);
     toastStore.success(`Archived "${book.title}".`);
     await loadCatalog(filters.page);
+  };
+  confirmState.open = true;
+}
+
+async function runConfirmedAction() {
+  if (!confirmState.action) return;
+  confirmState.loading = true;
+  try {
+    await confirmState.action();
+    confirmState.open = false;
   } catch (err: any) {
     toastStore.error(err.message);
+  } finally {
+    confirmState.loading = false;
   }
 }
 
@@ -161,9 +283,9 @@ onMounted(() => loadCatalog(1));
         <button
           type="button"
           class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2 text-xs font-semibold"
-          @click="refModalOpen = true"
+          @click="openRefManager('category')"
         >
-          + Category / Author / Publisher
+          Manage Categories / Authors / Publishers
         </button>
         <button
           type="button"
@@ -260,7 +382,7 @@ onMounted(() => loadCatalog(1));
                   v-if="authStore.isAdmin"
                   type="button"
                   class="text-xs font-semibold text-rose-600 hover:text-rose-800"
-                  @click="handleArchive(b)"
+                  @click="requestArchive(b)"
                 >
                   Archive
                 </button>
@@ -289,6 +411,7 @@ onMounted(() => loadCatalog(1));
               required
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
+            <p v-if="bookErrors.title" class="text-xs text-rose-600 mt-1">{{ bookErrors.title[0] }}</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">ISBN</label>
@@ -298,6 +421,7 @@ onMounted(() => loadCatalog(1));
               placeholder="9780132350884"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
+            <p v-if="bookErrors.isbn" class="text-xs text-rose-600 mt-1">{{ bookErrors.isbn[0] }}</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
@@ -308,6 +432,7 @@ onMounted(() => loadCatalog(1));
             >
               <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
+            <p v-if="bookErrors.category_id" class="text-xs text-rose-600 mt-1">{{ bookErrors.category_id[0] }}</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Publisher</label>
@@ -326,6 +451,7 @@ onMounted(() => loadCatalog(1));
               type="number"
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
+            <p v-if="bookErrors.publication_year" class="text-xs text-rose-600 mt-1">{{ bookErrors.publication_year[0] }}</p>
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Authors</label>
@@ -357,7 +483,7 @@ onMounted(() => loadCatalog(1));
           <button
             type="submit"
             :disabled="saving"
-            class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold"
+            class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold disabled:opacity-50"
           >
             {{ saving ? 'Saving...' : 'Save Title' }}
           </button>
@@ -365,58 +491,123 @@ onMounted(() => loadCatalog(1));
       </form>
     </BaseModal>
 
-    <!-- Add Category / Author / Publisher Modal -->
+    <!-- Full Reference Data CRUD Modal (Categories / Authors / Publishers) -->
     <BaseModal
       :open="refModalOpen"
-      title="Add Catalog Reference Data"
+      title="Manage Catalog Reference Data"
+      max-width="max-w-2xl"
       @close="refModalOpen = false"
     >
-      <form class="space-y-4" @submit.prevent="saveReference">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Record Type</label>
-          <select
-            v-model="refForm.type"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          >
-            <option value="category">Category</option>
-            <option value="author">Author</option>
-            <option value="publisher">Publisher</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Name</label>
-          <input
-            v-model="refForm.name"
-            type="text"
-            required
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Description / Biography / Address</label>
-          <textarea
-            v-model="refForm.description"
-            rows="2"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <div class="flex justify-end gap-2">
+      <div class="space-y-5">
+        <div class="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-1">
           <button
+            v-for="tab in (['category', 'author', 'publisher'] as const)"
+            :key="tab"
             type="button"
-            class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700"
-            @click="refModalOpen = false"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold capitalize"
+            :class="activeRefTab === tab ? 'bg-[#991B1B] text-white' : 'text-slate-600'"
+            @click="switchRefTab(tab)"
           >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            :disabled="saving"
-            class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold"
-          >
-            Save
+            {{ tab === 'category' ? 'Categories' : tab === 'author' ? 'Authors' : 'Publishers' }}
           </button>
         </div>
-      </form>
+
+        <!-- Existing Records List -->
+        <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-200">
+          <div v-if="!activeRefList.length" class="p-4 text-center text-xs text-slate-500">
+            No records yet.
+          </div>
+          <div
+            v-for="item in activeRefList"
+            :key="item.id"
+            class="px-3 py-2 flex items-center justify-between text-xs hover:bg-slate-50"
+          >
+            <div>
+              <div class="font-semibold text-slate-900">{{ item.name }}</div>
+              <div class="text-slate-500">
+                {{ item.books_count ?? 0 }} linked book(s)
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" class="font-semibold text-[#991B1B] hover:underline" @click="editRefItem(item)">
+                Edit
+              </button>
+              <button type="button" class="font-semibold text-rose-600 hover:underline" @click="requestDeleteRef(item)">
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create / Edit Form -->
+        <form class="space-y-3 border-t border-slate-200 pt-4" @submit.prevent="saveReference">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase text-slate-500">
+              {{ editingRef ? `Editing ${activeRefTab}: ${editingRef.name}` : `Add New ${activeRefTab}` }}
+            </h4>
+            <button v-if="editingRef" type="button" class="text-xs text-slate-500 hover:underline" @click="resetRefForm">
+              Cancel edit
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Name</label>
+            <input
+              v-model="refForm.name"
+              type="text"
+              required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            <p v-if="refErrors.name" class="text-xs text-rose-600 mt-1">{{ refErrors.name[0] }}</p>
+          </div>
+          <div v-if="activeRefTab === 'publisher'" class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number</label>
+              <input v-model="refForm.contact_number" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input v-model="refForm.email" type="email" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <p v-if="refErrors.email" class="text-xs text-rose-600 mt-1">{{ refErrors.email[0] }}</p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              {{ activeRefTab === 'category' ? 'Description' : activeRefTab === 'author' ? 'Biography' : 'Address' }}
+            </label>
+            <textarea
+              v-model="refForm.description"
+              rows="2"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button
+              type="button"
+              class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700"
+              @click="refModalOpen = false"
+            >
+              Close
+            </button>
+            <button
+              type="submit"
+              :disabled="saving"
+              class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold disabled:opacity-50"
+            >
+              {{ saving ? 'Saving...' : editingRef ? 'Update' : 'Add Record' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </BaseModal>
+
+    <ConfirmDialog
+      :open="confirmState.open"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :confirm-label="confirmState.confirmLabel"
+      :loading="confirmState.loading"
+      @confirm="runConfirmedAction"
+      @cancel="confirmState.open = false"
+    />
   </div>
 </template>

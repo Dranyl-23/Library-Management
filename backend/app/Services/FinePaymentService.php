@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\FineReason;
 use App\Enums\FineStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Exceptions\DomainException;
+use App\Models\Borrowing;
 use App\Models\Fine;
 use App\Models\Payment;
 use App\Models\User;
@@ -14,6 +16,46 @@ use Illuminate\Support\Facades\DB;
 class FinePaymentService
 {
     public function __construct(public AuditLogService $auditLogService) {}
+
+    public function assessFine(
+        Borrowing $borrowing,
+        User $staff,
+        string $amount,
+        FineReason $reason,
+    ): Fine {
+        return DB::transaction(function () use ($borrowing, $staff, $amount, $reason): Fine {
+            $lockedLoan = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+
+            $amountCents = (int) round(((float) $amount) * 100);
+            if ($amountCents <= 0) {
+                throw new DomainException(
+                    message: 'Fine amount must be greater than zero.',
+                    errorCode: 'INVALID_FINE_AMOUNT',
+                    statusCode: 422,
+                );
+            }
+
+            $fine = Fine::create([
+                'borrowing_id' => $lockedLoan->id,
+                'member_id' => $lockedLoan->member_id,
+                'amount' => number_format($amountCents / 100, 2, '.', ''),
+                'reason' => $reason,
+                'status' => FineStatus::Unpaid,
+                'assessed_at' => now(),
+                'assessed_by' => $staff->id,
+            ]);
+
+            $this->auditLogService->record(
+                actor: $staff,
+                action: 'fine.assessed',
+                subjectType: Fine::class,
+                subjectId: $fine->id,
+                after: $fine->toArray(),
+            );
+
+            return $fine->load(['member.user:id,email,status', 'borrowing.copy.book', 'payments']);
+        });
+    }
 
     public function recordPayment(
         Fine $fine,
@@ -77,7 +119,7 @@ class FinePaymentService
                 after: $payment->toArray(),
             );
 
-            return $payment->load(['fine.member.user', 'receivedByUser']);
+            return $payment->load(['fine.member.user', 'fine.payments', 'receivedByUser']);
         });
     }
 
@@ -110,7 +152,7 @@ class FinePaymentService
                 after: $lockedFine->fresh()?->toArray(),
             );
 
-            return $lockedFine->load(['member.user', 'borrowing.copy.book', 'payments']);
+            return $lockedFine->load(['member.user:id,email,status', 'borrowing.copy.book', 'payments']);
         });
     }
 }

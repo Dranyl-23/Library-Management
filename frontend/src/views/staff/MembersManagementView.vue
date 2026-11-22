@@ -20,6 +20,7 @@ const filters = reactive({
 const modalOpen = ref(false);
 const editingMember = ref<any>(null);
 const saving = ref(false);
+const formErrors = ref<Record<string, string[]>>({});
 const form = reactive({
   email: '',
   password: '',
@@ -49,8 +50,9 @@ async function loadMembers(page = 1) {
 
 function openCreate() {
   editingMember.value = null;
+  formErrors.value = {};
   form.email = '';
-  form.password = 'password123';
+  form.password = '';
   form.student_id = `STU-2026-${Math.floor(10000 + Math.random() * 90000)}`;
   form.first_name = '';
   form.last_name = '';
@@ -64,7 +66,9 @@ function openCreate() {
 
 function openEdit(member: any) {
   editingMember.value = member;
+  formErrors.value = {};
   form.email = member.user?.email || '';
+  form.password = '';
   form.student_id = member.student_id || '';
   form.first_name = member.first_name;
   form.last_name = member.last_name;
@@ -78,17 +82,22 @@ function openEdit(member: any) {
 
 async function saveMember() {
   saving.value = true;
+  formErrors.value = {};
   try {
+    const payload: Record<string, unknown> = { ...form };
+    if (!payload.password) delete payload.password;
+
     if (editingMember.value) {
-      await libraryApi.updateMember(editingMember.value.id, form);
+      await libraryApi.updateMember(editingMember.value.id, payload);
       toastStore.success('Member profile updated.');
     } else {
-      await libraryApi.createMember(form);
+      await libraryApi.createMember(payload);
       toastStore.success('Member registered successfully.');
     }
     modalOpen.value = false;
     await loadMembers(filters.page);
   } catch (err: any) {
+    formErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     saving.value = false;
@@ -197,10 +206,23 @@ onMounted(() => loadMembers(1));
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
             <input v-model="form.email" type="email" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <p v-if="formErrors.email" class="text-xs text-rose-600 mt-1">{{ formErrors.email[0] }}</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Student / Faculty ID</label>
             <input v-model="form.student_id" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <p v-if="formErrors.student_id" class="text-xs text-rose-600 mt-1">{{ formErrors.student_id[0] }}</p>
+          </div>
+          <div v-if="!editingMember" class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Account Password (optional)</label>
+            <input
+              v-model="form.password"
+              type="password"
+              minlength="8"
+              placeholder="Leave blank to auto-generate a secure password"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            <p v-if="formErrors.password" class="text-xs text-rose-600 mt-1">{{ formErrors.password[0] }}</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number</label>

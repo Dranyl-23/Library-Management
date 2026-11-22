@@ -13,14 +13,17 @@ const toastStore = useToastStore();
 const { formatCurrency, formatDateTime } = useFormatters();
 
 const fines = ref<any[]>([]);
+const borrowings = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
 const filters = reactive({ status: '', page: 1 });
 
 const paymentModalOpen = ref(false);
 const waiveModalOpen = ref(false);
+const assessModalOpen = ref(false);
 const selectedFine = ref<any>(null);
 const processing = ref(false);
+const formErrors = ref<Record<string, string[]>>({});
 
 const paymentForm = reactive({
   amount: '',
@@ -30,6 +33,12 @@ const paymentForm = reactive({
 
 const waiveForm = reactive({
   waiver_remarks: '',
+});
+
+const assessForm = reactive({
+  borrowing_id: '',
+  reason: 'damaged',
+  amount: '',
 });
 
 async function loadFines(page = 1) {
@@ -46,8 +55,43 @@ async function loadFines(page = 1) {
   }
 }
 
+async function openAssessModal() {
+  formErrors.value = {};
+  assessForm.reason = 'damaged';
+  assessForm.amount = '';
+  try {
+    const res = await libraryApi.getBorrowings({ per_page: 100 });
+    borrowings.value = res.data || [];
+    assessForm.borrowing_id = borrowings.value[0]?.id || '';
+    assessModalOpen.value = true;
+  } catch (err: any) {
+    toastStore.error(err.message);
+  }
+}
+
+async function submitAssessFine() {
+  processing.value = true;
+  formErrors.value = {};
+  try {
+    await libraryApi.assessFine({
+      borrowing_id: assessForm.borrowing_id,
+      reason: assessForm.reason,
+      amount: assessForm.amount,
+    });
+    toastStore.success('Manual fine assessed and logged.');
+    assessModalOpen.value = false;
+    await loadFines(1);
+  } catch (err: any) {
+    formErrors.value = err.validationErrors || {};
+    toastStore.error(err.message);
+  } finally {
+    processing.value = false;
+  }
+}
+
 function openPayment(fine: any) {
   selectedFine.value = fine;
+  formErrors.value = {};
   paymentForm.amount = fine.remaining_balance;
   paymentForm.method = 'cash';
   paymentForm.reference_number = `OR-${Date.now()}`;
@@ -57,12 +101,14 @@ function openPayment(fine: any) {
 async function submitPayment() {
   if (!selectedFine.value) return;
   processing.value = true;
+  formErrors.value = {};
   try {
     await libraryApi.recordFinePayment(selectedFine.value.id, paymentForm);
     toastStore.success('Payment recorded and fine balance updated.');
     paymentModalOpen.value = false;
     await loadFines(filters.page);
   } catch (err: any) {
+    formErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     processing.value = false;
@@ -71,6 +117,7 @@ async function submitPayment() {
 
 function openWaive(fine: any) {
   selectedFine.value = fine;
+  formErrors.value = {};
   waiveForm.waiver_remarks = '';
   waiveModalOpen.value = true;
 }
@@ -78,12 +125,14 @@ function openWaive(fine: any) {
 async function submitWaive() {
   if (!selectedFine.value) return;
   processing.value = true;
+  formErrors.value = {};
   try {
     await libraryApi.waiveFine(selectedFine.value.id, waiveForm);
     toastStore.success('Fine waived and recorded in audit trail.');
     waiveModalOpen.value = false;
     await loadFines(filters.page);
   } catch (err: any) {
+    formErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     processing.value = false;
@@ -95,18 +144,28 @@ onMounted(() => loadFines(1));
 
 <template>
   <div class="space-y-5">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-slate-900">Fines & Payments Processing</h2>
-        <p class="text-sm text-slate-500">Audit policy-calculated overdue/damage fines, collect partial or full payments, and issue receipts.</p>
+        <p class="text-sm text-slate-500">Audit policy-calculated overdue/damage fines, assess manual fines, collect partial or full payments, and issue receipts.</p>
       </div>
-      <select v-model="filters.status" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm" @change="loadFines(1)">
-        <option value="">All Fine Statuses</option>
-        <option value="unpaid">Unpaid</option>
-        <option value="partially_paid">Partially Paid</option>
-        <option value="paid">Paid</option>
-        <option value="waived">Waived</option>
-      </select>
+      <div class="flex items-center gap-2">
+        <select v-model="filters.status" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold" @change="loadFines(1)">
+          <option value="">All Fine Statuses</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="partially_paid">Partially Paid</option>
+          <option value="paid">Paid</option>
+          <option value="waived">Waived</option>
+        </select>
+        <button
+          v-if="authStore.hasPermission('fines.assess')"
+          type="button"
+          class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-3.5 py-2 text-xs font-semibold"
+          @click="openAssessModal"
+        >
+          + Assess Manual Fine
+        </button>
+      </div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -169,6 +228,53 @@ onMounted(() => loadFines(1));
       <PaginationBar :meta="meta" @change="loadFines" />
     </div>
 
+    <!-- Assess Manual Fine Modal -->
+    <BaseModal :open="assessModalOpen" title="Assess Manual Fine" @close="assessModalOpen = false">
+      <form class="space-y-4" @submit.prevent="submitAssessFine">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Borrowing Transaction</label>
+          <select v-model="assessForm.borrowing_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option v-for="b in borrowings" :key="b.id" :value="b.id">
+              #{{ b.id }} — {{ b.member?.full_name }} ({{ b.copy?.book?.title }} / {{ b.copy?.accession_number }})
+            </option>
+          </select>
+          <p v-if="formErrors.borrowing_id" class="text-xs text-rose-600 mt-1">{{ formErrors.borrowing_id[0] }}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fine Reason</label>
+            <select v-model="assessForm.reason" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <option value="damaged">Damaged Book</option>
+              <option value="lost">Lost Book</option>
+              <option value="overdue">Overdue Adjustment</option>
+            </select>
+            <p v-if="formErrors.reason" class="text-xs text-rose-600 mt-1">{{ formErrors.reason[0] }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₱)</label>
+            <input
+              v-model="assessForm.amount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              placeholder="0.00"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            <p v-if="formErrors.amount" class="text-xs text-rose-600 mt-1">{{ formErrors.amount[0] }}</p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="assessModalOpen = false">
+            Cancel
+          </button>
+          <button type="submit" :disabled="processing" class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
+            {{ processing ? 'Assessing...' : 'Assess Fine' }}
+          </button>
+        </div>
+      </form>
+    </BaseModal>
+
     <BaseModal :open="paymentModalOpen" title="Record Fine Payment" @close="paymentModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitPayment">
         <div v-if="selectedFine" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
@@ -178,6 +284,7 @@ onMounted(() => loadFines(1));
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Paid (₱)</label>
           <input v-model="paymentForm.amount" type="number" step="0.01" min="0.01" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <p v-if="formErrors.amount" class="text-xs text-rose-600 mt-1">{{ formErrors.amount[0] }}</p>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -192,13 +299,14 @@ onMounted(() => loadFines(1));
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Receipt Reference #</label>
             <input v-model="paymentForm.reference_number" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <p v-if="formErrors.reference_number" class="text-xs text-rose-600 mt-1">{{ formErrors.reference_number[0] }}</p>
           </div>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="paymentModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-emerald-600 text-white px-4 py-2 text-xs font-semibold">
+          <button type="submit" :disabled="processing" class="rounded-lg bg-emerald-600 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
             {{ processing ? 'Recording...' : 'Confirm Payment' }}
           </button>
         </div>
@@ -210,12 +318,13 @@ onMounted(() => loadFines(1));
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Mandatory Waiver Justification</label>
           <textarea v-model="waiveForm.waiver_remarks" rows="3" required minlength="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <p v-if="formErrors.waiver_remarks" class="text-xs text-rose-600 mt-1">{{ formErrors.waiver_remarks[0] }}</p>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="waiveModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-purple-600 text-white px-4 py-2 text-xs font-semibold">
+          <button type="submit" :disabled="processing" class="rounded-lg bg-purple-600 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
             Confirm Waiver
           </button>
         </div>

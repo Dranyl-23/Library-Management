@@ -12,6 +12,16 @@ class UpdateBookRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('isbn') && is_string($this->input('isbn'))) {
+            $normalized = preg_replace('/[^0-9Xx]/', '', strtoupper(trim($this->input('isbn')))) ?? '';
+            $this->merge([
+                'isbn' => $normalized !== '' ? $normalized : null,
+            ]);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

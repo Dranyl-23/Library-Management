@@ -1,0 +1,87 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { setActivePinia, createPinia } from 'pinia';
+import router from '@/router';
+import { useAuthStore } from '@/stores/auth.store';
+import apiClient, {
+    getStoredAuthToken,
+    registerUnauthorizedHandler,
+    setStoredAuthToken,
+} from '@/services/api/client';
+
+describe('Router Guards and API Client Interceptors', () => {
+    beforeEach(async () => {
+        setActivePinia(createPinia());
+        sessionStorage.clear();
+        registerUnauthorizedHandler(null);
+        await router.push('/login');
+        await router.isReady();
+    });
+
+    it('redirects unauthenticated users from protected routes to /login with redirect query', async () => {
+        const authStore = useAuthStore();
+        authStore.initialized = true;
+        authStore.user = null;
+
+        await router.push('/admin/dashboard');
+        expect(router.currentRoute.value.path).toBe('/login');
+        expect(router.currentRoute.value.query.redirect).toBe('/admin/dashboard');
+    });
+
+    it('enforces role portal boundaries and resolves unknown routes to NotFound', async () => {
+        const authStore = useAuthStore();
+        authStore.initialized = true;
+        authStore.user = {
+            id: 3,
+            name: 'Member User',
+            email: 'member@library.local',
+            status: 'active',
+            role: { id: 3, name: 'Member', slug: 'member', permissions: ['catalog.view'] },
+        };
+
+        await router.push('/admin/users');
+        expect(router.currentRoute.value.path).toBe('/member/dashboard');
+
+        await router.push('/login');
+        expect(router.currentRoute.value.path).toBe('/member/dashboard');
+
+        await router.push('/does-not-exist/page');
+        expect(router.currentRoute.value.name).toBe('not-found');
+    });
+
+    it('clears stored bearer token and fires unauthorized handler on 401 for protected endpoints', async () => {
+        const onUnauthorized = vi.fn();
+        registerUnauthorizedHandler(onUnauthorized);
+        setStoredAuthToken('1|lc_validtoken');
+        expect(getStoredAuthToken()).toBe('1|lc_validtoken');
+
+        // Invoke registered axios response error interceptor directly
+        const responseInterceptors = (apiClient.interceptors.response as unknown as {
+            handlers: Array<{ rejected?: (err: unknown) => Promise<never> }>;
+        }).handlers;
+        const rejectHandler = responseInterceptors[0]?.rejected;
+        expect(rejectHandler).toBeDefined();
+
+        // Login 401 should NOT trigger session-expired redirect handler
+        await expect(
+            rejectHandler!({
+                response: { status: 401, data: { message: 'Invalid credentials', error_code: 'INVALID_CREDENTIALS' } },
+                config: { url: '/auth/login' },
+                message: 'Request failed',
+            })
+        ).rejects.toMatchObject({ status: 401, errorCode: 'INVALID_CREDENTIALS' });
+        expect(onUnauthorized).not.toHaveBeenCalled();
+
+        // Protected endpoint 401 clears token and triggers handler
+        setStoredAuthToken('1|lc_expiredtoken');
+        await expect(
+            rejectHandler!({
+                response: { status: 401, data: { message: 'Unauthenticated.', error_code: 'UNAUTHENTICATED' } },
+                config: { url: '/books' },
+                message: 'Request failed',
+            })
+        ).rejects.toMatchObject({ status: 401, errorCode: 'UNAUTHENTICATED' });
+
+        expect(getStoredAuthToken()).toBeNull();
+        expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    });
+});

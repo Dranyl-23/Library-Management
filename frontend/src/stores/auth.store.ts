@@ -62,14 +62,18 @@ export const useAuthStore = defineStore('auth', () => {
         }
     }
 
+    function clearSession(): void {
+        user.value = null;
+        setStoredAuthToken(null);
+    }
+
     async function logout(): Promise<void> {
         try {
             await libraryApi.logout();
         } catch {
             // Clear local session regardless of server error
         } finally {
-            user.value = null;
-            setStoredAuthToken(null);
+            clearSession();
         }
     }
 
@@ -95,6 +99,7 @@ export const useAuthStore = defineStore('auth', () => {
         initialize,
         login,
         logout,
+        clearSession,
         refreshProfile,
     };
 });

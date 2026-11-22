@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
@@ -8,15 +8,18 @@ import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
 const authStore = useAuthStore();
 const toastStore = useToastStore();
 const router = useRouter();
+const route = useRoute();
+
+const isDev = import.meta.env.DEV;
+const sessionExpired = computed(() => route.query.expired === '1');
 
 const form = reactive({
   email: '',
   password: '',
-  remember: false,
 });
 const showPassword = ref(false);
 const errorMessage = ref('');
-const fieldErrors = ref<Record<string, any>>({});
+const fieldErrors = ref<Record<string, string[]>>({});
 
 function fillDemo(email: string) {
   form.email = email;
@@ -43,7 +46,9 @@ async function handleSubmit() {
       device_name: 'libracore-vue-spa',
     });
     toastStore.success(`Welcome back to LibraCore, ${authStore.user?.name || 'User'}!`);
-    router.push(authStore.portalHomeRoute);
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '';
+    const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : authStore.portalHomeRoute;
+    router.push(safeRedirect);
   } catch (err: any) {
     errorMessage.value = err.message || 'Invalid login credentials.';
     fieldErrors.value = err.validationErrors || {};
@@ -204,6 +209,15 @@ async function handleSubmit() {
               <div class="w-14 h-0.5 bg-gradient-to-r from-[#C81E1E] to-rose-300 mx-auto mt-3 rounded-full" />
             </div>
 
+            <!-- Session Expired Notice -->
+            <div
+              v-if="sessionExpired && !errorMessage"
+              class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-semibold text-amber-800"
+              role="status"
+            >
+              Your session has expired. Please sign in again to continue.
+            </div>
+
             <!-- Error Alert -->
             <div
               v-if="errorMessage"
@@ -295,16 +309,8 @@ async function handleSubmit() {
                 </p>
               </div>
 
-              <!-- Remember Me & Forgot Password Row -->
-              <div class="flex items-center justify-between pt-0.5">
-                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                  <input
-                    v-model="form.remember"
-                    type="checkbox"
-                    class="rounded border-slate-300 text-[#991B1B] focus:ring-[#991B1B]"
-                  />
-                  Remember me
-                </label>
+              <!-- Forgot Password Row -->
+              <div class="flex items-center justify-end pt-0.5">
                 <button
                   type="button"
                   class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] hover:underline"
@@ -327,8 +333,8 @@ async function handleSubmit() {
               </button>
             </form>
 
-            <!-- "or" Divider & Quick Access Role Buttons -->
-            <div class="mt-6">
+            <!-- "or" Divider & Quick Access Role Buttons (Development Only) -->
+            <div v-if="isDev" class="mt-6">
               <div class="relative flex items-center justify-center">
                 <div class="border-t border-slate-200 w-full" />
                 <span class="bg-[#F4F6FA] px-3 text-xs text-slate-400">or</span>

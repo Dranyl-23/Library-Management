@@ -22,6 +22,7 @@ const filters = reactive({
 const modalOpen = ref(false);
 const editingCopy = ref<any>(null);
 const saving = ref(false);
+const formErrors = ref<Record<string, string[]>>({});
 const form = reactive({
   book_id: '',
   accession_number: '',
@@ -51,6 +52,7 @@ async function loadCopies(page = 1) {
 
 function openRegister() {
   editingCopy.value = null;
+  formErrors.value = {};
   form.book_id = books.value[0]?.id || '';
   form.accession_number = `ACC-2026-${Math.floor(1000 + Math.random() * 9000)}`;
   form.barcode = `BC-890${Math.floor(10000 + Math.random() * 90000)}`;
@@ -62,6 +64,7 @@ function openRegister() {
 
 function openEdit(copy: any) {
   editingCopy.value = copy;
+  formErrors.value = {};
   form.book_id = copy.book_id;
   form.accession_number = copy.accession_number;
   form.barcode = copy.barcode || '';
@@ -73,6 +76,7 @@ function openEdit(copy: any) {
 
 async function saveCopy() {
   saving.value = true;
+  formErrors.value = {};
   try {
     if (editingCopy.value) {
       await libraryApi.updateBookCopy(editingCopy.value.id, {
@@ -88,6 +92,7 @@ async function saveCopy() {
     modalOpen.value = false;
     await loadCopies(filters.page);
   } catch (err: any) {
+    formErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     saving.value = false;
@@ -201,10 +206,12 @@ onMounted(() => loadCopies(1));
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Accession Number</label>
             <input v-model="form.accession_number" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <p v-if="formErrors.accession_number" class="text-xs text-rose-600 mt-1">{{ formErrors.accession_number[0] }}</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Barcode</label>
             <input v-model="form.barcode" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <p v-if="formErrors.barcode" class="text-xs text-rose-600 mt-1">{{ formErrors.barcode[0] }}</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">

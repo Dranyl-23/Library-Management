@@ -31,7 +31,7 @@ class CirculationService
         return DB::transaction(function () use ($member, $copy, $staff, $customDueDate): Borrowing {
             // 1. Lock physical copy first, then member (consistent lock order prevents deadlocks)
             $lockedCopy = BookCopy::whereKey($copy->id)->lockForUpdate()->firstOrFail();
-            $lockedMember = Member::whereKey($member->id)->lockForUpdate()->firstOrFail();
+            $lockedMember = Member::with('user')->whereKey($member->id)->lockForUpdate()->firstOrFail();
 
             // 2. Validate member account & membership status
             if (! $lockedMember->isActive() || ($lockedMember->user && ! $lockedMember->user->isActive())) {
@@ -43,7 +43,11 @@ class CirculationService
             }
 
             // 3. Validate member unpaid fine threshold
-            $unpaidBalance = (float) $lockedMember->unpaidFines()->get()->sum(fn (Fine $f) => (float) $f->remainingBalance());
+            $unpaidBalanceCents = $lockedMember->unpaidFines()
+                ->with('payments')
+                ->get()
+                ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
+            $unpaidBalance = $unpaidBalanceCents / 100;
             $threshold = (float) $this->policyService->maxUnpaidFineThreshold();
 
             if ($unpaidBalance > $threshold) {

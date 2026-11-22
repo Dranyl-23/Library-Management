@@ -4,13 +4,18 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Api\V1\AuthorResource;
 use App\Models\Author;
+use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AuthorController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function __construct(public AuditLogService $auditLogService) {}
+
+    public function index(Request $request): AnonymousResourceCollection
     {
         $query = Author::query()->withCount('books');
 
@@ -18,9 +23,7 @@ class AuthorController extends Controller
             $query->where('name', 'like', "%{$search}%");
         }
 
-        return response()->json([
-            'data' => $query->orderBy('name')->get(),
-        ]);
+        return AuthorResource::collection($query->orderBy('name')->get());
     }
 
     public function store(Request $request): JsonResponse
@@ -32,27 +35,45 @@ class AuthorController extends Controller
 
         $author = Author::create($validated);
 
-        return response()->json(['data' => $author], 201);
+        $this->auditLogService->record(
+            actor: $request->user(),
+            action: 'author.created',
+            subjectType: Author::class,
+            subjectId: $author->id,
+            after: $author->toArray(),
+        );
+
+        return (new AuthorResource($author))->response()->setStatusCode(201);
     }
 
-    public function show(Author $author): JsonResponse
+    public function show(Author $author): AuthorResource
     {
-        return response()->json(['data' => $author->loadCount('books')]);
+        return new AuthorResource($author->loadCount('books'));
     }
 
-    public function update(Request $request, Author $author): JsonResponse
+    public function update(Request $request, Author $author): AuthorResource
     {
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:180'],
             'biography' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $before = $author->toArray();
         $author->update($validated);
 
-        return response()->json(['data' => $author]);
+        $this->auditLogService->record(
+            actor: $request->user(),
+            action: 'author.updated',
+            subjectType: Author::class,
+            subjectId: $author->id,
+            before: $before,
+            after: $author->fresh()?->toArray(),
+        );
+
+        return new AuthorResource($author);
     }
 
-    public function destroy(Author $author): JsonResponse
+    public function destroy(Request $request, Author $author): JsonResponse
     {
         if ($author->books()->exists()) {
             throw new DomainException(
@@ -62,7 +83,17 @@ class AuthorController extends Controller
             );
         }
 
+        $before = $author->toArray();
+        $authorId = $author->id;
         $author->delete();
+
+        $this->auditLogService->record(
+            actor: $request->user(),
+            action: 'author.deleted',
+            subjectType: Author::class,
+            subjectId: $authorId,
+            before: $before,
+        );
 
         return response()->json(null, 204);
     }

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\FineReason;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreFineRequest;
 use App\Http\Requests\Api\V1\StorePaymentRequest;
 use App\Http\Requests\Api\V1\WaiveFineRequest;
 use App\Http\Resources\Api\V1\FineResource;
 use App\Http\Resources\Api\V1\PaymentResource;
+use App\Models\Borrowing;
 use App\Models\Fine;
 use App\Models\User;
 use App\Services\FinePaymentService;
@@ -42,6 +45,26 @@ class FineController extends Controller
         return FineResource::collection($query->latest('assessed_at')->paginate($perPage));
     }
 
+    public function store(StoreFineRequest $request): JsonResponse
+    {
+        Gate::authorize('assess', Fine::class);
+
+        $validated = $request->validated();
+        $borrowing = Borrowing::findOrFail($validated['borrowing_id']);
+
+        /** @var User $staff */
+        $staff = $request->user();
+
+        $fine = $this->finePaymentService->assessFine(
+            borrowing: $borrowing,
+            staff: $staff,
+            amount: (string) $validated['amount'],
+            reason: FineReason::from($validated['reason']),
+        );
+
+        return (new FineResource($fine))->response()->setStatusCode(201);
+    }
+
     public function show(Fine $fine): FineResource
     {
         Gate::authorize('view', $fine);
@@ -54,7 +77,9 @@ class FineController extends Controller
         Gate::authorize('recordPayment', $fine);
 
         $validated = $request->validated();
-        $staff = $request->user() ?? User::firstOrFail();
+
+        /** @var User $staff */
+        $staff = $request->user();
 
         $payment = $this->finePaymentService->recordPayment(
             fine: $fine,
@@ -71,7 +96,9 @@ class FineController extends Controller
     {
         Gate::authorize('waive', $fine);
 
-        $admin = $request->user() ?? User::firstOrFail();
+        /** @var User $admin */
+        $admin = $request->user();
+
         $waived = $this->finePaymentService->waiveFine($fine, $admin, $request->validated('waiver_remarks'));
 
         return new FineResource($waived);
