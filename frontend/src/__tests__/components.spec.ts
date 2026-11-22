@@ -1,9 +1,11 @@
-import { describe, it, expect } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import NotificationBell from '@/components/ui/NotificationBell.vue';
+import { libraryApi } from '@/services/api/library.api';
 
 describe('Shared UI Components', () => {
     it('renders StatusBadge labels for known and fallback statuses', () => {
@@ -65,5 +67,39 @@ describe('Shared UI Components', () => {
         expect(wrapper.find('.modal-body-test').text()).toBe('Body Content');
         await wrapper.find('button[aria-label="Close modal"]').trigger('click');
         expect(wrapper.emitted('close')).toHaveLength(1);
+    });
+
+    it('renders NotificationBell unread badge and marks all read', async () => {
+        vi.spyOn(libraryApi, 'getNotifications').mockResolvedValue({
+            data: [
+                {
+                    id: 'notif-1',
+                    category: 'reservation_ready',
+                    title: 'Reservation Ready for Pickup',
+                    message: 'Clean Architecture is ready for pickup.',
+                    data: {},
+                    read_at: null,
+                    created_at: '2026-11-22T09:00:00Z',
+                },
+            ],
+            unread_count: 1,
+        });
+        vi.spyOn(libraryApi, 'markAllNotificationsRead').mockResolvedValue({
+            message: 'All notifications marked as read.',
+            unread_count: 0,
+        });
+
+        const wrapper = mount(NotificationBell);
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('1');
+        await wrapper.find('button[aria-haspopup="true"]').trigger('click');
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Reservation Ready for Pickup');
+        await wrapper.get('button:not([aria-haspopup])').trigger('click');
+        await flushPromises();
+
+        expect(libraryApi.markAllNotificationsRead).toHaveBeenCalledTimes(1);
     });
 });

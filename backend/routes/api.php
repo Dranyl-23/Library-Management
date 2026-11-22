@@ -10,6 +10,8 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\FineController;
 use App\Http\Controllers\Api\V1\MemberController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PublisherController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReservationController;
@@ -22,6 +24,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
         ->name('auth.login');
+    Route::post('/auth/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+        ->middleware('throttle:password-reset')
+        ->name('auth.forgot-password');
+    Route::post('/auth/reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:password-reset')
+        ->name('auth.reset-password');
 
     // Protected Authenticated Endpoints
     Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function (): void {
@@ -29,6 +37,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::put('/auth/password', [AuthController::class, 'updatePassword'])->name('auth.password');
+
+        // In-App Notifications (Scoped to Authenticated User)
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+        Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
         // Dashboard Summary (Role-scoped inside ReportService)
         Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
@@ -102,6 +115,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/fines', [FineController::class, 'store'])->middleware('permission:fines.assess')->name('fines.store');
         Route::get('/fines/{fine}', [FineController::class, 'show'])->name('fines.show');
         Route::post('/fines/{fine}/payments', [FineController::class, 'recordPayment'])->middleware('permission:fines.collect_payment')->name('fines.payments.store');
+        Route::post('/payments/{payment}/void', [FineController::class, 'voidPayment'])->middleware('permission:fines.void_payment')->name('payments.void');
         Route::post('/fines/{fine}/waive', [FineController::class, 'waive'])->middleware('permission:fines.waive')->name('fines.waive');
 
         // Operational Reports & CSV Exports (Admin & Librarian)

@@ -12,6 +12,7 @@ use App\Models\Borrowing;
 use App\Models\Member;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Notifications\ReservationReadyForPickupNotification;
 use Illuminate\Support\Facades\DB;
 
 class ReservationService
@@ -130,7 +131,13 @@ class ReservationService
                 after: $reservation->toArray(),
             );
 
-            return $reservation->load(['member.user', 'book', 'fulfilledCopy']);
+            $loadedReservation = $reservation->load(['member.user', 'book', 'fulfilledCopy']);
+
+            if ($loadedReservation->status === ReservationStatus::ReadyForPickup) {
+                $loadedReservation->member?->user?->notify(new ReservationReadyForPickupNotification($loadedReservation));
+            }
+
+            return $loadedReservation;
         });
     }
 
@@ -275,6 +282,9 @@ class ReservationService
                 'fulfilled_copy_id' => $lockedCopy->id,
                 'expires_at' => now()->addHours($this->policyService->reservationHoldHours()),
             ]);
+
+            $nextPending->load(['member.user', 'book', 'fulfilledCopy']);
+            $nextPending->member?->user?->notify(new ReservationReadyForPickupNotification($nextPending));
         } else {
             $lockedCopy->update(['status' => CopyStatus::Available]);
         }

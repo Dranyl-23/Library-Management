@@ -155,4 +155,64 @@ class FinePaymentService
             return $lockedFine->load(['member.user:id,email,status', 'borrowing.copy.book', 'payments']);
         });
     }
+
+    public function voidPayment(Payment $payment, User $admin, string $reason): Payment
+    {
+        return DB::transaction(function () use ($payment, $admin, $reason): Payment {
+            $lockedFine = Fine::whereKey($payment->fine_id)->lockForUpdate()->firstOrFail();
+            $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedPayment->status === PaymentStatus::Voided) {
+                throw new DomainException(
+                    message: 'This payment has already been voided.',
+                    errorCode: 'PAYMENT_ALREADY_VOIDED',
+                    statusCode: 409,
+                );
+            }
+
+            if ($lockedFine->status === FineStatus::Waived) {
+                throw new DomainException(
+                    message: 'Cannot void a payment on a fine that has already been waived.',
+                    errorCode: 'FINE_ALREADY_WAIVED',
+                    statusCode: 409,
+                );
+            }
+
+            $before = $lockedPayment->toArray();
+
+            $lockedPayment->update([
+                'status' => PaymentStatus::Voided,
+                'voided_at' => now(),
+                'voided_by' => $admin->id,
+                'void_reason' => $reason,
+            ]);
+
+            // Recalculate fine status based on remaining completed payments
+            $remainingCompletedCents = $lockedFine->payments()
+                ->where('status', PaymentStatus::Completed)
+                ->get()
+                ->sum(fn (Payment $p): int => (int) round(((float) $p->amount) * 100));
+
+            $fineAmountCents = (int) round(((float) $lockedFine->amount) * 100);
+
+            $newFineStatus = match (true) {
+                $remainingCompletedCents >= $fineAmountCents => FineStatus::Paid,
+                $remainingCompletedCents > 0 => FineStatus::PartiallyPaid,
+                default => FineStatus::Unpaid,
+            };
+
+            $lockedFine->update(['status' => $newFineStatus]);
+
+            $this->auditLogService->record(
+                actor: $admin,
+                action: 'payment.voided',
+                subjectType: Payment::class,
+                subjectId: $lockedPayment->id,
+                before: $before,
+                after: $lockedPayment->fresh()?->toArray(),
+            );
+
+            return $lockedPayment->load(['fine.member.user:id,email,status', 'fine.payments', 'receivedByUser', 'voidedByUser']);
+        });
+    }
 }

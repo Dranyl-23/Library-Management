@@ -90,6 +90,7 @@ return [
         ['slug' => 'fines.view_all', 'name' => 'View All Fines & Payments', 'module' => 'finance', 'roles' => ['admin', 'librarian']],
         ['slug' => 'fines.assess', 'name' => 'Assess Manual Fines', 'module' => 'finance', 'roles' => ['admin', 'librarian']],
         ['slug' => 'fines.collect_payment', 'name' => 'Record Fine Payments', 'module' => 'finance', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'fines.void_payment', 'name' => 'Void Recorded Payments', 'module' => 'finance', 'roles' => ['admin']],
         ['slug' => 'fines.waive', 'name' => 'Waive Fines', 'module' => 'finance', 'roles' => ['admin']],
         ['slug' => 'fines.view_own', 'name' => 'View Own Fines & Payments', 'module' => 'finance', 'roles' => ['member']],
 

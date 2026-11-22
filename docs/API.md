@@ -16,9 +16,19 @@ Derived directly from `backend/routes/api.php`, controllers, Form Requests, and 
 | Method | Endpoint | Auth / Rate Limit | Description |
 |---|---|---|---|
 | `POST` | `/auth/login` | Public, `throttle:login` (5/min) | Body: `{ email, password, device_name? }`. Returns `200` with `{ user, token, expires_at }`. |
+| `POST` | `/auth/forgot-password` | Public, `throttle:password-reset` (3/min) | Body: `{ email }`. Queues `ResetPasswordNotification` for active accounts and always returns generic `200` (anti-enumeration). |
+| `POST` | `/auth/reset-password` | Public, `throttle:password-reset` (3/min) | Body: `{ token, email, password, password_confirmation }`. Resets password, revokes all Sanctum tokens, and logs audit event; blocks suspended accounts (`403`). |
 | `GET` | `/auth/me` | Authenticated + active | Returns authenticated `UserResource` (with `role.permissions` and `member`). |
 | `POST` | `/auth/logout` | Authenticated + active | Revokes current Sanctum token. Returns `204`. |
 | `PUT` | `/auth/password` | Authenticated + active | Body: `{ current_password, password, password_confirmation }`. Updates password and revokes other active tokens. |
+
+## 1b. In-App Notifications
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/notifications` | Authenticated (own only) | Returns paginated `NotificationResource` list plus `unread_count`. Supports `unread_only=1` and `per_page`. |
+| `PATCH` | `/notifications/{notification}/read` | Authenticated (own only) | Marks a single notification read (`404` if not owned by authenticated user). |
+| `POST` | `/notifications/read-all` | Authenticated (own only) | Marks all unread notifications for the authenticated user as read. |
 
 ## 2. Dashboard
 
@@ -82,6 +92,7 @@ Derived directly from `backend/routes/api.php`, controllers, Form Requests, and 
 | `POST` | `/fines` | `fines.assess` + `FinePolicy::assess` | Body: `{ borrowing_id, amount, reason }`. Manually assesses a fine (`201`). |
 | `GET` | `/fines/{fine}` | `FinePolicy::view` | Staff or owning member. |
 | `POST` | `/fines/{fine}/payments` | `fines.collect_payment` | Body: `{ amount, method, reference_number? }`. Validates remaining balance server-side in integer cents; supports partial and full payments (`201`). |
+| `POST` | `/payments/{payment}/void` | `fines.void_payment` (Admin) | Body: `{ void_reason }`. Marks payment `voided`, recalculates parent fine status atomically (`unpaid`/`partially_paid`/`paid`), and writes `payment.voided` audit snapshot. |
 | `POST` | `/fines/{fine}/waive` | `fines.waive` (Admin) | Body: `{ waiver_remarks }`. Marks fine `waived` with audit snapshot. |
 
 ## 9. Operational Reports & CSV Exports

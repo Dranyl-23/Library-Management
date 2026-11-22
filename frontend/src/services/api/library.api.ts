@@ -8,6 +8,7 @@ import type {
     Category,
     Fine,
     Member,
+    NotificationPaginatedResponse,
     PaginatedResponse,
     Payment,
     Publisher,
@@ -21,11 +22,23 @@ import type {
 export const libraryApi = {
     // Authentication
     login: (credentials: { email: string; password: string; device_name?: string }) =>
-        apiClient.post<{ message: string; data: { user: User; token: string } }>('/auth/login', credentials).then((r) => r.data),
+        apiClient.post<{ message: string; data: { user: User; token: string; expires_at?: string | null } }>('/auth/login', credentials).then((r) => r.data),
     logout: () => apiClient.post('/auth/logout').then((r) => r.data),
     me: () => apiClient.get<{ data: User }>('/auth/me').then((r) => r.data),
     updatePassword: (payload: { current_password: string; password: string; password_confirmation: string }) =>
         apiClient.put<{ message: string }>('/auth/password', payload).then((r) => r.data),
+    forgotPassword: (payload: { email: string }) =>
+        apiClient.post<{ message: string }>('/auth/forgot-password', payload).then((r) => r.data),
+    resetPassword: (payload: { token: string; email: string; password: string; password_confirmation: string }) =>
+        apiClient.post<{ message: string }>('/auth/reset-password', payload).then((r) => r.data),
+
+    // In-App Notifications
+    getNotifications: (params: Record<string, unknown> = {}) =>
+        apiClient.get<NotificationPaginatedResponse>('/notifications', { params }).then((r) => r.data),
+    markNotificationRead: (id: string) =>
+        apiClient.patch(`/notifications/${id}/read`).then((r) => r.data),
+    markAllNotificationsRead: () =>
+        apiClient.post<{ message: string; unread_count: number }>('/notifications/read-all').then((r) => r.data),
 
     // Dashboard & Reports
     getDashboardSummary: () => apiClient.get<{ data: Record<string, any> }>('/dashboard/summary').then((r) => r.data),
@@ -121,6 +134,8 @@ export const libraryApi = {
         apiClient.post<{ data: Fine }>('/fines', payload).then((r) => r.data),
     recordFinePayment: (fineId: number, payload: { amount: string | number; method: string; reference_number?: string }) =>
         apiClient.post<{ data: Payment }>(`/fines/${fineId}/payments`, payload).then((r) => r.data),
+    voidPayment: (paymentId: number, payload: { void_reason: string }) =>
+        apiClient.post<{ data: Payment }>(`/payments/${paymentId}/void`, payload).then((r) => r.data),
     waiveFine: (fineId: number, payload: { waiver_remarks: string }) =>
         apiClient.post<{ data: Fine }>(`/fines/${fineId}/waive`, payload).then((r) => r.data),
 

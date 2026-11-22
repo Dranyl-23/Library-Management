@@ -16,6 +16,7 @@ A full-stack Library Management System built with **Laravel 12** (REST API v1 + 
 - [Database Schema, ERD & Data Dictionary](docs/DATABASE.md)
 - [REST API v1 Reference](docs/API.md)
 - [Setup, Deployment, Backup & Rollback Runbook](docs/DEPLOYMENT_AND_RUNBOOK.md)
+- [QA Release Report](docs/QA_RELEASE_REPORT.md)
 - [User Guide & Known Limitations](docs/USER_GUIDE.md)
 
 ## Quick Start (Local Development)

@@ -7,11 +7,13 @@ use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreFineRequest;
 use App\Http\Requests\Api\V1\StorePaymentRequest;
+use App\Http\Requests\Api\V1\VoidPaymentRequest;
 use App\Http\Requests\Api\V1\WaiveFineRequest;
 use App\Http\Resources\Api\V1\FineResource;
 use App\Http\Resources\Api\V1\PaymentResource;
 use App\Models\Borrowing;
 use App\Models\Fine;
+use App\Models\Payment;
 use App\Models\User;
 use App\Services\FinePaymentService;
 use Illuminate\Http\JsonResponse;
@@ -102,5 +104,21 @@ class FineController extends Controller
         $waived = $this->finePaymentService->waiveFine($fine, $admin, $request->validated('waiver_remarks'));
 
         return new FineResource($waived);
+    }
+
+    public function voidPayment(VoidPaymentRequest $request, Payment $payment): PaymentResource
+    {
+        Gate::authorize('voidPayment', $payment->fine);
+
+        /** @var User $admin */
+        $admin = $request->user();
+
+        $voided = $this->finePaymentService->voidPayment(
+            payment: $payment,
+            admin: $admin,
+            reason: $request->validated('void_reason'),
+        );
+
+        return new PaymentResource($voided);
     }
 }

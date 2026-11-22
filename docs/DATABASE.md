@@ -56,13 +56,14 @@ erDiagram
 | `returns` | `id`, `borrowing_id` (unique), `processed_by`, `return_date` (idx), `condition_on_return`, `remarks` | All FKs `RESTRICT`; unique `borrowing_id` guarantees return idempotency |
 | `reservations` | `id`, `member_id`, `book_id`, `fulfilled_copy_id` (nullable), `reservation_date`, `expires_at`, `status`, `queue_position` | `member_id`/`book_id` `RESTRICT`, `fulfilled_copy_id` `SET NULL`; indexes `(book_id, status, queue_position, reservation_date)` and `(member_id, status)` |
 | `fines` | `id`, `borrowing_id`, `member_id`, `amount` `DECIMAL(10,2)`, `reason`, `status`, `assessed_at`, `assessed_by`, `waiver_remarks` | All FKs `RESTRICT`; indexes `(member_id, status)` and `(borrowing_id)` |
-| `payments` | `id`, `fine_id`, `amount` `DECIMAL(10,2)`, `method`, `reference_number` (nullable unique), `received_by`, `paid_at` (idx), `status` | All FKs `RESTRICT`; immutable financial ledger |
+| `payments` | `id`, `fine_id`, `amount` `DECIMAL(10,2)`, `method`, `reference_number` (nullable unique), `received_by`, `paid_at` (idx), `status`, `voided_at`, `voided_by`, `void_reason` | All FKs `RESTRICT` (`voided_by` `SET NULL`); immutable financial ledger with audited void/reversal metadata |
 
 ### Operations & Governance
 | Table | Key Columns | Constraints & Delete Rules |
 |---|---|---|
 | `audit_logs` | `id`, `actor_user_id` (nullable), `action` (idx), `subject_type`, `subject_id`, `before_data` (JSON), `after_data` (JSON), `ip_address`, `user_agent`, `created_at` | Append-only (`UPDATED_AT = null`); `actor_user_id` `SET NULL`; indexes `(subject_type, subject_id)` and `(actor_user_id, created_at)` |
 | `system_settings` | `id`, `setting_key` (unique), `setting_value` (JSON), `description`, `updated_by` | `updated_by` `SET NULL`; stores live overrides for `config/library.php` policies |
+| `notifications` | `id` (UUID PK), `type`, `notifiable_type`, `notifiable_id`, `data`, `read_at`, `created_at`, `updated_at` | Composite index `(notifiable_type, notifiable_id, read_at)` for fast unread counts |
 
 ## 3. Enumerated Values
 

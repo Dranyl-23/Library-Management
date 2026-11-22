@@ -55,6 +55,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($key);
         });
 
+        RateLimiter::for('password-reset', function (Request $request): Limit {
+            $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
+
+            return Limit::perMinute(3)->by($key);
+        });
+
         RateLimiter::for('api', function (Request $request): Limit {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });

@@ -27,10 +27,8 @@
 
 ---
 
-## 2. Known Limitations & Planned Future Enhancements
+## 2. Known Limitations & Future Enhancements
 
-- **Password Reset Emails:** Currently handled administratively (`Forgot password?` directs users to contact the Library Desk/Admin). Adding self-service SMTP/signed-link password recovery is a recommended post-v1 enhancement.
-- **In-App / Email Notifications:** Hold pickup readiness and overdue reminder emails are not yet wired to a mail provider; the scheduled command updates statuses in the database.
 - **Multi-Branch Support:** Schema and workflows currently assume a single library location (`branches` and `book_copy_transfers` are intentionally omitted per scope).
-- **Payment Reversals/Refunds:** `PaymentStatus::Voided` exists in the domain enum, but a dedicated admin void/refund workflow endpoint is not yet implemented; payments are currently append-only `completed` records.
-- **Browser E2E Automation:** Automated coverage currently uses Pest (backend unit & feature tests) and Vitest + Vue Test Utils (frontend unit, router, interceptor, and component tests). Playwright full-browser E2E tests can be added once staging infrastructure is provisioned.
+- **SMTP Mail Delivery in Production:** Password reset links, reservation pickup readiness alerts, and overdue reminders are queued via Laravel Notifications (`database` + `mail`); configure a production SMTP or transactional mail provider (`MAIL_*`) and ensure the queue worker (`php artisan queue:work`) and scheduler (`php artisan schedule:run`) are active.
+- **External Payment Gateways:** Online/card payments are recorded manually by staff with receipt reference numbers rather than processed through a live third-party payment gateway webhook.

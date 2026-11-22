@@ -80,7 +80,26 @@ npm run build
 
 ---
 
-## 4. Production Deployment Checklist
+## 4. Containerized Deployment (Docker Compose)
+
+Production-ready multi-stage Dockerfiles (`backend/Dockerfile`, `frontend/Dockerfile`) and `docker-compose.yml` package the full topology (MySQL 8.4, PHP-FPM API, Nginx API gateway, Laravel queue worker, Laravel scheduler, and Nginx SPA frontend):
+
+```bash
+# Generate a strong APP_KEY and export environment variables (never commit secrets)
+export APP_KEY="base64:$(openssl rand -base64 32)"
+export DB_PASSWORD="<strong-db-password>"
+export MYSQL_ROOT_PASSWORD="<strong-root-password>"
+
+docker compose up -d --build
+docker compose exec backend php artisan migrate --force
+```
+
+- Frontend SPA: `http://localhost:8080` (Nginx proxies `/api/*` to `api-nginx:8000` and serves SPA history fallback).
+- Backend API Health: `http://localhost:8000/up`.
+
+---
+
+## 5. Production Deployment Checklist
 
 ### Backend (Laravel API)
 1. Deploy over HTTPS behind a reverse proxy or Laravel Cloud with trusted proxy configuration.

@@ -16,6 +16,8 @@ use App\Models\Member;
 use App\Models\Reservation;
 use App\Models\ReturnRecord;
 use App\Models\User;
+use App\Notifications\OverdueLoanReminderNotification;
+use App\Notifications\ReservationReadyForPickupNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -241,6 +243,9 @@ class CirculationService
                         'condition' => $conditionOnReturn,
                         'status' => CopyStatus::ReservedHold,
                     ]);
+
+                    $nextReservation->load(['member.user', 'book', 'fulfilledCopy']);
+                    $nextReservation->member?->user?->notify(new ReservationReadyForPickupNotification($nextReservation));
                 } else {
                     $lockedCopy->update([
                         'condition' => $conditionOnReturn,
@@ -329,9 +334,25 @@ class CirculationService
 
     public function markOverdueLoans(): int
     {
-        return Borrowing::query()
+        $overdueLoans = Borrowing::query()
+            ->with(['member.user', 'copy.book'])
             ->where('status', BorrowingStatus::Active)
             ->where('due_date', '<', now())
+            ->get();
+
+        if ($overdueLoans->isEmpty()) {
+            return 0;
+        }
+
+        Borrowing::query()
+            ->whereIn('id', $overdueLoans->pluck('id'))
             ->update(['status' => BorrowingStatus::Overdue]);
+
+        foreach ($overdueLoans as $loan) {
+            $loan->status = BorrowingStatus::Overdue;
+            $loan->member?->user?->notify(new OverdueLoanReminderNotification($loan));
+        }
+
+        return $overdueLoans->count();
     }
 }

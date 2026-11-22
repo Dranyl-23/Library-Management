@@ -24,6 +24,18 @@ const routes: RouteRecordRaw[] = [
         component: LoginView,
         meta: { guestOnly: true, title: 'Sign In' },
     },
+    {
+        path: '/forgot-password',
+        name: 'auth.forgot-password',
+        component: () => import('@/views/auth/ForgotPasswordView.vue'),
+        meta: { guestOnly: true, title: 'Forgot Password' },
+    },
+    {
+        path: '/reset-password',
+        name: 'auth.reset-password',
+        component: () => import('@/views/auth/ResetPasswordView.vue'),
+        meta: { guestOnly: true, title: 'Reset Password' },
+    },
 
     // Administrator Portal Routes
     {

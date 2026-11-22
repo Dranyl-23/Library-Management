@@ -12,6 +12,7 @@ const route = useRoute();
 
 const isDev = import.meta.env.DEV;
 const sessionExpired = computed(() => route.query.expired === '1');
+const passwordResetDone = computed(() => route.query.reset === '1');
 
 const form = reactive({
   email: '',
@@ -25,14 +26,6 @@ function fillDemo(email: string) {
   form.email = email;
   form.password = 'password';
   errorMessage.value = '';
-}
-
-function handleForgotPassword() {
-  toastStore.add(
-    'Please contact your LibraCore System Administrator or Library Desk to reset your credentials.',
-    'info',
-    4500
-  );
 }
 
 async function handleSubmit() {
@@ -209,6 +202,15 @@ async function handleSubmit() {
               <div class="w-14 h-0.5 bg-gradient-to-r from-[#C81E1E] to-rose-300 mx-auto mt-3 rounded-full" />
             </div>
 
+            <!-- Password Reset Success Notice -->
+            <div
+              v-if="passwordResetDone && !errorMessage"
+              class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800"
+              role="status"
+            >
+              Your password has been reset. Please sign in with your new credentials.
+            </div>
+
             <!-- Session Expired Notice -->
             <div
               v-if="sessionExpired && !errorMessage"
@@ -311,13 +313,12 @@ async function handleSubmit() {
 
               <!-- Forgot Password Row -->
               <div class="flex items-center justify-end pt-0.5">
-                <button
-                  type="button"
+                <RouterLink
+                  to="/forgot-password"
                   class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] hover:underline"
-                  @click="handleForgotPassword"
                 >
                   Forgot password?
-                </button>
+                </RouterLink>
               </div>
 
               <!-- Crimson Burgundy Sign In CTA Button -->

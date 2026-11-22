@@ -1,5 +1,7 @@
 <script setup lang="ts">
-withDefaults(
+import { nextTick, ref, watch } from 'vue';
+
+const props = withDefaults(
   defineProps<{
     open?: boolean;
     title: string;
@@ -22,12 +24,26 @@ const emit = defineEmits<{
   (e: 'confirm'): void;
   (e: 'cancel'): void;
 }>();
+
+const dialogRef = ref<HTMLElement | null>(null);
+
+watch(
+  () => props.open,
+  async (isOpen) => {
+    if (isOpen) {
+      await nextTick();
+      dialogRef.value?.focus();
+    }
+  }
+);
 </script>
 
 <template>
   <div
     v-if="open"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+    ref="dialogRef"
+    tabindex="-1"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs focus:outline-none"
     role="alertdialog"
     aria-modal="true"
     :aria-label="title"

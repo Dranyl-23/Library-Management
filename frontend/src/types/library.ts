@@ -164,6 +164,23 @@ export interface Payment {
   received_by: number;
   paid_at: string;
   status: PaymentStatus;
+  voided_at?: string | null;
+  voided_by?: number | null;
+  void_reason?: string | null;
+}
+
+export interface AppNotification {
+  id: string;
+  category: string;
+  title: string;
+  message: string;
+  data: Record<string, unknown>;
+  read_at?: string | null;
+  created_at: string;
+}
+
+export interface NotificationPaginatedResponse extends PaginatedResponse<AppNotification> {
+  unread_count: number;
 }
 
 export interface Fine {

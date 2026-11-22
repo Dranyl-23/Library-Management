@@ -48,6 +48,29 @@ describe('Router Guards and API Client Interceptors', () => {
         expect(router.currentRoute.value.name).toBe('not-found');
     });
 
+    it('allows guests on forgot-password and reset-password routes and redirects authenticated users', async () => {
+        const authStore = useAuthStore();
+        authStore.initialized = true;
+        authStore.user = null;
+
+        await router.push('/forgot-password');
+        expect(router.currentRoute.value.name).toBe('auth.forgot-password');
+
+        await router.push('/reset-password?token=abc&email=member@library.local');
+        expect(router.currentRoute.value.name).toBe('auth.reset-password');
+
+        authStore.user = {
+            id: 1,
+            name: 'Admin',
+            email: 'admin@library.local',
+            status: 'active',
+            role: { id: 1, name: 'Administrator', slug: 'admin', permissions: [] },
+        };
+
+        await router.push('/forgot-password');
+        expect(router.currentRoute.value.path).toBe('/admin/dashboard');
+    });
+
     it('clears stored bearer token and fires unauthorized handler on 401 for protected endpoints', async () => {
         const onUnauthorized = vi.fn();
         registerUnauthorizedHandler(onUnauthorized);

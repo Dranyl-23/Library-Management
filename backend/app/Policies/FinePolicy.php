@@ -31,4 +31,9 @@ class FinePolicy
     {
         return $user->isAdmin();
     }
+
+    public function voidPayment(User $user): bool
+    {
+        return $user->isAdmin();
+    }
 }

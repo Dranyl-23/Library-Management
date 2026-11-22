@@ -23,6 +23,9 @@ class Payment extends Model
         'received_by',
         'paid_at',
         'status',
+        'voided_at',
+        'voided_by',
+        'void_reason',
     ];
 
     /**
@@ -35,6 +38,7 @@ class Payment extends Model
             'method' => PaymentMethod::class,
             'paid_at' => 'datetime',
             'status' => PaymentStatus::class,
+            'voided_at' => 'datetime',
         ];
     }
 
@@ -52,5 +56,13 @@ class Payment extends Model
     public function receivedByUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function voidedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'voided_by');
     }
 }

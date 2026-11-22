@@ -21,7 +21,9 @@ const filters = reactive({ status: '', page: 1 });
 const paymentModalOpen = ref(false);
 const waiveModalOpen = ref(false);
 const assessModalOpen = ref(false);
+const voidModalOpen = ref(false);
 const selectedFine = ref<any>(null);
+const selectedPayment = ref<any>(null);
 const processing = ref(false);
 const formErrors = ref<Record<string, string[]>>({});
 
@@ -33,6 +35,10 @@ const paymentForm = reactive({
 
 const waiveForm = reactive({
   waiver_remarks: '',
+});
+
+const voidForm = reactive({
+  void_reason: '',
 });
 
 const assessForm = reactive({
@@ -139,6 +145,30 @@ async function submitWaive() {
   }
 }
 
+function openVoidPayment(payment: any) {
+  selectedPayment.value = payment;
+  formErrors.value = {};
+  voidForm.void_reason = '';
+  voidModalOpen.value = true;
+}
+
+async function submitVoidPayment() {
+  if (!selectedPayment.value) return;
+  processing.value = true;
+  formErrors.value = {};
+  try {
+    await libraryApi.voidPayment(selectedPayment.value.id, voidForm);
+    toastStore.success('Payment voided and fine balance recalculated.');
+    voidModalOpen.value = false;
+    await loadFines(filters.page);
+  } catch (err: any) {
+    formErrors.value = err.validationErrors || {};
+    toastStore.error(err.message);
+  } finally {
+    processing.value = false;
+  }
+}
+
 onMounted(() => loadFines(1));
 </script>
 
@@ -197,6 +227,25 @@ onMounted(() => loadFines(1));
                 <div class="font-medium capitalize text-slate-900">{{ f.reason }} Fine</div>
                 <div class="text-xs text-slate-500">
                   {{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }} • {{ formatDateTime(f.assessed_at) }}
+                </div>
+                <div v-if="f.payments?.length" class="mt-1.5 space-y-1">
+                  <div
+                    v-for="p in f.payments"
+                    :key="p.id"
+                    class="flex items-center gap-2 text-[11px] font-mono"
+                    :class="p.status === 'voided' ? 'text-slate-400 line-through' : 'text-slate-600'"
+                  >
+                    <span>{{ p.reference_number || 'PAY-' + p.id }} • {{ formatCurrency(p.amount) }} ({{ p.method }})</span>
+                    <span v-if="p.status === 'voided'" class="no-underline text-rose-600 font-sans font-semibold">[Voided]</span>
+                    <button
+                      v-else-if="authStore.isAdmin && f.status !== 'waived'"
+                      type="button"
+                      class="font-sans font-semibold text-rose-600 hover:underline"
+                      @click="openVoidPayment(p)"
+                    >
+                      Void
+                    </button>
+                  </div>
                 </div>
               </td>
               <td class="px-4 py-3 font-semibold text-slate-900">{{ formatCurrency(f.amount) }}</td>
@@ -326,6 +375,28 @@ onMounted(() => loadFines(1));
           </button>
           <button type="submit" :disabled="processing" class="rounded-lg bg-purple-600 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
             Confirm Waiver
+          </button>
+        </div>
+      </form>
+    </BaseModal>
+
+    <BaseModal :open="voidModalOpen" title="Void Recorded Payment (Administrator Authorization)" @close="voidModalOpen = false">
+      <form class="space-y-4" @submit.prevent="submitVoidPayment">
+        <div v-if="selectedPayment" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+          <div><span class="font-semibold">Receipt:</span> {{ selectedPayment.reference_number || 'PAY-' + selectedPayment.id }}</div>
+          <div><span class="font-semibold">Amount:</span> {{ formatCurrency(selectedPayment.amount) }} ({{ selectedPayment.method }})</div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mandatory Reversal / Void Reason</label>
+          <textarea v-model="voidForm.void_reason" rows="3" required minlength="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <p v-if="formErrors.void_reason" class="text-xs text-rose-600 mt-1">{{ formErrors.void_reason[0] }}</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="voidModalOpen = false">
+            Cancel
+          </button>
+          <button type="submit" :disabled="processing" class="rounded-lg bg-rose-600 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
+            {{ processing ? 'Voiding...' : 'Confirm Void Payment' }}
           </button>
         </div>
       </form>

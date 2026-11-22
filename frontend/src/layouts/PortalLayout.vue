@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue';
+import NotificationBell from '@/components/ui/NotificationBell.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
@@ -74,6 +75,13 @@ async function handleLogout() {
 
 <template>
   <div class="min-h-screen flex bg-[#F4F6FA]">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#991B1B] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+    >
+      Skip to main content
+    </a>
+
     <!-- LibraCore Deep Academic Navy Sidebar -->
     <aside
       class="w-64 shrink-0 bg-[#111C33] text-slate-100 flex-col justify-between hidden lg:flex border-r border-slate-800/80 shadow-xl"
@@ -153,6 +161,8 @@ async function handleLogout() {
           <button
             type="button"
             class="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+            :aria-expanded="mobileMenuOpen"
+            aria-controls="mobile-portal-nav"
             @click="mobileMenuOpen = !mobileMenuOpen"
           >
             <AppIcon name="menu" size-class="w-4 h-4" />
@@ -165,6 +175,7 @@ async function handleLogout() {
           </div>
         </div>
         <div class="flex items-center gap-3">
+          <NotificationBell />
           <StatusBadge :status="authStore.roleSlug" />
           <span class="hidden sm:inline text-xs text-slate-600 font-semibold">
             {{ authStore.user?.name }}
@@ -181,7 +192,12 @@ async function handleLogout() {
       </header>
 
       <!-- Mobile Navigation Drawer -->
-      <div v-if="mobileMenuOpen" class="lg:hidden bg-[#111C33] text-white px-4 py-3 space-y-1">
+      <nav
+        v-if="mobileMenuOpen"
+        id="mobile-portal-nav"
+        aria-label="Mobile Navigation"
+        class="lg:hidden bg-[#111C33] text-white px-4 py-3 space-y-1"
+      >
         <RouterLink
           v-for="item in navigationItems"
           :key="item.to"
@@ -193,10 +209,10 @@ async function handleLogout() {
           <AppIcon :name="item.icon" size-class="w-4 h-4" />
           <span>{{ item.label }}</span>
         </RouterLink>
-      </div>
+      </nav>
 
       <!-- Page View -->
-      <main class="flex-1 p-6 max-w-7xl w-full mx-auto">
+      <main id="main-content" tabindex="-1" class="flex-1 p-6 max-w-7xl w-full mx-auto focus:outline-none">
         <RouterView />
       </main>
 

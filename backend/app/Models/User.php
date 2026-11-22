@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\RoleSlug;
 use App\Enums\UserStatus;
+use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -164,5 +165,10 @@ class User extends Authenticatable
         }
 
         return $this->role->permissions->contains('slug', $permissionSlug);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 }

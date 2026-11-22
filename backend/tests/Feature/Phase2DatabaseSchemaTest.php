@@ -42,6 +42,7 @@ test('all 17 domain and governance tables exist with expected columns', function
         'payments',
         'audit_logs',
         'system_settings',
+        'notifications',
     ];
 
     foreach ($expectedTables as $table) {
@@ -54,7 +55,7 @@ test('database seeder is idempotent and populates roles, permissions, settings, 
     $this->seed(DatabaseSeeder::class); // Run twice to verify idempotency
 
     expect(Role::count())->toBe(3)
-        ->and(Permission::count())->toBe(26)
+        ->and(Permission::count())->toBe(27)
         ->and(SystemSetting::count())->toBe(11)
         ->and(Book::count())->toBe(2)
         ->and(BookCopy::count())->toBe(5);
