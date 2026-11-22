@@ -1,0 +1,100 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Institutional Circulation & Financial Policies (Baseline Defaults)
+    |--------------------------------------------------------------------------
+    |
+    | These baseline policies seed the `system_settings` table and serve as
+    | fallback defaults when a setting is not overridden in the database.
+    | All monetary values are stored and calculated as DECIMAL(10,2).
+    |
+    */
+
+    'policies' => [
+        'max_active_loans' => (int) env('LIBRARY_MAX_ACTIVE_LOANS', 3),
+        'loan_duration_days' => (int) env('LIBRARY_LOAN_DURATION_DAYS', 7),
+        'max_renewals' => (int) env('LIBRARY_MAX_RENEWALS', 1),
+        'renewal_duration_days' => (int) env('LIBRARY_RENEWAL_DURATION_DAYS', 7),
+        'daily_fine_rate' => (string) env('LIBRARY_DAILY_FINE_RATE', '10.00'),
+        'fine_grace_period_days' => (int) env('LIBRARY_FINE_GRACE_PERIOD_DAYS', 0),
+        'max_unpaid_fine_threshold' => (string) env('LIBRARY_MAX_UNPAID_FINE_THRESHOLD', '0.00'),
+        'reservation_hold_hours' => (int) env('LIBRARY_RESERVATION_HOLD_HOURS', 48),
+        'max_active_reservations' => (int) env('LIBRARY_MAX_ACTIVE_RESERVATIONS', 3),
+        'currency_code' => (string) env('LIBRARY_CURRENCY_CODE', 'PHP'),
+        'currency_symbol' => (string) env('LIBRARY_CURRENCY_SYMBOL', '₱'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Baseline Roles & Permissions Matrix
+    |--------------------------------------------------------------------------
+    */
+
+    'roles' => [
+        'admin' => [
+            'name' => 'Administrator',
+            'slug' => 'admin',
+            'description' => 'Full access to system configuration, user accounts, catalog, inventory, circulation policies, audit logs, and reports.',
+        ],
+        'librarian' => [
+            'name' => 'Librarian',
+            'slug' => 'librarian',
+            'description' => 'Operational access to catalog, physical inventory, member registration, borrowing, returning, reservations, fines, payments, and operational reports.',
+        ],
+        'member' => [
+            'name' => 'Member',
+            'slug' => 'member',
+            'description' => 'Self-service access to browse catalog, view own active loans, borrowing history, fines, and place or cancel own reservations.',
+        ],
+    ],
+
+    'permissions' => [
+        // Users & RBAC
+        ['slug' => 'users.view', 'name' => 'View Users', 'module' => 'users', 'roles' => ['admin']],
+        ['slug' => 'users.manage', 'name' => 'Manage Users & Roles', 'module' => 'users', 'roles' => ['admin']],
+
+        // System Settings & Audit
+        ['slug' => 'settings.manage', 'name' => 'Manage System Settings', 'module' => 'settings', 'roles' => ['admin']],
+        ['slug' => 'audit_logs.view', 'name' => 'View Audit Logs', 'module' => 'audit', 'roles' => ['admin']],
+
+        // Catalog (Books, Categories, Authors, Publishers)
+        ['slug' => 'catalog.view', 'name' => 'Browse Catalog', 'module' => 'catalog', 'roles' => ['admin', 'librarian', 'member']],
+        ['slug' => 'catalog.manage', 'name' => 'Create & Update Catalog Records', 'module' => 'catalog', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'catalog.archive', 'name' => 'Archive Catalog Titles', 'module' => 'catalog', 'roles' => ['admin']],
+
+        // Physical Inventory (Book Copies)
+        ['slug' => 'inventory.view', 'name' => 'View Physical Copies', 'module' => 'inventory', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'inventory.manage', 'name' => 'Register & Update Book Copies', 'module' => 'inventory', 'roles' => ['admin', 'librarian']],
+
+        // Member Management
+        ['slug' => 'members.view', 'name' => 'View All Members', 'module' => 'members', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'members.manage', 'name' => 'Register & Update Members', 'module' => 'members', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'members.self', 'name' => 'View & Update Own Member Profile', 'module' => 'members', 'roles' => ['member']],
+
+        // Circulation (Borrowing, Returning, Renewal)
+        ['slug' => 'circulation.view_all', 'name' => 'View All Borrowings & Returns', 'module' => 'circulation', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'circulation.checkout', 'name' => 'Checkout Physical Copies', 'module' => 'circulation', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'circulation.return', 'name' => 'Process Book Returns', 'module' => 'circulation', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'circulation.renew', 'name' => 'Renew Eligible Borrowings', 'module' => 'circulation', 'roles' => ['admin', 'librarian', 'member']],
+        ['slug' => 'circulation.view_own', 'name' => 'View Own Borrowings & History', 'module' => 'circulation', 'roles' => ['member']],
+
+        // Reservations
+        ['slug' => 'reservations.view_all', 'name' => 'View All Reservations', 'module' => 'reservations', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'reservations.manage', 'name' => 'Fulfill or Cancel Any Reservation', 'module' => 'reservations', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'reservations.self', 'name' => 'Place, View & Cancel Own Reservations', 'module' => 'reservations', 'roles' => ['member']],
+
+        // Fines & Payments
+        ['slug' => 'fines.view_all', 'name' => 'View All Fines & Payments', 'module' => 'finance', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'fines.assess', 'name' => 'Assess Manual Fines', 'module' => 'finance', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'fines.collect_payment', 'name' => 'Record Fine Payments', 'module' => 'finance', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'fines.waive', 'name' => 'Waive Fines', 'module' => 'finance', 'roles' => ['admin']],
+        ['slug' => 'fines.view_own', 'name' => 'View Own Fines & Payments', 'module' => 'finance', 'roles' => ['member']],
+
+        // Reports & Analytics
+        ['slug' => 'reports.view', 'name' => 'View & Export Operational Reports', 'module' => 'reports', 'roles' => ['admin', 'librarian']],
+    ],
+
+];
