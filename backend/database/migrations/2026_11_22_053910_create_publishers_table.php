@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('publishers', function (Blueprint $table) {
             $table->id();
+            $table->string('name', 180)->index();
+            $table->text('address')->nullable();
+            $table->string('contact_number', 30)->nullable();
+            $table->string('email', 255)->nullable();
             $table->timestamps();
         });
     }

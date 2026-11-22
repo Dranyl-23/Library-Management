@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Requests\Api\V1;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreBookRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'isbn' => ['nullable', 'string', 'max:20', 'unique:books,isbn'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'publisher_id' => ['nullable', 'integer', 'exists:publishers,id'],
+            'publication_year' => ['nullable', 'integer', 'min:1450', 'max:'.((int) date('Y') + 1)],
+            'edition' => ['nullable', 'string', 'max:80'],
+            'language' => ['nullable', 'string', 'max:60'],
+            'author_ids' => ['nullable', 'array'],
+            'author_ids.*' => ['integer', 'exists:authors,id'],
+        ];
+    }
+}

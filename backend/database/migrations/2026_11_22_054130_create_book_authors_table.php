@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('book_authors', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('book_id')->constrained('books')->cascadeOnDelete();
+            $table->foreignId('author_id')->constrained('authors')->restrictOnDelete();
             $table->timestamps();
+
+            $table->unique(['book_id', 'author_id'], 'uq_book_authors_pair');
         });
     }
 

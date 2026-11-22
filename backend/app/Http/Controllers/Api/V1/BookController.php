@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreBookRequest;
+use App\Http\Requests\Api\V1\UpdateBookRequest;
+use App\Http\Resources\Api\V1\BookResource;
+use App\Models\Book;
+use App\Services\CatalogService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class BookController extends Controller
+{
+    public function __construct(public CatalogService $catalogService) {}
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $perPage = min(max($request->integer('per_page', 15), 1), 100);
+
+        $query = Book::query()
+            ->with(['category:id,name', 'publisher:id,name', 'authors:id,name'])
+            ->withCount([
+                'copies as total_copies_count',
+                'availableCopies as available_copies_count',
+            ]);
+
+        if (! $request->boolean('include_archived', false)) {
+            $query->active();
+        }
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search): void {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('isbn', 'like', "%{$search}%")
+                    ->orWhereHas('authors', fn ($aq) => $aq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($categoryId = $request->integer('category_id')) {
+            $query->where('category_id', $categoryId);
+        }
+
+        if ($authorId = $request->integer('author_id')) {
+            $query->whereHas('authors', fn ($aq) => $aq->where('authors.id', $authorId));
+        }
+
+        if ($request->boolean('available_only', false)) {
+            $query->whereHas('availableCopies');
+        }
+
+        $allowedSorts = ['title', 'publication_year', 'created_at'];
+        $sortBy = in_array($request->query('sort_by'), $allowedSorts, true) ? $request->query('sort_by') : 'title';
+        $sortDir = $request->query('sort_dir') === 'desc' ? 'desc' : 'asc';
+
+        return BookResource::collection($query->orderBy($sortBy, $sortDir)->paginate($perPage));
+    }
+
+    public function store(StoreBookRequest $request): JsonResponse
+    {
+        $book = $this->catalogService->createBook($request->validated(), $request->user());
+
+        return (new BookResource($book))->response()->setStatusCode(201);
+    }
+
+    public function show(Book $book): BookResource
+    {
+        $book->load(['category:id,name', 'publisher:id,name', 'authors:id,name', 'copies'])
+            ->loadCount([
+                'copies as total_copies_count',
+                'availableCopies as available_copies_count',
+            ]);
+
+        return new BookResource($book);
+    }
+
+    public function update(UpdateBookRequest $request, Book $book): BookResource
+    {
+        $updated = $this->catalogService->updateBook($book, $request->validated(), $request->user());
+
+        return new BookResource($updated);
+    }
+
+    public function archive(Request $request, Book $book): BookResource
+    {
+        $archived = $this->catalogService->archiveBook($book, $request->user());
+
+        return new BookResource($archived);
+    }
+}

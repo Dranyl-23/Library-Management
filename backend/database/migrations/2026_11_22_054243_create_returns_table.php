@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('returns', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('borrowing_id')->unique()->constrained('borrowings')->restrictOnDelete();
+            $table->foreignId('processed_by')->constrained('users')->restrictOnDelete();
+            $table->dateTime('return_date')->index();
+            $table->string('condition_on_return', 30);
+            $table->text('remarks')->nullable();
             $table->timestamps();
         });
     }
