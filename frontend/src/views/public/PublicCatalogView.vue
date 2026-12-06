@@ -84,22 +84,27 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-extrabold text-[#0F172A]">Public Book Catalog</h1>
-        <p class="text-xs text-slate-500 mt-1">
+        <div class="eyebrow-pill mb-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0b0b0c]" />
+          <span>Public Collection</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0b0b0c]" />
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold text-[#0b0b0c]">Public Book Catalog</h1>
+        <p class="text-sm text-[#6a6e6e] mt-1.5">
           Search active library titles, inspect edition details, and verify real-time shelf availability.
         </p>
       </div>
-      <div class="text-xs text-slate-500 font-medium">
+      <div class="inline-flex items-center rounded-full bg-[#f5f5f5] border border-black/8 px-4 py-1.5 text-xs font-semibold text-[#0b0b0c]">
         Showing {{ books.length }} of {{ meta?.total ?? books.length }} active titles
       </div>
     </div>
 
-    <!-- Search & Filter Card -->
+    <!-- Search & Filter Bar -->
     <form
-      class="rounded-xl bg-white border border-slate-200 p-4 shadow-2xs space-y-3"
+      class="rounded-[26px] bg-[#f5f5f5] border border-black/[0.07] p-5 space-y-4"
       @submit.prevent="fetchBooks(1)"
     >
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -108,12 +113,12 @@ onMounted(async () => {
           type="search"
           placeholder="Search title, ISBN, or author..."
           aria-label="Search books"
-          class="md:col-span-5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-[#991B1B] focus:outline-none"
+          class="md:col-span-5 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c] placeholder:text-[#6a6e6e] focus:border-[#0b0b0c] focus:outline-none"
         />
         <select
           v-model="filters.category_id"
           aria-label="Filter by category"
-          class="md:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+          class="md:col-span-3 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c]"
           @change="fetchBooks(1)"
         >
           <option value="">All Categories</option>
@@ -122,7 +127,7 @@ onMounted(async () => {
         <select
           v-model="filters.author_id"
           aria-label="Filter by author"
-          class="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+          class="md:col-span-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c]"
           @change="fetchBooks(1)"
         >
           <option value="">All Authors</option>
@@ -131,7 +136,7 @@ onMounted(async () => {
         <select
           v-model="filters.publisher_id"
           aria-label="Filter by publisher"
-          class="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+          class="md:col-span-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c]"
           @change="fetchBooks(1)"
         >
           <option value="">All Publishers</option>
@@ -141,15 +146,15 @@ onMounted(async () => {
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="flex flex-wrap items-center gap-4">
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-            <input v-model="filters.available_only" type="checkbox" class="rounded border-slate-300 text-[#991B1B]" @change="fetchBooks(1)" />
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0b0b0c] cursor-pointer">
+            <input v-model="filters.available_only" type="checkbox" class="rounded border-black/20 accent-[#0b0b0c]" @change="fetchBooks(1)" />
             <span>Available copies only</span>
           </label>
           <div class="flex items-center gap-2 text-xs">
-            <span class="text-slate-500">Sort by:</span>
+            <span class="text-[#6a6e6e] font-medium">Sort by:</span>
             <select
               v-model="filters.sort_by"
-              class="rounded-md border border-slate-300 px-2 py-1 text-xs bg-white"
+              class="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-medium"
               @change="fetchBooks(1)"
             >
               <option value="title">Title</option>
@@ -158,7 +163,7 @@ onMounted(async () => {
             </select>
             <select
               v-model="filters.sort_dir"
-              class="rounded-md border border-slate-300 px-2 py-1 text-xs bg-white"
+              class="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-medium"
               @change="fetchBooks(1)"
             >
               <option value="asc">Asc</option>
@@ -170,14 +175,14 @@ onMounted(async () => {
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+            class="btn-overtake-outline px-4 py-2 text-xs"
             @click="resetFilters"
           >
             Reset
           </button>
           <button
             type="submit"
-            class="rounded-lg bg-[#111C33] hover:bg-[#1e293b] text-white px-4 py-1.5 text-xs font-semibold cursor-pointer"
+            class="btn-overtake-dark px-5 py-2 text-xs"
           >
             Apply Search
           </button>
@@ -186,65 +191,67 @@ onMounted(async () => {
     </form>
 
     <!-- Results Grid -->
-    <div v-if="loading" class="rounded-xl bg-white border border-slate-200 p-12 text-center text-sm text-slate-400">
-      Loading public catalog...
+    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div v-for="n in 6" :key="n" class="h-44 rounded-[24px] bg-[#f5f5f5] animate-pulse" />
     </div>
-    <div v-else-if="!books.length" class="rounded-xl bg-white border border-slate-200 p-12 text-center space-y-2">
-      <div class="text-sm font-bold text-slate-800">No matching books found</div>
-      <p class="text-xs text-slate-500">Try clearing your filters or searching with different keywords.</p>
+    <div v-else-if="!books.length" class="rounded-[26px] bg-[#f5f5f5] border border-black/[0.06] p-14 text-center space-y-2">
+      <div class="font-display text-base font-semibold text-[#0b0b0c]">No matching books found</div>
+      <p class="text-xs text-[#6a6e6e]">Try clearing your filters or searching with different keywords.</p>
     </div>
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <RouterLink
         v-for="book in books"
         :key="book.id"
         :to="`/catalog/${book.id}`"
-        class="group rounded-xl bg-white border border-slate-200 hover:border-[#991B1B]/50 p-4 shadow-2xs flex gap-4 transition-all"
+        class="group rounded-[24px] bg-white border border-black/[0.08] hover:border-[#0b0b0c] p-4 shadow-[0_2px_10px_rgba(11,11,12,0.025)] hover:shadow-[0_14px_34px_rgba(11,11,12,0.08)] flex gap-4 transition-all duration-300"
       >
-        <div class="w-20 h-28 rounded-lg bg-[#111C33] shrink-0 overflow-hidden flex items-center justify-center border border-slate-200">
+        <div class="w-22 h-30 rounded-[16px] bg-[#122020] shrink-0 overflow-hidden flex items-center justify-center border border-black/8">
           <img
             v-if="book.cover_image_url"
             :src="book.cover_image_url"
             :alt="book.title"
-            class="w-full h-full object-cover"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
-          <span v-else class="text-[11px] font-bold text-slate-300 text-center px-1.5 leading-tight">
+          <span v-else class="text-[11px] font-display font-bold text-[#9efc65] text-center px-2 leading-tight">
             {{ book.title.slice(0, 18) }}
           </span>
         </div>
 
-        <div class="min-w-0 flex-1 flex flex-col justify-between">
+        <div class="min-w-0 flex-1 flex flex-col justify-between py-0.5">
           <div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-[#991B1B]">
+            <span class="inline-block rounded-full bg-[#f0f0f0] text-[#0b0b0c] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
               {{ book.category?.name || 'General' }}
-            </div>
-            <h2 class="text-sm font-bold text-slate-900 group-hover:text-[#991B1B] line-clamp-2 mt-0.5">
+            </span>
+            <h2 class="font-display text-sm font-semibold text-[#0b0b0c] line-clamp-2 mt-2 leading-snug">
               {{ book.title }}
             </h2>
-            <p class="text-xs text-slate-600 mt-1 truncate">
+            <p class="text-xs text-[#6a6e6e] mt-1 truncate">
               {{ (book.authors || []).map((a) => a.name).join(', ') || 'Unknown Author' }}
             </p>
-            <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+            <p class="text-[11px] text-neutral-400 mt-0.5 truncate">
               {{ book.publisher?.name || '' }}
               <span v-if="book.publication_year"> &middot; {{ book.publication_year }}</span>
               <span v-if="book.edition"> &middot; {{ book.edition }}</span>
             </p>
           </div>
 
-          <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+          <div class="mt-3 pt-2.5 border-t border-black/[0.06] flex items-center justify-between text-xs">
             <span
-              class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold"
-              :class="(book.available_copies_count ?? 0) > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              :class="(book.available_copies_count ?? 0) > 0 ? 'bg-[#9efc65]/40 text-[#0b0b0c]' : 'bg-[#ffbcfc]/50 text-[#0b0b0c]'"
             >
-              {{ book.available_copies_count ?? 0 }} of {{ book.total_copies_count ?? 0 }} available
+              {{ book.available_copies_count ?? 0 }} / {{ book.total_copies_count ?? 0 }} available
             </span>
-            <span class="text-[#991B1B] font-semibold group-hover:translate-x-0.5 transition-transform">
-              Details &rarr;
+            <span class="font-semibold text-[#0b0b0c] group-hover:translate-x-0.5 transition-transform">
+              View &#8599;
             </span>
           </div>
         </div>
       </RouterLink>
     </div>
 
-    <PaginationBar v-if="meta && meta.last_page > 1" :meta="meta" @change="fetchBooks" />
+    <div v-if="meta && meta.last_page > 1" class="rounded-[20px] overflow-hidden border border-black/[0.08]">
+      <PaginationBar :meta="meta" @change="fetchBooks" />
+    </div>
   </div>
 </template>

@@ -80,45 +80,45 @@ onMounted(() => loadBooks(1));
 <template>
   <div class="space-y-5">
     <div>
-      <h2 class="text-xl font-bold text-slate-900">Browse & Search Library Catalog</h2>
-      <p class="text-sm text-slate-500">Explore catalog titles, inspect individual physical copy availability, and place reservations.</p>
+      <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Browse &amp; Search Library Catalog</h2>
+      <p class="text-sm text-[#6a6e6e] mt-0.5">Explore catalog titles, inspect individual physical copy availability, and place reservations.</p>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+    <div class="card-editorial p-4 flex flex-wrap items-center gap-3">
       <input
         v-model="filters.search"
         type="search"
         placeholder="Search by title, ISBN, or author..."
-        class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadBooks(1)"
       />
-      <select v-model="filters.category_id" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadBooks(1)">
+      <select v-model="filters.category_id" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadBooks(1)">
         <option value="">All Categories</option>
         <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
-      <select v-model="filters.author_id" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadBooks(1)">
+      <select v-model="filters.author_id" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadBooks(1)">
         <option value="">All Authors</option>
         <option v-for="a in authors" :key="a.id" :value="a.id">{{ a.name }}</option>
       </select>
-      <select v-model="filters.sort_by" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" @change="loadBooks(1)">
+      <select v-model="filters.sort_by" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-xs" @change="loadBooks(1)">
         <option value="title">Sort: Title</option>
         <option value="publication_year">Sort: Year</option>
         <option value="created_at">Sort: Newest</option>
       </select>
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
-        <input v-model="filters.available_only" type="checkbox" @change="loadBooks(1)" />
+      <label class="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-3 py-1.5 text-xs font-medium text-[#0b0b0c] cursor-pointer">
+        <input v-model="filters.available_only" type="checkbox" class="accent-[#0b0b0c]" @change="loadBooks(1)" />
         Available Now
       </label>
-      <button type="button" class="rounded-lg bg-[#991B1B] text-white px-4 py-1.5 text-xs font-semibold" @click="loadBooks(1)">
+      <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadBooks(1)">
         Search
       </button>
     </div>
 
     <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div v-for="n in 6" :key="n" class="h-44 rounded-xl bg-slate-200 animate-pulse" />
+      <div v-for="n in 6" :key="n" class="h-48 rounded-[24px] bg-black/[0.06] animate-pulse" />
     </div>
 
-    <div v-else-if="!books.length" class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+    <div v-else-if="!books.length" class="card-editorial p-10 text-center text-sm text-[#6a6e6e]">
       No books matched your search criteria.
     </div>
 
@@ -126,39 +126,39 @@ onMounted(() => loadBooks(1));
       <div
         v-for="b in books"
         :key="b.id"
-        class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between hover:border-[#991B1B]/60 transition-colors"
+        class="card-editorial p-5 flex flex-col justify-between hover:border-[#0b0b0c]/40 transition-all"
       >
         <div>
-          <div class="flex gap-3">
-            <div class="w-16 h-22 rounded-lg bg-[#111C33] shrink-0 overflow-hidden flex items-center justify-center border border-slate-200">
+          <div class="flex gap-3.5">
+            <div class="w-16 h-22 rounded-xl bg-[#122020] shrink-0 overflow-hidden flex items-center justify-center border border-black/[0.08]">
               <img v-if="b.cover_image_url" :src="b.cover_image_url" :alt="b.title" class="w-full h-full object-cover" />
-              <span v-else class="text-[10px] font-bold text-slate-300 px-1 text-center leading-tight">{{ b.title.slice(0, 14) }}</span>
+              <span v-else class="text-[10px] font-bold text-[#9efc65] px-1 text-center leading-tight">{{ b.title.slice(0, 14) }}</span>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-semibold text-[#991B1B] truncate">{{ b.category?.name }}</span>
+                <span class="text-[11px] font-semibold text-[#2fa179] truncate">{{ b.category?.name }}</span>
                 <span
-                  class="rounded-md px-2 py-0.5 text-[11px] font-semibold shrink-0"
-                  :class="b.available_copies_count > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                  class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0"
+                  :class="b.available_copies_count > 0 ? 'bg-[#9efc65]/35 text-[#122020]' : 'bg-amber-50 text-amber-800'"
                 >
                   {{ b.available_copies_count ?? 0 }} / {{ b.total_copies_count ?? 0 }}
                 </span>
               </div>
-              <h3 class="text-sm font-bold text-slate-900 mt-1 line-clamp-2">{{ b.title }}</h3>
-              <p class="text-xs text-slate-500 mt-0.5 truncate">
+              <h3 class="font-display text-sm font-semibold text-[#0b0b0c] mt-1 line-clamp-2">{{ b.title }}</h3>
+              <p class="text-xs text-[#6a6e6e] mt-0.5 truncate">
                 By {{ (b.authors || []).map((a: any) => a.name).join(', ') || 'Unknown Author' }}
               </p>
             </div>
           </div>
-          <p class="text-xs text-slate-600 mt-2.5 line-clamp-2">{{ b.description || 'No description provided.' }}</p>
+          <p class="text-xs text-[#6a6e6e] mt-3 line-clamp-2 leading-relaxed">{{ b.description || 'No description provided.' }}</p>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-xs font-mono text-slate-400">ISBN: {{ b.isbn || 'N/A' }}</span>
+        <div class="mt-4 pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-[#6a6e6e]">ISBN: {{ b.isbn || 'N/A' }}</span>
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              class="btn-overtake-outline px-3 py-1.5 text-xs"
               @click="openDetails(b)"
             >
               View Copies
@@ -166,7 +166,7 @@ onMounted(() => loadBooks(1));
             <button
               type="button"
               :disabled="reserving"
-              class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-3 py-1.5 text-xs font-semibold"
+              class="btn-overtake-dark px-3.5 py-1.5 text-xs"
               @click="handleReserve(b)"
             >
               Reserve
@@ -186,25 +186,25 @@ onMounted(() => loadBooks(1));
       @close="detailModalOpen = false"
     >
       <div v-if="selectedBook" class="space-y-4 text-sm">
-        <p class="text-slate-600">{{ selectedBook.description }}</p>
-        <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-lg">
-          <div><span class="font-semibold">ISBN:</span> {{ selectedBook.isbn || 'N/A' }}</div>
-          <div><span class="font-semibold">Edition:</span> {{ selectedBook.edition || '—' }}</div>
-          <div><span class="font-semibold">Publisher:</span> {{ selectedBook.publisher?.name || '—' }}</div>
-          <div><span class="font-semibold">Year:</span> {{ selectedBook.publication_year || '—' }}</div>
+        <p class="text-[#6a6e6e]">{{ selectedBook.description }}</p>
+        <div class="grid grid-cols-2 gap-2.5 text-xs bg-[#f5f5f5] p-3.5 rounded-2xl">
+          <div><span class="font-semibold text-[#0b0b0c]">ISBN:</span> {{ selectedBook.isbn || 'N/A' }}</div>
+          <div><span class="font-semibold text-[#0b0b0c]">Edition:</span> {{ selectedBook.edition || '—' }}</div>
+          <div><span class="font-semibold text-[#0b0b0c]">Publisher:</span> {{ selectedBook.publisher?.name || '—' }}</div>
+          <div><span class="font-semibold text-[#0b0b0c]">Year:</span> {{ selectedBook.publication_year || '—' }}</div>
         </div>
 
         <div>
-          <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Individual Physical Copies</h4>
-          <div class="divide-y divide-slate-200 border border-slate-200 rounded-lg">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-[#6a6e6e] mb-2">Individual Physical Copies</h4>
+          <div class="divide-y divide-black/[0.06] border border-black/[0.08] rounded-2xl overflow-hidden">
             <div
               v-for="copy in selectedBook.copies || []"
               :key="copy.id"
-              class="px-3 py-2 flex items-center justify-between text-xs"
+              class="px-3.5 py-2.5 flex items-center justify-between text-xs"
             >
               <div>
-                <span class="font-mono font-semibold text-slate-900">{{ copy.accession_number }}</span>
-                <span class="text-slate-400 ml-2">({{ copy.barcode || 'No barcode' }})</span>
+                <span class="font-mono font-semibold text-[#0b0b0c]">{{ copy.accession_number }}</span>
+                <span class="text-[#6a6e6e] ml-2">({{ copy.barcode || 'No barcode' }})</span>
               </div>
               <div class="flex items-center gap-2">
                 <StatusBadge :status="copy.condition" />
@@ -215,13 +215,13 @@ onMounted(() => loadBooks(1));
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="detailModalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="detailModalOpen = false">
             Close
           </button>
           <button
             type="button"
             :disabled="reserving"
-            class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold"
+            class="btn-overtake-dark px-5 py-2 text-xs"
             @click="handleReserve(selectedBook)"
           >
             Place Reservation

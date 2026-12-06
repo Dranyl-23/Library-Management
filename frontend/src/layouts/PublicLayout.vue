@@ -12,7 +12,7 @@ const mobileMenuOpen = ref(false);
 
 const navLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Browse Catalog', to: '/catalog' },
+  { label: 'Catalog', to: '/catalog' },
   { label: 'Policies & Hours', to: '/policies' },
 ];
 
@@ -27,73 +27,72 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-[#F4F6FA] text-slate-900">
+  <div class="min-h-screen flex flex-col bg-white text-[#0b0b0c]">
     <a
       href="#public-main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#991B1B] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#0b0b0c] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#9efc65] focus:shadow-lg"
     >
       Skip to main content
     </a>
 
-    <!-- Deep Academic Navy Public Header -->
-    <header class="bg-[#111C33] text-white border-b-2 border-b-[#991B1B] sticky top-0 z-30 shadow-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <!-- Brand Logo -->
-        <RouterLink to="/" class="flex items-center gap-3 shrink-0">
-          <svg class="w-9 h-9 text-white shrink-0" viewBox="0 0 84 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M42 18C32 13 18 13 8 17V57C18 53 32 53 42 58C52 53 66 53 76 57V17C66 13 52 13 42 18Z" stroke="white" stroke-width="5" stroke-linejoin="round" />
-            <path d="M42 18V58" stroke="white" stroke-width="4.5" stroke-linecap="round" />
-            <path d="M4 23V62C16 58 30 58 42 64C54 58 68 58 80 62V23" stroke="white" stroke-width="3.5" stroke-linecap="round" />
-            <path d="M55 15V31L59.5 27.5L64 31V15" fill="#DC2626" />
-            <path d="M66 5L79 10L66 15L53 10L66 5Z" fill="white" />
-            <path d="M76 11.5V18" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" />
-          </svg>
-          <div>
-            <div class="text-lg font-extrabold tracking-tight leading-none">
-              <span class="text-white">Libra</span><span class="text-[#DC2626]">Core</span>
-            </div>
-            <div class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300 mt-0.5">
-              Public Catalog (OPAC)
-            </div>
+    <!-- Overtake-Style Clean White Top Navbar -->
+    <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-black/[0.07]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <!-- Brand Mark Left -->
+        <RouterLink to="/" class="flex items-center gap-2.5 shrink-0 group">
+          <span class="w-9 h-9 rounded-xl bg-[#122020] flex items-center justify-center shadow-xs group-hover:bg-[#0b0b0c] transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 84 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M42 18C32 13 18 13 8 17V57C18 53 32 53 42 58C52 53 66 53 76 57V17C66 13 52 13 42 18Z" stroke="white" stroke-width="6" stroke-linejoin="round" />
+              <path d="M42 18V58" stroke="white" stroke-width="5" stroke-linecap="round" />
+              <path d="M55 15V33L60 29L65 33V15" fill="#9efc65" />
+            </svg>
+          </span>
+          <div class="leading-none">
+            <span class="font-display text-xl font-bold tracking-tight text-[#0b0b0c]">LibraCore</span><sup class="text-[10px] font-bold text-[#2fa179] ml-0.5">&reg;</sup>
           </div>
         </RouterLink>
 
-        <!-- Desktop Navigation -->
+        <!-- Centered Pill Navigation -->
         <nav class="hidden md:flex items-center gap-1" aria-label="Public navigation">
           <RouterLink
             v-for="link in navLinks"
             :key="link.to"
             :to="link.to"
-            class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors"
-            :class="isActive(link.to) ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'"
+            class="px-4 py-2 rounded-full text-sm font-medium transition-colors"
+            :class="
+              isActive(link.to)
+                ? 'bg-[#f0f0f0] text-[#0b0b0c] font-semibold'
+                : 'text-[#6a6e6e] hover:text-[#0b0b0c] hover:bg-[#f5f5f5]'
+            "
           >
             {{ link.label }}
           </RouterLink>
         </nav>
 
-        <!-- Auth / Portal Actions -->
+        <!-- Right Pill CTAs -->
         <div class="hidden md:flex items-center gap-2.5">
           <template v-if="authStore.isAuthenticated">
             <RouterLink
               :to="authStore.portalHomeRoute"
-              class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all"
+              class="btn-overtake-dark pl-5 pr-2 py-2 text-xs"
             >
               <span>Go to My Portal</span>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
           </template>
           <template v-else>
             <RouterLink
               to="/register"
-              class="rounded-xl border border-white/25 hover:bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors"
+              class="btn-overtake-outline px-4 py-2.5 text-xs"
             >
               Apply for Membership
             </RouterLink>
             <RouterLink
               to="/login"
-              class="rounded-xl bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all"
+              class="btn-overtake-dark pl-5 pr-2 py-2 text-xs"
             >
-              Sign In
+              <span>Sign In</span>
+              <span class="w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
           </template>
         </div>
@@ -101,7 +100,7 @@ onMounted(() => {
         <!-- Mobile Menu Toggle -->
         <button
           type="button"
-          class="md:hidden inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-2.5 py-1.5 text-xs font-semibold text-white"
+          class="md:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3.5 py-2 text-xs font-semibold text-[#0b0b0c]"
           :aria-expanded="mobileMenuOpen"
           @click="mobileMenuOpen = !mobileMenuOpen"
         >
@@ -111,22 +110,22 @@ onMounted(() => {
       </div>
 
       <!-- Mobile Dropdown -->
-      <nav v-if="mobileMenuOpen" class="md:hidden border-t border-white/10 bg-[#0B1325] px-4 py-3 space-y-1.5">
+      <nav v-if="mobileMenuOpen" class="md:hidden border-t border-black/8 bg-white px-4 py-4 space-y-1.5 shadow-lg">
         <RouterLink
           v-for="link in navLinks"
           :key="link.to"
           :to="link.to"
-          class="block px-3 py-2 rounded-lg text-sm font-medium"
-          :class="isActive(link.to) ? 'bg-[#991B1B] text-white' : 'text-slate-300'"
+          class="block px-4 py-2.5 rounded-full text-sm font-medium"
+          :class="isActive(link.to) ? 'bg-[#0b0b0c] text-white' : 'text-[#6a6e6e]'"
           @click="mobileMenuOpen = false"
         >
           {{ link.label }}
         </RouterLink>
-        <div class="pt-2 border-t border-white/10 flex flex-col gap-2">
+        <div class="pt-3 border-t border-black/8 flex flex-col gap-2">
           <RouterLink
             v-if="authStore.isAuthenticated"
             :to="authStore.portalHomeRoute"
-            class="block text-center rounded-lg bg-[#991B1B] text-white px-3 py-2 text-xs font-semibold"
+            class="btn-overtake-dark py-2.5 text-xs text-center"
             @click="mobileMenuOpen = false"
           >
             Go to My Portal
@@ -134,14 +133,14 @@ onMounted(() => {
           <template v-else>
             <RouterLink
               to="/register"
-              class="block text-center rounded-lg border border-white/25 text-white px-3 py-2 text-xs font-semibold"
+              class="btn-overtake-outline py-2.5 text-xs text-center"
               @click="mobileMenuOpen = false"
             >
               Apply for Membership
             </RouterLink>
             <RouterLink
               to="/login"
-              class="block text-center rounded-lg bg-[#991B1B] text-white px-3 py-2 text-xs font-semibold"
+              class="btn-overtake-dark py-2.5 text-xs text-center"
               @click="mobileMenuOpen = false"
             >
               Sign In
@@ -156,33 +155,111 @@ onMounted(() => {
       <RouterView />
     </main>
 
-    <!-- Public Footer -->
-    <footer class="bg-[#0F172A] text-slate-300 border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-        <div>
-          <div class="text-base font-extrabold text-white">
-            Libra<span class="text-[#DC2626]">Core</span>
+    <!-- Overtake-Style Deep Forest-Teal Inset Footer (#122020, 30px radius) -->
+    <div class="px-3 sm:px-5 lg:px-6 pb-5 pt-6 bg-white">
+      <footer class="max-w-7xl mx-auto rounded-[30px] bg-[#122020] bg-editorial-grid-dark text-white overflow-hidden">
+        <!-- Pre-Footer Editorial CTA -->
+        <div class="px-6 sm:px-12 pt-14 pb-12 text-center border-b border-white/10">
+          <div class="eyebrow-pill-dark mx-auto mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+            <span>Open Public Access Catalog</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
           </div>
-          <p class="text-slate-400 mt-1.5 leading-relaxed">
-            {{ settingsStore.libraryInfo?.tagline || 'Institutional Library Management & Online Public Access Catalog.' }}
-          </p>
-        </div>
-        <div>
-          <div class="font-bold text-white uppercase tracking-wider text-[11px] mb-2">Library Hours &amp; Location</div>
-          <p class="text-slate-400">{{ settingsStore.libraryInfo?.opening_hours || 'Monday - Friday: 8:00 AM - 7:00 PM' }}</p>
-          <p class="text-slate-400 mt-1">{{ settingsStore.libraryInfo?.address || 'Main Academic Library Building' }}</p>
-        </div>
-        <div>
-          <div class="font-bold text-white uppercase tracking-wider text-[11px] mb-2">Quick Links</div>
-          <div class="flex flex-wrap gap-x-4 gap-y-1.5">
-            <RouterLink to="/catalog" class="hover:text-white">Browse Catalog</RouterLink>
-            <RouterLink to="/policies" class="hover:text-white">Borrowing Policies</RouterLink>
-            <RouterLink to="/register" class="hover:text-white">Apply for Membership</RouterLink>
-            <RouterLink to="/login" class="hover:text-white">Member Sign In</RouterLink>
+          <h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white max-w-2xl mx-auto leading-[1.1]">
+            Ready to explore the library collection?
+          </h2>
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <RouterLink
+              to="/catalog"
+              class="btn-overtake-lime pl-6 pr-2.5 py-2.5 text-sm -rotate-2 hover:rotate-0"
+            >
+              <span>Browse Full Catalog</span>
+              <span class="w-8 h-8 rounded-full bg-[#0b0b0c] text-[#9efc65] inline-flex items-center justify-center text-xs font-bold">&#8599;</span>
+            </RouterLink>
+            <RouterLink
+              v-if="!authStore.isAuthenticated"
+              to="/register"
+              class="rounded-full border border-white/20 hover:bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors"
+            >
+              Apply for Membership
+            </RouterLink>
           </div>
-          <p class="text-slate-500 mt-3">&copy; 2026 LibraCore Institutional Library.</p>
         </div>
-      </div>
-    </footer>
+
+        <!-- 4-Column Navigation & Desk Info -->
+        <div class="px-6 sm:px-12 py-12 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs">
+          <div class="md:col-span-5 space-y-3">
+            <div class="text-sm font-semibold text-white">
+              {{ settingsStore.libraryInfo?.library_name || 'LibraCore Institutional Library' }}
+            </div>
+            <p class="text-[#b7bcbc] leading-relaxed max-w-sm">
+              {{ settingsStore.libraryInfo?.tagline || 'Discover academic, technical, and reference titles across our physical collection with real-time shelf tracking.' }}
+            </p>
+            <div class="pt-2 flex flex-wrap gap-2">
+              <span class="inline-flex items-center rounded-full bg-white/8 border border-white/10 px-3 py-1 text-[11px] font-medium text-[#9efc65]">
+                OPAC v1 Live
+              </span>
+              <span class="inline-flex items-center rounded-full bg-white/8 border border-white/10 px-3 py-1 text-[11px] font-medium text-[#ffbcfc]">
+                WCAG 2.2 AA
+              </span>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 space-y-2.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Explore</div>
+            <ul class="space-y-2">
+              <li>
+                <RouterLink to="/" :class="isActive('/') ? 'text-[#9efc65] font-semibold' : 'text-white/80 hover:text-[#9efc65]'">
+                  Home
+                </RouterLink>
+              </li>
+              <li>
+                <RouterLink to="/catalog" :class="isActive('/catalog') ? 'text-[#9efc65] font-semibold' : 'text-white/80 hover:text-[#9efc65]'">
+                  Public Catalog
+                </RouterLink>
+              </li>
+              <li>
+                <RouterLink to="/policies" :class="isActive('/policies') ? 'text-[#9efc65] font-semibold' : 'text-white/80 hover:text-[#9efc65]'">
+                  Policies &amp; Hours
+                </RouterLink>
+              </li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-2 space-y-2.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Portals</div>
+            <ul class="space-y-2">
+              <li>
+                <RouterLink to="/login" class="text-white/80 hover:text-[#9efc65]">Sign In</RouterLink>
+              </li>
+              <li>
+                <RouterLink to="/register" class="text-white/80 hover:text-[#9efc65]">Apply Online</RouterLink>
+              </li>
+              <li>
+                <RouterLink to="/forgot-password" class="text-white/80 hover:text-[#9efc65]">Reset Password</RouterLink>
+              </li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-3 space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Circulation Desk</div>
+            <p class="text-white/85 leading-relaxed">{{ settingsStore.libraryInfo?.opening_hours || 'Mon–Fri: 8:00 AM – 7:00 PM' }}</p>
+            <p class="text-[#b7bcbc]">{{ settingsStore.libraryInfo?.address || 'Main Academic Library Building' }}</p>
+            <p class="text-[#9efc65] font-medium pt-1">{{ settingsStore.libraryInfo?.contact_email || 'circulation@library.local' }}</p>
+          </div>
+        </div>
+
+        <!-- Oversized Editorial Footer Wordmark -->
+        <div class="px-6 sm:px-12 pb-8 pt-2 border-t border-white/10">
+          <div class="font-display font-bold tracking-[-0.04em] text-white/95 text-[clamp(2.75rem,9vw,7.5rem)] leading-none select-none">
+            LibraCore<span class="text-[#9efc65]">&reg;</span>
+          </div>
+          <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#b7bcbc]">
+            <span>&copy; 2026 LibraCore Library Management System. All rights reserved.</span>
+            <span>Manage. Borrow. Learn.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
   </div>
 </template>

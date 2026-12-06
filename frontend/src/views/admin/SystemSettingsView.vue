@@ -53,30 +53,30 @@ onMounted(loadSettings);
 <template>
   <div class="space-y-5 max-w-3xl">
     <div>
-      <h2 class="text-xl font-bold text-slate-900">Institutional System Settings & Policies</h2>
-      <p class="text-sm text-slate-500">Configure borrowing limits, loan durations, renewal rules, overdue fine rates, and reservation hold durations.</p>
+      <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Institutional System Settings &amp; Policies</h2>
+      <p class="text-sm text-[#6a6e6e] mt-0.5">Configure borrowing limits, loan durations, renewal rules, overdue fine rates, and reservation hold durations.</p>
     </div>
 
-    <div v-if="loading" class="text-sm text-slate-400">Loading settings...</div>
+    <div v-if="loading" class="text-sm text-[#6a6e6e]">Loading settings...</div>
 
-    <form v-else class="bg-white rounded-xl border border-slate-200 p-6 space-y-4" @submit.prevent="saveSettings">
+    <form v-else class="card-editorial p-6 space-y-4" @submit.prevent="saveSettings">
       <div
         v-for="(item, index) in settings"
         :key="item.setting_key"
-        class="pb-4 border-b border-slate-100 last:border-b-0 space-y-1"
+        class="pb-4 border-b border-black/[0.06] last:border-b-0 space-y-1"
       >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <label :for="`setting-${item.setting_key}`" class="text-sm font-semibold text-slate-900 font-mono">
+            <label :for="`setting-${item.setting_key}`" class="text-sm font-semibold text-[#0b0b0c] font-mono">
               {{ item.setting_key }}
             </label>
-            <p class="text-xs text-slate-500">{{ item.description }}</p>
+            <p class="text-xs text-[#6a6e6e]">{{ item.description }}</p>
           </div>
           <input
             :id="`setting-${item.setting_key}`"
             v-model="item.value"
             type="text"
-            class="w-full sm:w-44 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-right"
+            class="w-full sm:w-48 rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm font-medium text-right focus:outline-none"
           />
         </div>
         <p v-if="formErrors[`settings.${index}.value`]" class="text-xs text-rose-600 text-right">
@@ -88,7 +88,7 @@ onMounted(loadSettings);
         <button
           type="submit"
           :disabled="saving"
-          class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-5 py-2 text-xs font-semibold disabled:opacity-50"
+          class="btn-overtake-dark px-6 py-2.5 text-xs"
         >
           {{ saving ? 'Saving Policies...' : 'Save Policy Settings' }}
         </button>

@@ -17,7 +17,7 @@ const props = withDefaults(
   }>(),
   {
     title: 'Bar chart',
-    color: '#991B1B',
+    color: '#122020',
     valueSuffix: '',
     emptyText: 'No data available yet.',
   }

@@ -53,102 +53,107 @@ onMounted(fetchBook);
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <RouterLink to="/catalog" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#991B1B]">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+    <RouterLink to="/catalog" class="btn-overtake-outline px-4 py-2 text-xs">
       &larr; Back to Public Catalog
     </RouterLink>
 
-    <div v-if="loading" class="rounded-xl bg-white border border-slate-200 p-12 text-center text-sm text-slate-400">
+    <div v-if="loading" class="rounded-[30px] bg-[#f5f5f5] p-14 text-center text-sm text-[#6a6e6e]">
       Loading title details...
     </div>
 
-    <div v-else-if="notFound || !book" class="rounded-xl bg-white border border-slate-200 p-12 text-center space-y-3">
-      <h1 class="text-lg font-bold text-slate-900">Title Not Found</h1>
-      <p class="text-xs text-slate-500">This book may have been archived or does not exist in our active public catalog.</p>
-      <RouterLink to="/catalog" class="inline-block rounded-lg bg-[#111C33] text-white px-4 py-2 text-xs font-semibold">
+    <div v-else-if="notFound || !book" class="rounded-[30px] bg-[#f5f5f5] border border-black/[0.06] p-14 text-center space-y-4">
+      <h1 class="font-display text-2xl font-semibold text-[#0b0b0c]">Title Not Found</h1>
+      <p class="text-xs text-[#6a6e6e]">This book may have been archived or does not exist in our active public catalog.</p>
+      <RouterLink to="/catalog" class="btn-overtake-dark px-5 py-2.5 text-xs">
         Browse Active Catalog
       </RouterLink>
     </div>
 
-    <div v-else class="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
-      <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+    <div v-else class="rounded-[30px] bg-[#f5f5f5] border border-black/[0.07] p-6 sm:p-10">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <!-- Cover Panel -->
         <div class="md:col-span-4">
-          <div class="aspect-[3/4] w-full max-w-[260px] mx-auto rounded-xl bg-[#111C33] overflow-hidden border border-slate-200 shadow-sm flex items-center justify-center">
+          <div class="aspect-[3/4] w-full max-w-[270px] mx-auto rounded-[24px] bg-[#122020] overflow-hidden border border-black/10 shadow-[0_20px_50px_rgba(11,11,12,0.16)] flex items-center justify-center">
             <img
               v-if="book.cover_image_url"
               :src="book.cover_image_url"
               :alt="book.title"
               class="w-full h-full object-cover"
             />
-            <div v-else class="p-6 text-center text-slate-200 space-y-2">
-              <div class="text-[10px] uppercase tracking-widest text-rose-300 font-bold">LibraCore</div>
-              <div class="text-base font-extrabold leading-snug">{{ book.title }}</div>
+            <div v-else class="p-6 text-center space-y-3">
+              <span class="inline-block rounded-full bg-[#9efc65] text-[#0b0b0c] px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                LibraCore
+              </span>
+              <div class="font-display text-lg font-semibold text-white leading-snug">{{ book.title }}</div>
             </div>
           </div>
         </div>
 
         <!-- Metadata & Availability Panel -->
-        <div class="md:col-span-8 space-y-5">
+        <div class="md:col-span-8 space-y-6">
           <div>
-            <span class="inline-flex items-center rounded-md bg-rose-50 text-[#991B1B] px-2.5 py-0.5 text-xs font-semibold">
-              {{ book.category?.name || 'General Collection' }}
+            <span class="eyebrow-pill">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0b0b0c]" />
+              <span>{{ book.category?.name || 'General Collection' }}</span>
             </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-2 leading-tight">
+            <h1 class="font-display text-3xl sm:text-4xl font-semibold text-[#0b0b0c] mt-3 leading-tight">
               {{ book.title }}
             </h1>
-            <p class="text-sm text-slate-600 font-medium mt-1.5">
+            <p class="text-sm text-[#6a6e6e] font-medium mt-2">
               By {{ (book.authors || []).map((a) => a.name).join(', ') || 'Unknown Author' }}
             </p>
           </div>
 
-          <p class="text-sm text-slate-700 leading-relaxed">
+          <p class="text-sm text-[#0b0b0c]/80 leading-relaxed">
             {{ book.description || 'No synopsis provided for this catalog title.' }}
           </p>
 
           <!-- Bibliographic Metadata -->
-          <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs">
+          <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 rounded-[22px] bg-white border border-black/[0.07] p-5 text-xs">
             <div>
-              <dt class="text-slate-400 uppercase text-[10px] font-bold">ISBN</dt>
-              <dd class="font-mono font-semibold text-slate-800 mt-0.5">{{ book.isbn || '—' }}</dd>
+              <dt class="text-[#6a6e6e] uppercase text-[10px] font-bold tracking-wider">ISBN</dt>
+              <dd class="font-mono font-semibold text-[#0b0b0c] mt-1">{{ book.isbn || '—' }}</dd>
             </div>
             <div>
-              <dt class="text-slate-400 uppercase text-[10px] font-bold">Publisher</dt>
-              <dd class="font-semibold text-slate-800 mt-0.5">{{ book.publisher?.name || '—' }}</dd>
+              <dt class="text-[#6a6e6e] uppercase text-[10px] font-bold tracking-wider">Publisher</dt>
+              <dd class="font-semibold text-[#0b0b0c] mt-1">{{ book.publisher?.name || '—' }}</dd>
             </div>
             <div>
-              <dt class="text-slate-400 uppercase text-[10px] font-bold">Publication Year</dt>
-              <dd class="font-semibold text-slate-800 mt-0.5">{{ book.publication_year || '—' }}</dd>
+              <dt class="text-[#6a6e6e] uppercase text-[10px] font-bold tracking-wider">Year</dt>
+              <dd class="font-semibold text-[#0b0b0c] mt-1">{{ book.publication_year || '—' }}</dd>
             </div>
             <div>
-              <dt class="text-slate-400 uppercase text-[10px] font-bold">Edition</dt>
-              <dd class="font-semibold text-slate-800 mt-0.5">{{ book.edition || 'Standard' }}</dd>
+              <dt class="text-[#6a6e6e] uppercase text-[10px] font-bold tracking-wider">Edition</dt>
+              <dd class="font-semibold text-[#0b0b0c] mt-1">{{ book.edition || 'Standard' }}</dd>
             </div>
             <div>
-              <dt class="text-slate-400 uppercase text-[10px] font-bold">Language</dt>
-              <dd class="font-semibold text-slate-800 mt-0.5">{{ book.language || 'English' }}</dd>
+              <dt class="text-[#6a6e6e] uppercase text-[10px] font-bold tracking-wider">Language</dt>
+              <dd class="font-semibold text-[#0b0b0c] mt-1">{{ book.language || 'English' }}</dd>
             </div>
             <div>
-              <dt class="text-slate-400 uppercase text-[10px] font-bold">Availability</dt>
-              <dd
-                class="font-bold mt-0.5"
-                :class="(book.available_copies_count ?? 0) > 0 ? 'text-emerald-700' : 'text-amber-700'"
-              >
-                {{ book.available_copies_count ?? 0 }} of {{ book.total_copies_count ?? 0 }} copies available
+              <dt class="text-[#6a6e6e] uppercase text-[10px] font-bold tracking-wider">Shelf Status</dt>
+              <dd class="mt-1">
+                <span
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                  :class="(book.available_copies_count ?? 0) > 0 ? 'bg-[#9efc65]/50 text-[#0b0b0c]' : 'bg-[#ffbcfc]/50 text-[#0b0b0c]'"
+                >
+                  {{ book.available_copies_count ?? 0 }} / {{ book.total_copies_count ?? 0 }} available
+                </span>
               </dd>
             </div>
           </dl>
 
           <!-- Physical Copy Status Summary (Privacy-Safe) -->
-          <div v-if="book.copies && book.copies.length" class="space-y-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Shelf Copy Statuses</h2>
+          <div v-if="book.copies && book.copies.length" class="space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#6a6e6e]">Physical Copy Statuses</h2>
             <div class="flex flex-wrap gap-2">
               <div
                 v-for="(copy, idx) in book.copies"
                 :key="copy.id"
-                class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-xs"
               >
-                <span class="text-slate-500 font-medium">Copy {{ idx + 1 }}</span>
+                <span class="text-[#6a6e6e] font-semibold">Copy {{ idx + 1 }}</span>
                 <StatusBadge :status="copy.status" />
               </div>
             </div>
@@ -160,30 +165,29 @@ onMounted(fetchBook);
               v-if="authStore.isAuthenticated && authStore.isMember"
               type="button"
               :disabled="reserving"
-              class="rounded-xl bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] px-5 py-2.5 text-sm font-semibold text-white shadow-sm disabled:opacity-50 cursor-pointer"
+              class="btn-overtake-dark pl-6 pr-2.5 py-2.5 text-sm"
               @click="handleMemberReserve"
             >
-              {{ reserving ? 'Placing Reservation...' : 'Reserve This Title' }}
+              <span>{{ reserving ? 'Placing Reservation...' : 'Reserve This Title' }}</span>
+              <span class="w-7 h-7 rounded-full bg-[#9efc65] text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold">&#8599;</span>
             </button>
             <RouterLink
               v-else-if="authStore.isAuthenticated"
               :to="authStore.portalHomeRoute"
-              class="rounded-xl bg-[#111C33] hover:bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white"
+              class="btn-overtake-dark px-6 py-3 text-sm"
             >
               Manage in Staff Portal
             </RouterLink>
             <template v-else>
               <button
                 type="button"
-                class="rounded-xl bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] px-5 py-2.5 text-sm font-semibold text-white shadow-sm cursor-pointer"
+                class="btn-overtake-dark pl-6 pr-2.5 py-2.5 text-sm"
                 @click="goSignInToReserve"
               >
-                Sign In to Reserve
+                <span>Sign In to Reserve</span>
+                <span class="w-7 h-7 rounded-full bg-[#9efc65] text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold">&#8599;</span>
               </button>
-              <RouterLink
-                to="/register"
-                class="rounded-xl border border-slate-300 hover:bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700"
-              >
+              <RouterLink to="/register" class="btn-overtake-outline px-5 py-3 text-sm">
                 Apply for Membership
               </RouterLink>
             </template>

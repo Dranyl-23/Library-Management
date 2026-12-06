@@ -117,92 +117,92 @@ onMounted(() => loadLogs(1));
 
 <template>
   <div class="space-y-5">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">System Audit Trail</h2>
-        <p class="text-sm text-slate-500">Immutable governance log of authentication, catalog, inventory, circulation, and financial actions.</p>
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">System Audit Trail</h2>
+        <p class="text-sm text-[#6a6e6e]">Immutable governance log of authentication, catalog, inventory, circulation, and financial actions.</p>
       </div>
-      <button type="button" class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold" @click="loadLogs(filters.page)">
+      <button type="button" class="btn-overtake-outline px-4 py-2 text-xs self-start sm:self-auto" @click="loadLogs(filters.page)">
         Refresh Logs
       </button>
     </div>
 
     <!-- Filter Bar -->
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end gap-3">
+    <div class="card-editorial p-4 flex flex-wrap items-end gap-3">
       <div class="flex-1 min-w-[200px]">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Search Actor / Subject</label>
+        <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">Search Actor / Subject</label>
         <input
           v-model="filters.search"
           type="search"
           placeholder="Search actor name, email, action..."
-          class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
           @keyup.enter="loadLogs(1)"
         />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Action</label>
-        <select v-model="filters.action" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadLogs(1)">
+        <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">Action</label>
+        <select v-model="filters.action" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white px-3 py-2 text-sm" @change="loadLogs(1)">
           <option value="">All Actions</option>
           <option v-for="act in commonActions" :key="act" :value="act">{{ act }}</option>
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">From Date</label>
-        <input v-model="filters.from" type="date" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+        <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">From Date</label>
+        <input v-model="filters.from" type="date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">To Date</label>
-        <input v-model="filters.to" type="date" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+        <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">To Date</label>
+        <input v-model="filters.to" type="date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" />
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold" @click="loadLogs(1)">
+        <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadLogs(1)">
           Filter
         </button>
-        <button type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700" @click="resetFilters">
+        <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="resetFilters">
           Reset
         </button>
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Timestamp</th>
-              <th class="px-4 py-3">Actor</th>
-              <th class="px-4 py-3">Action</th>
-              <th class="px-4 py-3">Subject</th>
-              <th class="px-4 py-3">IP Address</th>
-              <th class="px-4 py-3 text-right">Details</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Timestamp</th>
+              <th class="px-4 py-3.5">Actor</th>
+              <th class="px-4 py-3.5">Action</th>
+              <th class="px-4 py-3.5">Subject</th>
+              <th class="px-4 py-3.5">IP Address</th>
+              <th class="px-4 py-3.5 text-right">Details</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Loading audit logs...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">Loading audit logs...</td>
             </tr>
             <tr v-else-if="!logs.length">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-500">No audit log events match your filter.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">No audit log events match your filter.</td>
             </tr>
-            <tr v-for="log in logs" :key="log.id" class="hover:bg-slate-50">
-              <td class="px-4 py-3 text-xs text-slate-600">{{ formatDateTime(log.created_at) }}</td>
-              <td class="px-4 py-3 font-medium text-slate-900">
+            <tr v-for="log in logs" :key="log.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+              <td class="px-4 py-3 text-xs text-[#6a6e6e]">{{ formatDateTime(log.created_at) }}</td>
+              <td class="px-4 py-3 font-medium text-[#0b0b0c]">
                 {{ log.actor?.name || 'System / Guest' }}
-                <div class="text-xs text-slate-500">{{ log.actor?.email || '' }}</div>
+                <div class="text-xs text-[#6a6e6e]">{{ log.actor?.email || '' }}</div>
               </td>
               <td class="px-4 py-3">
-                <span class="font-mono text-xs font-semibold rounded-md bg-slate-100 px-2 py-1 text-slate-800">
+                <span class="font-mono text-xs font-semibold rounded-full bg-[#f5f5f5] border border-black/[0.07] px-2.5 py-1 text-[#0b0b0c]">
                   {{ log.action }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-xs font-mono text-slate-600">
+              <td class="px-4 py-3 text-xs font-mono text-[#6a6e6e]">
                 {{ log.subject_type?.split('\\').pop() }} #{{ log.subject_id || '—' }}
               </td>
-              <td class="px-4 py-3 text-xs font-mono text-slate-500">{{ log.ip_address || '127.0.0.1' }}</td>
+              <td class="px-4 py-3 text-xs font-mono text-[#6a6e6e]">{{ log.ip_address || '127.0.0.1' }}</td>
               <td class="px-4 py-3 text-right">
                 <button
                   type="button"
-                  class="text-xs font-semibold text-[#991B1B] hover:underline cursor-pointer"
+                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer"
                   @click="inspectedLog = log"
                 >
                   Inspect Diff
@@ -244,11 +244,11 @@ onMounted(() => loadLogs(1));
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1.5">Before State</div>
-            <pre class="rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.before_data) }}</pre>
+            <pre class="rounded-2xl bg-[#122020] text-[#f0f0f0] p-4 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.before_data) }}</pre>
           </div>
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">After State</div>
-            <pre class="rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.after_data) }}</pre>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#2fa179] mb-1.5">After State</div>
+            <pre class="rounded-2xl bg-[#122020] text-[#9efc65] p-4 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.after_data) }}</pre>
           </div>
         </div>
       </div>

@@ -103,12 +103,12 @@ onMounted(() => loadData(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">User Account Management</h2>
-        <p class="text-sm text-slate-500">Manage administrator, librarian, and member user credentials and account statuses.</p>
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">User Account Management</h2>
+        <p class="text-sm text-[#6a6e6e]">Manage administrator, librarian, and member user credentials and account statuses.</p>
       </div>
       <button
         type="button"
-        class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-4 py-2 text-xs font-semibold"
+        class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCreate"
       >
         + New User Account
@@ -116,17 +116,17 @@ onMounted(() => loadData(1));
     </div>
 
     <!-- Filters -->
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap gap-3">
+    <div class="card-editorial p-4 flex flex-wrap gap-3">
       <input
         v-model="filters.search"
         type="search"
         placeholder="Search name or email..."
-        class="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
       />
       <select
         v-model="filters.role"
-        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm"
         @change="loadData(1)"
       >
         <option value="">All Roles</option>
@@ -134,7 +134,7 @@ onMounted(() => loadData(1));
       </select>
       <select
         v-model="filters.status"
-        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm"
         @change="loadData(1)"
       >
         <option value="">All Statuses</option>
@@ -144,7 +144,7 @@ onMounted(() => loadData(1));
       </select>
       <button
         type="button"
-        class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold"
+        class="btn-overtake-dark px-5 py-2 text-xs"
         @click="loadData(1)"
       >
         Filter
@@ -152,28 +152,28 @@ onMounted(() => loadData(1));
     </div>
 
     <!-- Table -->
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Name</th>
-              <th class="px-4 py-3">Email</th>
-              <th class="px-4 py-3">Role</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Name</th>
+              <th class="px-4 py-3.5">Email</th>
+              <th class="px-4 py-3.5">Role</th>
+              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">Loading users...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading users...</td>
             </tr>
             <tr v-else-if="!users.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">No user accounts found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No user accounts found.</td>
             </tr>
-            <tr v-for="u in users" :key="u.id" class="hover:bg-slate-50">
-              <td class="px-4 py-3 font-medium text-slate-900">{{ u.name }}</td>
-              <td class="px-4 py-3 text-slate-600">{{ u.email }}</td>
+            <tr v-for="u in users" :key="u.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+              <td class="px-4 py-3 font-medium text-[#0b0b0c]">{{ u.name }}</td>
+              <td class="px-4 py-3 text-[#6a6e6e]">{{ u.email }}</td>
               <td class="px-4 py-3">
                 <StatusBadge :status="u.role?.slug" />
               </td>
@@ -183,7 +183,7 @@ onMounted(() => loadData(1));
               <td class="px-4 py-3 text-right">
                 <button
                   type="button"
-                  class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D]"
+                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer"
                   @click="openEdit(u)"
                 >
                   Edit
@@ -280,7 +280,7 @@ onMounted(() => loadData(1));
         <div class="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700"
+            class="btn-overtake-outline px-4 py-2 text-xs"
             @click="modalOpen = false"
           >
             Cancel
@@ -288,7 +288,7 @@ onMounted(() => loadData(1));
           <button
             type="submit"
             :disabled="saving"
-            class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold disabled:opacity-50"
+            class="btn-overtake-dark px-5 py-2 text-xs"
           >
             {{ saving ? 'Saving...' : 'Save Account' }}
           </button>

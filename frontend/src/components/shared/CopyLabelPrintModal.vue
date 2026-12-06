@@ -121,24 +121,24 @@ function handlePrint() {
       <!-- Printable Label Card -->
       <div
         id="printable-copy-label"
-        class="rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 space-y-4 text-slate-900"
+        class="rounded-2xl border-2 border-dashed border-black/20 bg-white p-5 space-y-4 text-[#0b0b0c]"
       >
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0 flex-1">
-            <div class="text-[10px] font-bold uppercase tracking-widest text-[#991B1B]">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-[#122020]">
               LibraCore Institutional Library
             </div>
-            <h4 class="text-sm font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">
+            <h4 class="font-display text-sm font-bold text-[#0b0b0c] leading-snug mt-0.5 line-clamp-2">
               {{ copy.book?.title || `Book #${copy.book_id}` }}
             </h4>
             <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
               <div>
-                <span class="text-[10px] uppercase text-slate-400 block">Accession #</span>
-                <span class="font-mono font-bold text-slate-800">{{ copy.accession_number }}</span>
+                <span class="text-[10px] uppercase text-[#6a6e6e] block">Accession #</span>
+                <span class="font-mono font-bold text-[#0b0b0c]">{{ copy.accession_number }}</span>
               </div>
               <div>
-                <span class="text-[10px] uppercase text-slate-400 block">Condition</span>
-                <span class="font-semibold capitalize text-slate-800">{{ copy.condition }}</span>
+                <span class="text-[10px] uppercase text-[#6a6e6e] block">Condition</span>
+                <span class="font-semibold capitalize text-[#0b0b0c]">{{ copy.condition }}</span>
               </div>
             </div>
           </div>
@@ -195,14 +195,14 @@ function handlePrint() {
       <div class="flex justify-end gap-2 pt-2 print:hidden">
         <button
           type="button"
-          class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+          class="btn-overtake-outline px-4 py-2 text-xs"
           @click="emit('close')"
         >
           Close
         </button>
         <button
           type="button"
-          class="rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white px-4 py-2 text-xs font-semibold cursor-pointer"
+          class="btn-overtake-dark px-5 py-2 text-xs"
           @click="handlePrint"
         >
           Print Label

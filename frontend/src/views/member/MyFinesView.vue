@@ -84,49 +84,49 @@ onMounted(() => loadFines(1));
 <template>
   <div class="space-y-5">
     <div>
-      <h2 class="text-xl font-bold text-slate-900">My Fines &amp; Payment History</h2>
-      <p class="text-sm text-slate-500">
+      <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">My Fines &amp; Payment History</h2>
+      <p class="text-sm text-[#6a6e6e]">
         Review assessed overdue or damage fines, pay remaining balances online, and download official PDF payment receipts.
       </p>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Book &amp; Reason</th>
-              <th class="px-4 py-3">Assessed Date</th>
-              <th class="px-4 py-3">Total Fine</th>
-              <th class="px-4 py-3">Paid &amp; Receipts</th>
-              <th class="px-4 py-3">Balance Due</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Action</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Book &amp; Reason</th>
+              <th class="px-4 py-3.5">Assessed Date</th>
+              <th class="px-4 py-3.5">Total Fine</th>
+              <th class="px-4 py-3.5">Paid &amp; Receipts</th>
+              <th class="px-4 py-3.5">Balance Due</th>
+              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="7" class="px-4 py-8 text-center text-slate-400">Loading your fines...</td>
+              <td colspan="7" class="px-4 py-8 text-center text-[#6a6e6e]">Loading your fines...</td>
             </tr>
             <tr v-else-if="!fines.length">
-              <td colspan="7" class="px-4 py-8 text-center text-slate-500">You have no fines on your account.</td>
+              <td colspan="7" class="px-4 py-8 text-center text-[#6a6e6e]">You have no fines on your account.</td>
             </tr>
-            <tr v-for="f in fines" :key="f.id" class="hover:bg-slate-50">
+            <tr v-for="f in fines" :key="f.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold capitalize text-slate-900">{{ f.reason }} Fine</div>
-                <div class="text-xs text-slate-500">{{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }}</div>
+                <div class="font-semibold capitalize text-[#0b0b0c]">{{ f.reason }} Fine</div>
+                <div class="text-xs text-[#6a6e6e]">{{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }}</div>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-600">{{ formatDateTime(f.assessed_at) }}</td>
-              <td class="px-4 py-3 font-medium text-slate-900">{{ formatCurrency(f.amount) }}</td>
+              <td class="px-4 py-3 text-xs text-[#6a6e6e]">{{ formatDateTime(f.assessed_at) }}</td>
+              <td class="px-4 py-3 font-medium text-[#0b0b0c]">{{ formatCurrency(f.amount) }}</td>
               <td class="px-4 py-3">
-                <div class="text-emerald-700 font-medium">{{ formatCurrency(f.paid_amount) }}</div>
-                <div v-for="p in f.payments || []" :key="p.id" class="flex items-center gap-2 text-[11px] font-mono text-slate-500 mt-0.5">
-                  <span :class="p.status === 'voided' ? 'line-through text-slate-400' : ''">
+                <div class="text-[#2fa179] font-semibold">{{ formatCurrency(f.paid_amount) }}</div>
+                <div v-for="p in f.payments || []" :key="p.id" class="flex items-center gap-2 text-[11px] font-mono text-[#6a6e6e] mt-0.5">
+                  <span :class="p.status === 'voided' ? 'line-through opacity-60' : ''">
                     {{ p.reference_number || 'Receipt #' + p.id }} &middot; {{ formatCurrency(p.amount) }} ({{ p.method }})
                   </span>
                   <button
                     type="button"
-                    class="font-sans font-semibold text-indigo-700 hover:underline cursor-pointer"
+                    class="font-sans font-semibold text-[#0b0b0c] hover:underline cursor-pointer"
                     @click="downloadReceipt(p)"
                   >
                     PDF Receipt
@@ -140,7 +140,7 @@ onMounted(() => loadFines(1));
                   v-if="f.status === 'unpaid' || f.status === 'partially_paid'"
                   type="button"
                   :disabled="processingOnline"
-                  class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-3 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  class="btn-overtake-dark px-3.5 py-1.5 text-xs"
                   @click="startOnlinePayment(f)"
                 >
                   Pay Online
@@ -156,32 +156,32 @@ onMounted(() => loadFines(1));
     <!-- Online Payment Gateway Checkout Modal -->
     <BaseModal :open="checkoutModalOpen" title="Online Fine Payment Checkout" @close="checkoutModalOpen = false">
       <div v-if="activeIntent" class="space-y-4 text-xs">
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+        <div class="rounded-2xl bg-[#f5f5f5] border border-black/[0.06] p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-slate-500">Payment Gateway Driver</span>
-            <span class="font-bold uppercase text-slate-800">{{ activeIntent.driver }}</span>
+            <span class="text-[#6a6e6e]">Payment Gateway Driver</span>
+            <span class="font-bold uppercase text-[#0b0b0c]">{{ activeIntent.driver }}</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-slate-500">External Reference</span>
-            <span class="font-mono font-bold text-slate-900">{{ activeIntent.external_reference }}</span>
+            <span class="text-[#6a6e6e]">External Reference</span>
+            <span class="font-mono font-bold text-[#0b0b0c]">{{ activeIntent.external_reference }}</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-slate-500">Server-Computed Amount Due</span>
-            <span class="text-base font-extrabold text-[#991B1B]">{{ formatCurrency(activeIntent.amount) }}</span>
+            <span class="text-[#6a6e6e]">Server-Computed Amount Due</span>
+            <span class="font-display text-lg font-bold text-[#122020]">{{ formatCurrency(activeIntent.amount) }}</span>
           </div>
-          <div v-if="activeFine" class="text-slate-500 pt-1 border-t border-slate-200">
+          <div v-if="activeFine" class="text-[#6a6e6e] pt-2 border-t border-black/[0.06]">
             Fine #{{ activeFine.id }} &middot; {{ activeFine.borrowing?.copy?.book?.title || 'Library Fine' }}
           </div>
         </div>
 
-        <div v-if="activeIntent.simulator_enabled" class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-amber-900">
+        <div v-if="activeIntent.simulator_enabled" class="rounded-2xl bg-[#9efc65]/25 border border-[#2fa179]/30 p-3.5 text-[#122020]">
           <strong>Sandbox Mode Active:</strong> Confirming below triggers a signed HMAC-SHA256 webhook to settle this fine atomically and issue a downloadable PDF receipt.
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700"
+            class="btn-overtake-outline px-4 py-2 text-xs"
             @click="checkoutModalOpen = false"
           >
             Cancel
@@ -190,7 +190,7 @@ onMounted(() => loadFines(1));
             v-if="activeIntent.simulator_enabled"
             type="button"
             :disabled="processingOnline"
-            class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            class="btn-overtake-lime px-5 py-2 text-xs"
             @click="completeSandboxCheckout"
           >
             {{ processingOnline ? 'Confirming Webhook...' : 'Confirm Sandbox Online Payment' }}

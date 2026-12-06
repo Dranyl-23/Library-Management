@@ -14,8 +14,8 @@ const analytics = ref<AnalyticsSummary | null>(null);
 
 const trendLabels = computed(() => (analytics.value?.monthly_trends || []).map((m) => m.label));
 const trendSeries = computed(() => [
-  { name: 'Borrowings', color: '#991B1B', values: (analytics.value?.monthly_trends || []).map((m) => m.borrowings) },
-  { name: 'Returns', color: '#0F766E', values: (analytics.value?.monthly_trends || []).map((m) => m.returns) },
+  { name: 'Borrowings', color: '#0b0b0c', values: (analytics.value?.monthly_trends || []).map((m) => m.borrowings) },
+  { name: 'Returns', color: '#2fa179', values: (analytics.value?.monthly_trends || []).map((m) => m.returns) },
 ]);
 const topBookBars = computed(() =>
   (analytics.value?.top_borrowed_books || []).map((b) => ({ label: b.title, value: b.borrowings_count }))
@@ -41,51 +41,54 @@ onMounted(loadSummary);
 <template>
   <div class="space-y-6">
     <div>
-      <h2 class="text-xl font-bold text-slate-900">Librarian Circulation Desk</h2>
-      <p class="text-sm text-slate-500">Daily circulation overview, member registration, and inventory desk actions.</p>
+      <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Librarian Circulation Desk</h2>
+      <p class="text-sm text-[#6a6e6e] mt-0.5">Daily circulation overview, member registration, and inventory desk actions.</p>
     </div>
 
     <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div v-for="n in 4" :key="n" class="h-24 rounded-xl bg-slate-200 animate-pulse" />
+      <div v-for="n in 4" :key="n" class="h-28 rounded-[24px] bg-black/[0.06] animate-pulse" />
     </div>
 
     <div v-else-if="summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+      <div class="rounded-[24px] bg-[#122020] bg-editorial-grid-dark text-white p-5 flex items-start justify-between shadow-sm">
         <div>
-          <div class="text-xs font-semibold uppercase text-slate-500">Available Copies</div>
-          <div class="text-2xl font-bold text-emerald-600 mt-1">{{ summary.inventory?.available_copies ?? 0 }}</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Available Copies</div>
+          <div class="font-display text-3xl font-bold text-[#9efc65] mt-2">{{ summary.inventory?.available_copies ?? 0 }}</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">
-          <AppIcon name="inventory" size-class="w-6 h-6" />
+        <div class="w-10 h-10 rounded-full bg-[#9efc65]/15 text-[#9efc65] flex items-center justify-center shrink-0">
+          <AppIcon name="inventory" size-class="w-5 h-5" />
         </div>
       </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+
+      <div class="card-editorial p-5 flex items-start justify-between">
         <div>
-          <div class="text-xs font-semibold uppercase text-slate-500">Active Loans</div>
-          <div class="text-2xl font-bold text-[#991B1B] mt-1">{{ summary.circulation?.active_loans ?? 0 }}</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">Active Loans</div>
+          <div class="font-display text-3xl font-bold text-[#0b0b0c] mt-2">{{ summary.circulation?.active_loans ?? 0 }}</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-rose-50 text-[#991B1B]">
-          <AppIcon name="circulation" size-class="w-6 h-6" />
+        <div class="w-10 h-10 rounded-full bg-[#ffbcfc]/50 text-[#0b0b0c] flex items-center justify-center shrink-0">
+          <AppIcon name="circulation" size-class="w-5 h-5" />
         </div>
       </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+
+      <div class="card-editorial p-5 flex items-start justify-between">
         <div>
-          <div class="text-xs font-semibold uppercase text-slate-500">Overdue Loans</div>
-          <div class="text-2xl font-bold text-rose-600 mt-1">{{ summary.circulation?.overdue_loans ?? 0 }}</div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">Overdue Loans</div>
+          <div class="font-display text-3xl font-bold text-rose-600 mt-2">{{ summary.circulation?.overdue_loans ?? 0 }}</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-rose-50 text-rose-700">
-          <AppIcon name="reservations" size-class="w-6 h-6" />
+        <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <AppIcon name="reservations" size-class="w-5 h-5" />
         </div>
       </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+
+      <div class="card-editorial p-5 flex items-start justify-between">
         <div>
-          <div class="text-xs font-semibold uppercase text-slate-500">Unpaid Fines</div>
-          <div class="text-2xl font-bold text-amber-600 mt-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">Unpaid Fines</div>
+          <div class="font-display text-3xl font-bold text-[#0b0b0c] mt-2">
             {{ formatCurrency(summary.finance?.outstanding_fines_amount ?? 0) }}
           </div>
         </div>
-        <div class="p-2.5 rounded-xl bg-amber-50 text-amber-700">
-          <AppIcon name="fines" size-class="w-6 h-6" />
+        <div class="w-10 h-10 rounded-full bg-[#f5f5f5] border border-black/[0.07] text-[#0b0b0c] flex items-center justify-center shrink-0">
+          <AppIcon name="fines" size-class="w-5 h-5" />
         </div>
       </div>
     </div>
@@ -93,51 +96,51 @@ onMounted(loadSummary);
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <RouterLink
         to="/librarian/circulation"
-        class="bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white rounded-xl p-5 shadow-xs transition-colors flex items-start gap-3.5"
+        class="rounded-[24px] bg-[#0b0b0c] hover:bg-[#122020] text-white p-5 shadow-sm transition-colors flex items-start gap-3.5"
       >
-        <div class="p-2.5 rounded-xl bg-white/15 text-white">
-          <AppIcon name="circulation" size-class="w-6 h-6" />
+        <div class="w-10 h-10 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center shrink-0">
+          <AppIcon name="circulation" size-class="w-5 h-5" />
         </div>
         <div>
-          <div class="text-base font-bold">Checkout / Return Copy</div>
-          <div class="text-xs text-rose-100 mt-1">Scan or select a physical copy for borrowing or return</div>
+          <div class="font-display text-base font-semibold">Checkout / Return Copy</div>
+          <div class="text-xs text-[#b7bcbc] mt-1">Scan or select a physical copy for borrowing or return</div>
         </div>
       </RouterLink>
       <RouterLink
         to="/librarian/members"
-        class="bg-white hover:border-[#991B1B] border border-slate-200 rounded-xl p-5 transition-colors flex items-start gap-3.5"
+        class="card-editorial hover:border-[#0b0b0c] p-5 transition-all flex items-start gap-3.5"
       >
-        <div class="p-2.5 rounded-xl bg-slate-100 text-[#111C33]">
-          <AppIcon name="members" size-class="w-6 h-6" />
+        <div class="w-10 h-10 rounded-full bg-[#f5f5f5] text-[#0b0b0c] flex items-center justify-center shrink-0">
+          <AppIcon name="members" size-class="w-5 h-5" />
         </div>
         <div>
-          <div class="text-base font-bold text-slate-900">Register Member</div>
-          <div class="text-xs text-slate-500 mt-1">Create a new student or faculty library member profile</div>
+          <div class="font-display text-base font-semibold text-[#0b0b0c]">Register Member</div>
+          <div class="text-xs text-[#6a6e6e] mt-1">Create a new student or faculty library member profile</div>
         </div>
       </RouterLink>
       <RouterLink
         to="/librarian/reservations"
-        class="bg-white hover:border-[#991B1B] border border-slate-200 rounded-xl p-5 transition-colors flex items-start gap-3.5"
+        class="card-editorial hover:border-[#0b0b0c] p-5 transition-all flex items-start gap-3.5"
       >
-        <div class="p-2.5 rounded-xl bg-rose-50 text-[#991B1B]">
-          <AppIcon name="reservations" size-class="w-6 h-6" />
+        <div class="w-10 h-10 rounded-full bg-[#ffbcfc]/50 text-[#0b0b0c] flex items-center justify-center shrink-0">
+          <AppIcon name="reservations" size-class="w-5 h-5" />
         </div>
         <div>
-          <div class="text-base font-bold text-slate-900">Reservations Queue</div>
-          <div class="text-xs text-slate-500 mt-1">Fulfill ready-for-pickup holds or manage queue order</div>
+          <div class="font-display text-base font-semibold text-[#0b0b0c]">Reservations Queue</div>
+          <div class="text-xs text-[#6a6e6e] mt-1">Fulfill ready-for-pickup holds or manage queue order</div>
         </div>
       </RouterLink>
     </div>
 
     <!-- Circulation Analytics Row -->
     <div v-if="analytics" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-5">
-        <h3 class="text-sm font-bold text-slate-900 mb-3">Monthly Borrowing &amp; Return Activity</h3>
+      <div class="card-editorial p-6">
+        <h3 class="font-display text-base font-semibold text-[#0b0b0c] mb-3">Monthly Borrowing &amp; Return Activity</h3>
         <LineChart title="Librarian monthly circulation trend" :labels="trendLabels" :series="trendSeries" />
       </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-5">
-        <h3 class="text-sm font-bold text-slate-900 mb-3">Top Circulating Titles</h3>
-        <BarChart title="Top borrowed titles" :items="topBookBars" color="#111C33" value-suffix=" loans" />
+      <div class="card-editorial p-6">
+        <h3 class="font-display text-base font-semibold text-[#0b0b0c] mb-3">Top Circulating Titles</h3>
+        <BarChart title="Top borrowed titles" :items="topBookBars" color="#122020" value-suffix=" loans" />
       </div>
     </div>
   </div>

@@ -5,17 +5,29 @@ const authStore = useAuthStore();
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-[#F4F6FA] px-4">
-    <div class="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-4">
-      <div class="text-5xl font-extrabold text-[#991B1B]">404</div>
-      <h1 class="text-xl font-bold text-slate-900">Page Not Found</h1>
-      <p class="text-sm text-slate-600">
+  <div class="min-h-screen flex items-center justify-center bg-white px-4 py-12">
+    <div class="max-w-lg w-full rounded-[30px] bg-[#122020] bg-editorial-grid-dark text-white p-10 text-center space-y-5 shadow-lg">
+      <div class="eyebrow-pill-dark mx-auto">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+        <span>Error 404</span>
+      </div>
+      <div class="font-display text-7xl font-bold tracking-tight text-[#9efc65] leading-none">
+        404
+      </div>
+      <h1 class="font-display text-2xl font-semibold text-white">Page Not Found</h1>
+      <p class="text-sm text-[#b7bcbc] max-w-sm mx-auto leading-relaxed">
         The page you requested does not exist or may have been moved.
       </p>
-      <div class="pt-2">
+      <div class="pt-3 flex items-center justify-center gap-3">
+        <RouterLink
+          to="/"
+          class="rounded-full border border-white/20 hover:bg-white/10 text-white px-5 py-2.5 text-xs font-semibold transition-colors"
+        >
+          Public Catalog
+        </RouterLink>
         <RouterLink
           :to="authStore.isAuthenticated ? authStore.portalHomeRoute : '/login'"
-          class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-5 py-2.5 text-xs font-semibold shadow-xs"
+          class="btn-overtake-lime px-6 py-2.5 text-xs"
         >
           {{ authStore.isAuthenticated ? 'Return to My Portal' : 'Go to Sign In' }}
         </RouterLink>

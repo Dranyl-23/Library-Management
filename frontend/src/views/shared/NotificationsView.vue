@@ -66,20 +66,20 @@ onMounted(() => fetchNotifications(1));
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-xl font-bold text-[#0F172A]">Notification Center</h2>
-        <p class="text-xs text-slate-500 mt-0.5">
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Notification Center</h2>
+        <p class="text-xs text-[#6a6e6e] mt-0.5">
           Circulation alerts, due-soon reminders, reservation pickup holds, and purchase request updates.
         </p>
       </div>
       <div class="flex items-center gap-3">
-        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-          <input v-model="unreadOnly" type="checkbox" class="rounded border-slate-300" @change="fetchNotifications(1)" />
+        <label class="inline-flex items-center gap-2 rounded-full bg-white border border-black/10 px-3.5 py-1.5 text-xs font-medium text-[#0b0b0c] cursor-pointer">
+          <input v-model="unreadOnly" type="checkbox" class="rounded border-black/20 accent-[#0b0b0c]" @change="fetchNotifications(1)" />
           <span>Unread only ({{ unreadCount }})</span>
         </label>
         <button
           v-if="unreadCount > 0"
           type="button"
-          class="rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
+          class="btn-overtake-dark px-4 py-2 text-xs"
           @click="markAllRead"
         >
           Mark All Read
@@ -87,38 +87,38 @@ onMounted(() => fetchNotifications(1));
       </div>
     </div>
 
-    <div class="rounded-xl bg-white border border-slate-200 shadow-xs overflow-hidden divide-y divide-slate-100">
-      <div v-if="loading" class="p-10 text-center text-sm text-slate-400">Loading notifications...</div>
-      <div v-else-if="!notifications.length" class="p-10 text-center text-sm text-slate-500">
+    <div class="card-editorial overflow-hidden divide-y divide-black/[0.06]">
+      <div v-if="loading" class="p-10 text-center text-sm text-[#6a6e6e]">Loading notifications...</div>
+      <div v-else-if="!notifications.length" class="p-10 text-center text-sm text-[#6a6e6e]">
         {{ unreadOnly ? 'No unread notifications right now.' : 'You have no notifications yet.' }}
       </div>
       <div
         v-for="item in notifications"
         :key="item.id"
-        class="p-4 sm:px-6 flex items-start justify-between gap-4 transition-colors"
-        :class="item.read_at ? 'bg-white' : 'bg-rose-50/40'"
+        class="p-5 sm:px-6 flex items-start justify-between gap-4 transition-colors"
+        :class="item.read_at ? 'bg-white' : 'bg-[#9efc65]/15'"
       >
         <div class="flex items-start gap-3 min-w-0">
           <span
             class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0"
-            :class="item.read_at ? 'bg-slate-300' : 'bg-[#991B1B]'"
+            :class="item.read_at ? 'bg-black/15' : 'bg-[#122020] ring-2 ring-[#9efc65]'"
           />
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-sm font-bold text-slate-900">{{ item.title }}</h3>
-              <span class="rounded bg-slate-100 text-slate-600 px-2 py-0.5 text-[10px] font-semibold uppercase">
+              <h3 class="font-display text-sm font-semibold text-[#0b0b0c]">{{ item.title }}</h3>
+              <span class="rounded-full bg-[#f5f5f5] border border-black/[0.06] text-[#6a6e6e] px-2.5 py-0.5 text-[10px] font-semibold uppercase">
                 {{ item.category.replace(/_/g, ' ') }}
               </span>
             </div>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ item.message }}</p>
-            <div class="text-[11px] text-slate-400 mt-1.5">{{ formatDateTime(item.created_at) }}</div>
+            <p class="text-xs text-[#6a6e6e] mt-1 leading-relaxed">{{ item.message }}</p>
+            <div class="text-[11px] text-[#6a6e6e]/80 mt-1.5">{{ formatDateTime(item.created_at) }}</div>
           </div>
         </div>
 
         <button
           v-if="!item.read_at"
           type="button"
-          class="shrink-0 rounded-md border border-slate-300 hover:bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 cursor-pointer"
+          class="shrink-0 btn-overtake-outline px-3 py-1 text-xs"
           @click="markRead(item)"
         >
           Mark Read

@@ -194,11 +194,11 @@ onMounted(() => loadFines(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Fines & Payments Processing</h2>
-        <p class="text-sm text-slate-500">Audit policy-calculated overdue/damage fines, assess manual fines, collect partial or full payments, and issue receipts.</p>
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Fines &amp; Payments Processing</h2>
+        <p class="text-sm text-[#6a6e6e]">Audit policy-calculated overdue/damage fines, assess manual fines, collect partial or full payments, and issue receipts.</p>
       </div>
-      <div class="flex items-center gap-2">
-        <select v-model="filters.status" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold" @change="loadFines(1)">
+      <div class="flex flex-wrap items-center gap-2">
+        <select v-model="filters.status" class="rounded-full border border-black/14 bg-white px-4 py-2 text-xs font-semibold" @change="loadFines(1)">
           <option value="">All Fine Statuses</option>
           <option value="unpaid">Unpaid</option>
           <option value="partially_paid">Partially Paid</option>
@@ -208,7 +208,7 @@ onMounted(() => loadFines(1));
         <button
           v-if="authStore.hasPermission('fines.assess')"
           type="button"
-          class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-3.5 py-2 text-xs font-semibold"
+          class="btn-overtake-dark px-5 py-2 text-xs"
           @click="openAssessModal"
         >
           + Assess Manual Fine
@@ -216,34 +216,34 @@ onMounted(() => loadFines(1));
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Member</th>
-              <th class="px-4 py-3">Reason & Book Copy</th>
-              <th class="px-4 py-3">Total Fine</th>
-              <th class="px-4 py-3">Remaining Balance</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Member</th>
+              <th class="px-4 py-3.5">Reason &amp; Book Copy</th>
+              <th class="px-4 py-3.5">Total Fine</th>
+              <th class="px-4 py-3.5">Remaining Balance</th>
+              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Loading fines...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">Loading fines...</td>
             </tr>
             <tr v-else-if="!fines.length">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-500">No fine records found.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">No fine records found.</td>
             </tr>
-            <tr v-for="f in fines" :key="f.id" class="hover:bg-slate-50">
+            <tr v-for="f in fines" :key="f.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-slate-900">{{ f.member?.full_name }}</div>
-                <div class="text-xs font-mono text-slate-500">{{ f.member?.member_number }}</div>
+                <div class="font-semibold text-[#0b0b0c]">{{ f.member?.full_name }}</div>
+                <div class="text-xs font-mono text-[#6a6e6e]">{{ f.member?.member_number }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-medium capitalize text-slate-900">{{ f.reason }} Fine</div>
-                <div class="text-xs text-slate-500">
+                <div class="font-medium capitalize text-[#0b0b0c]">{{ f.reason }} Fine</div>
+                <div class="text-xs text-[#6a6e6e]">
                   {{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }} • {{ formatDateTime(f.assessed_at) }}
                 </div>
                 <div v-if="f.payments?.length" class="mt-1.5 space-y-1">
@@ -251,12 +251,12 @@ onMounted(() => loadFines(1));
                     v-for="p in f.payments"
                     :key="p.id"
                     class="flex items-center gap-2 text-[11px] font-mono"
-                    :class="p.status === 'voided' ? 'text-slate-400 line-through' : 'text-slate-600'"
+                    :class="p.status === 'voided' ? 'text-[#6a6e6e]/60 line-through' : 'text-[#6a6e6e]'"
                   >
                     <span>{{ p.reference_number || 'PAY-' + p.id }} • {{ formatCurrency(p.amount) }} ({{ p.method }})</span>
                     <button
                       type="button"
-                      class="font-sans font-semibold text-indigo-700 hover:underline no-underline cursor-pointer"
+                      class="font-sans font-semibold text-[#0b0b0c] hover:underline no-underline cursor-pointer"
                       @click="downloadReceipt(p)"
                     >
                       PDF Receipt
@@ -273,14 +273,14 @@ onMounted(() => loadFines(1));
                   </div>
                 </div>
               </td>
-              <td class="px-4 py-3 font-semibold text-slate-900">{{ formatCurrency(f.amount) }}</td>
+              <td class="px-4 py-3 font-semibold text-[#0b0b0c]">{{ formatCurrency(f.amount) }}</td>
               <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
               <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
-              <td class="px-4 py-3 text-right space-x-2">
+              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                 <template v-if="f.status === 'unpaid' || f.status === 'partially_paid'">
                   <button
                     type="button"
-                    class="rounded-md bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-xs font-semibold"
+                    class="btn-overtake-lime px-3.5 py-1 text-xs"
                     @click="openPayment(f)"
                   >
                     Record Payment
@@ -288,7 +288,7 @@ onMounted(() => loadFines(1));
                   <button
                     v-if="authStore.isAdmin"
                     type="button"
-                    class="rounded-md border border-purple-300 text-purple-700 hover:bg-purple-50 px-2.5 py-1 text-xs font-semibold"
+                    class="rounded-full bg-[#ffbcfc]/50 hover:bg-[#ffbcfc] text-[#0b0b0c] px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
                     @click="openWaive(f)"
                   >
                     Waive
@@ -339,10 +339,10 @@ onMounted(() => loadFines(1));
           </div>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="assessModalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="assessModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
+          <button type="submit" :disabled="processing" class="btn-overtake-dark px-5 py-2 text-xs">
             {{ processing ? 'Assessing...' : 'Assess Fine' }}
           </button>
         </div>
@@ -377,10 +377,10 @@ onMounted(() => loadFines(1));
           </div>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="paymentModalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="paymentModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-emerald-600 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
+          <button type="submit" :disabled="processing" class="btn-overtake-lime px-5 py-2 text-xs">
             {{ processing ? 'Recording...' : 'Confirm Payment' }}
           </button>
         </div>
@@ -395,10 +395,10 @@ onMounted(() => loadFines(1));
           <p v-if="formErrors.waiver_remarks" class="text-xs text-rose-600 mt-1">{{ formErrors.waiver_remarks[0] }}</p>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="waiveModalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="waiveModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-purple-600 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
+          <button type="submit" :disabled="processing" class="btn-overtake-dark px-5 py-2 text-xs">
             Confirm Waiver
           </button>
         </div>
@@ -417,10 +417,10 @@ onMounted(() => loadFines(1));
           <p v-if="formErrors.void_reason" class="text-xs text-rose-600 mt-1">{{ formErrors.void_reason[0] }}</p>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="voidModalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="voidModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-rose-600 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">
+          <button type="submit" :disabled="processing" class="rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer">
             {{ processing ? 'Voiding...' : 'Confirm Void Payment' }}
           </button>
         </div>

@@ -65,12 +65,12 @@ onMounted(() => loadReservations(1));
 
 <template>
   <div class="space-y-5">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Book Reservations Queue</h2>
-        <p class="text-sm text-slate-500">Manage title-level reservation queues, pickup expiration holds, and checkout fulfillment.</p>
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Book Reservations Queue</h2>
+        <p class="text-sm text-[#6a6e6e]">Manage title-level reservation queues, pickup expiration holds, and checkout fulfillment.</p>
       </div>
-      <select v-model="filters.status" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm" @change="loadReservations(1)">
+      <select v-model="filters.status" class="rounded-full border border-black/14 bg-white px-4 py-2 text-xs font-semibold self-start sm:self-auto" @change="loadReservations(1)">
         <option value="">All Statuses</option>
         <option value="pending">Pending Queue</option>
         <option value="ready_for_pickup">Ready for Pickup</option>
@@ -80,55 +80,55 @@ onMounted(() => loadReservations(1));
       </select>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Queue #</th>
-              <th class="px-4 py-3">Member</th>
-              <th class="px-4 py-3">Book Title & Held Copy</th>
-              <th class="px-4 py-3">Reserved / Hold Expiry</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Queue #</th>
+              <th class="px-4 py-3.5">Member</th>
+              <th class="px-4 py-3.5">Book Title &amp; Held Copy</th>
+              <th class="px-4 py-3.5">Reserved / Hold Expiry</th>
+              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Loading reservations...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">Loading reservations...</td>
             </tr>
             <tr v-else-if="!reservations.length">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-500">No reservations found.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">No reservations found.</td>
             </tr>
-            <tr v-for="r in reservations" :key="r.id" class="hover:bg-slate-50">
-              <td class="px-4 py-3 font-bold text-slate-900">#{{ r.queue_position }}</td>
+            <tr v-for="r in reservations" :key="r.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+              <td class="px-4 py-3 font-display font-bold text-[#0b0b0c]">#{{ r.queue_position }}</td>
               <td class="px-4 py-3">
-                <div class="font-semibold text-slate-900">{{ r.member?.full_name }}</div>
-                <div class="text-xs font-mono text-slate-500">{{ r.member?.member_number }}</div>
+                <div class="font-semibold text-[#0b0b0c]">{{ r.member?.full_name }}</div>
+                <div class="text-xs font-mono text-[#6a6e6e]">{{ r.member?.member_number }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-medium text-slate-900">{{ r.book?.title }}</div>
-                <div v-if="r.fulfilled_copy" class="text-xs font-mono text-[#991B1B]">
+                <div class="font-medium text-[#0b0b0c]">{{ r.book?.title }}</div>
+                <div v-if="r.fulfilled_copy" class="text-xs font-mono text-[#2fa179] font-semibold">
                   Held Copy: {{ r.fulfilled_copy.accession_number }}
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-600">
+              <td class="px-4 py-3 text-xs text-[#6a6e6e]">
                 <div>Placed: {{ formatDateTime(r.reservation_date) }}</div>
                 <div v-if="r.expires_at" class="text-amber-700 font-medium">Expires: {{ formatDateTime(r.expires_at) }}</div>
               </td>
               <td class="px-4 py-3"><StatusBadge :status="r.status" /></td>
-              <td class="px-4 py-3 text-right space-x-2">
+              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                 <template v-if="r.status === 'pending' || r.status === 'ready_for_pickup'">
                   <button
                     type="button"
-                    class="rounded-md bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-2.5 py-1 text-xs font-semibold"
+                    class="btn-overtake-dark px-3.5 py-1 text-xs"
                     @click="handleFulfill(r)"
                   >
                     Fulfill Checkout
                   </button>
                   <button
                     type="button"
-                    class="rounded-md border border-rose-300 text-rose-700 hover:bg-rose-50 px-2.5 py-1 text-xs font-semibold"
+                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
                     @click="requestCancel(r)"
                   >
                     Cancel

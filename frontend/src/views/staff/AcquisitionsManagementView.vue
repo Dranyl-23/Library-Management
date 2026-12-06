@@ -157,29 +157,29 @@ onMounted(() => loadData(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Acquisitions &amp; Book Purchase Requests</h2>
-        <p class="text-sm text-slate-500">
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Acquisitions &amp; Book Purchase Requests</h2>
+        <p class="text-sm text-[#6a6e6e]">
           Review member and staff book acquisition requests, track vendor orders, and convert received titles into the catalog.
         </p>
       </div>
       <button
         type="button"
-        class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-4 py-2 text-xs font-semibold cursor-pointer"
+        class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCreate"
       >
         + New Acquisition Request
       </button>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+    <div class="card-editorial p-4 flex flex-wrap items-center gap-3">
       <input
         v-model="filters.search"
         type="search"
         placeholder="Search title, author, or ISBN..."
-        class="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
       />
-      <select v-model="filters.status" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadData(1)">
+      <select v-model="filters.status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadData(1)">
         <option value="">All Statuses</option>
         <option value="pending">Pending</option>
         <option value="approved">Approved</option>
@@ -187,61 +187,61 @@ onMounted(() => loadData(1));
         <option value="received">Received</option>
         <option value="rejected">Rejected</option>
       </select>
-      <button type="button" class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer" @click="loadData(1)">
+      <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadData(1)">
         Filter
       </button>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Requested Title</th>
-              <th class="px-4 py-3">Requester</th>
-              <th class="px-4 py-3">Est. Price</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Workflow Actions</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Requested Title</th>
+              <th class="px-4 py-3.5">Requester</th>
+              <th class="px-4 py-3.5">Est. Price</th>
+              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 text-right">Workflow Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">Loading purchase requests...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading purchase requests...</td>
             </tr>
             <tr v-else-if="!requests.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">No purchase requests found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No purchase requests found.</td>
             </tr>
-            <tr v-for="req in requests" :key="req.id" class="hover:bg-slate-50">
+            <tr v-for="req in requests" :key="req.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-slate-900">{{ req.title }}</div>
-                <div class="text-xs text-slate-500">
+                <div class="font-semibold text-[#0b0b0c]">{{ req.title }}</div>
+                <div class="text-xs text-[#6a6e6e]">
                   {{ req.author || 'Unknown Author' }}
                   <span v-if="req.isbn"> &middot; ISBN: {{ req.isbn }}</span>
                   <span v-if="req.publication_year"> &middot; {{ req.publication_year }}</span>
                 </div>
-                <div v-if="req.justification" class="text-xs text-slate-600 mt-1 line-clamp-2">{{ req.justification }}</div>
-                <div v-if="req.created_book" class="text-[11px] font-semibold text-emerald-700 mt-1">
+                <div v-if="req.justification" class="text-xs text-[#6a6e6e] mt-1 line-clamp-2">{{ req.justification }}</div>
+                <div v-if="req.created_book" class="text-[11px] font-semibold text-[#2fa179] mt-1">
                   Added to Catalog (#{{ req.created_book.id }})
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-700">
+              <td class="px-4 py-3 text-xs text-[#0b0b0c]">
                 <div class="font-semibold">{{ req.requester?.name || 'User #' + req.requested_by_user_id }}</div>
-                <div class="text-slate-400">{{ formatDate(req.created_at) }}</div>
+                <div class="text-[#6a6e6e]">{{ formatDate(req.created_at) }}</div>
               </td>
-              <td class="px-4 py-3 text-xs font-semibold text-slate-800">
+              <td class="px-4 py-3 text-xs font-semibold text-[#0b0b0c]">
                 {{ req.estimated_price ? formatCurrency(req.estimated_price) : '—' }}
               </td>
               <td class="px-4 py-3">
                 <StatusBadge :status="req.status" />
-                <div v-if="req.review_notes" class="text-[11px] text-slate-500 mt-1 max-w-[180px] truncate" :title="req.review_notes">
+                <div v-if="req.review_notes" class="text-[11px] text-[#6a6e6e] mt-1 max-w-[180px] truncate" :title="req.review_notes">
                   {{ req.review_notes }}
                 </div>
               </td>
-              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                 <button
                   v-if="req.status === 'pending'"
                   type="button"
-                  class="rounded-md bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  class="rounded-full bg-[#122020] hover:bg-[#0b0b0c] text-white px-3 py-1 text-xs font-semibold cursor-pointer"
                   @click="openReview(req, 'approve')"
                 >
                   Approve
@@ -249,7 +249,7 @@ onMounted(() => loadData(1));
                 <button
                   v-if="req.status === 'pending' || req.status === 'approved'"
                   type="button"
-                  class="rounded-md bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white border border-black/10 text-[#0b0b0c] px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
                   @click="openReview(req, 'order')"
                 >
                   Order
@@ -257,7 +257,7 @@ onMounted(() => loadData(1));
                 <button
                   v-if="req.status === 'approved' || req.status === 'ordered'"
                   type="button"
-                  class="rounded-md bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  class="btn-overtake-lime px-3 py-1 text-xs"
                   @click="openReview(req, 'receive')"
                 >
                   Mark Received
@@ -265,7 +265,7 @@ onMounted(() => loadData(1));
                 <button
                   v-if="req.status === 'pending' || req.status === 'approved'"
                   type="button"
-                  class="rounded-md border border-rose-300 text-rose-700 hover:bg-rose-50 px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
                   @click="openReview(req, 'reject')"
                 >
                   Reject
@@ -308,10 +308,10 @@ onMounted(() => loadData(1));
           <textarea v-model="createForm.justification" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="createOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="createOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold">
+          <button type="submit" :disabled="saving" class="btn-overtake-dark px-5 py-2 text-xs">
             {{ saving ? 'Submitting...' : 'Submit Request' }}
           </button>
         </div>
@@ -354,14 +354,14 @@ onMounted(() => loadData(1));
         </div>
 
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="reviewOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="reviewOpen = false">
             Cancel
           </button>
           <button
             type="submit"
             :disabled="saving"
-            class="rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-            :class="reviewAction === 'reject' ? 'bg-rose-600' : 'bg-[#991B1B]'"
+            class="rounded-full px-5 py-2 text-xs font-semibold text-white cursor-pointer"
+            :class="reviewAction === 'reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#0b0b0c] hover:bg-[#122020]'"
           >
             {{ saving ? 'Updating...' : 'Confirm' }}
           </button>

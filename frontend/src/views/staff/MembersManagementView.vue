@@ -166,27 +166,27 @@ onMounted(() => loadMembers(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Member Registration & Management</h2>
-        <p class="text-sm text-slate-500">Register library members, update student details, and manage active or suspended membership status.</p>
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Member Registration &amp; Management</h2>
+        <p class="text-sm text-[#6a6e6e]">Register library members, update student details, and manage active or suspended membership status.</p>
       </div>
       <button
         type="button"
-        class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-4 py-2 text-xs font-semibold"
+        class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCreate"
       >
         + Register New Member
       </button>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap gap-3">
+    <div class="card-editorial p-4 flex flex-wrap gap-3">
       <input
         v-model="filters.search"
         type="search"
         placeholder="Search member #, student ID, name, or email..."
-        class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadMembers(1)"
       />
-      <select v-model="filters.membership_status" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadMembers(1)">
+      <select v-model="filters.membership_status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadMembers(1)">
         <option value="">All Statuses</option>
         <option value="pending">Pending Approval</option>
         <option value="active">Active</option>
@@ -195,54 +195,54 @@ onMounted(() => loadMembers(1));
         <option value="expired">Expired</option>
         <option value="rejected">Rejected</option>
       </select>
-      <button type="button" class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold" @click="loadMembers(1)">
+      <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadMembers(1)">
         Search
       </button>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Member # / Student ID</th>
-              <th class="px-4 py-3">Name & Email</th>
-              <th class="px-4 py-3">Course & Year</th>
-              <th class="px-4 py-3">Active Loans</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Member # / Student ID</th>
+              <th class="px-4 py-3.5">Name &amp; Email</th>
+              <th class="px-4 py-3.5">Course &amp; Year</th>
+              <th class="px-4 py-3.5">Active Loans</th>
+              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Loading members...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">Loading members...</td>
             </tr>
             <tr v-else-if="!members.length">
-              <td colspan="6" class="px-4 py-8 text-center text-slate-500">No members found.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">No members found.</td>
             </tr>
-            <tr v-for="m in members" :key="m.id" class="hover:bg-slate-50">
+            <tr v-for="m in members" :key="m.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-mono font-semibold text-slate-900">{{ m.member_number }}</div>
-                <div class="text-xs font-mono text-slate-500">{{ m.student_id || '—' }}</div>
+                <div class="font-mono font-semibold text-[#0b0b0c]">{{ m.member_number }}</div>
+                <div class="text-xs font-mono text-[#6a6e6e]">{{ m.student_id || '—' }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-semibold text-slate-900">{{ m.full_name }}</div>
-                <div class="text-xs text-slate-500">{{ m.user?.email }} • {{ m.contact_number }}</div>
+                <div class="font-semibold text-[#0b0b0c]">{{ m.full_name }}</div>
+                <div class="text-xs text-[#6a6e6e]">{{ m.user?.email }} • {{ m.contact_number }}</div>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-600">{{ m.course || '—' }} ({{ m.year_level || '—' }})</td>
-              <td class="px-4 py-3 font-semibold text-slate-800">{{ m.active_borrowings_count ?? 0 }}</td>
+              <td class="px-4 py-3 text-xs text-[#6a6e6e]">{{ m.course || '—' }} ({{ m.year_level || '—' }})</td>
+              <td class="px-4 py-3 font-semibold text-[#0b0b0c]">{{ m.active_borrowings_count ?? 0 }}</td>
               <td class="px-4 py-3">
                 <StatusBadge :status="m.membership_status" />
                 <div v-if="m.membership_status === 'pending'" class="text-[11px] mt-1">
-                  <span v-if="m.user?.email_verified_at" class="text-emerald-700 font-semibold">Email verified</span>
+                  <span v-if="m.user?.email_verified_at" class="text-[#2fa179] font-semibold">Email verified</span>
                   <span v-else class="text-amber-700 font-semibold">Email unverified</span>
                 </div>
               </td>
-              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                 <button
                   v-if="m.membership_status === 'pending'"
                   type="button"
-                  class="rounded-md bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  class="btn-overtake-lime px-3 py-1 text-xs"
                   @click="handleApprove(m)"
                 >
                   Approve
@@ -250,15 +250,15 @@ onMounted(() => loadMembers(1));
                 <button
                   v-if="m.membership_status === 'pending'"
                   type="button"
-                  class="rounded-md border border-rose-300 text-rose-700 hover:bg-rose-50 px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
                   @click="openRejectModal(m)"
                 >
                   Reject
                 </button>
-                <button type="button" class="text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer" @click="openMemberDetails(m)">
+                <button type="button" class="btn-overtake-outline px-3 py-1 text-xs" @click="openMemberDetails(m)">
                   Details
                 </button>
-                <button type="button" class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] cursor-pointer" @click="openEdit(m)">
+                <button type="button" class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer" @click="openEdit(m)">
                   Edit
                 </button>
               </td>
@@ -333,10 +333,10 @@ onMounted(() => loadMembers(1));
           </div>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="modalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold">
+          <button type="submit" :disabled="saving" class="btn-overtake-dark px-5 py-2 text-xs">
             {{ saving ? 'Saving...' : 'Save Member' }}
           </button>
         </div>
@@ -354,10 +354,10 @@ onMounted(() => loadMembers(1));
           <textarea v-model="rejectReason" rows="3" placeholder="e.g. Unverifiable student ID or incomplete address." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="rejectOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="rejectOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="rounded-lg bg-rose-600 text-white px-4 py-2 text-xs font-semibold">
+          <button type="submit" :disabled="saving" class="rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold cursor-pointer">
             {{ saving ? 'Declining...' : 'Confirm Decline' }}
           </button>
         </div>

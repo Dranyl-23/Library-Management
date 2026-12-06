@@ -114,12 +114,12 @@ onMounted(() => loadCopies(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Physical Inventory Management (Book Copies)</h2>
-        <p class="text-sm text-slate-500">Track individual physical book copies by unique accession number, barcode, physical condition, and circulation state.</p>
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Physical Inventory Management (Book Copies)</h2>
+        <p class="text-sm text-[#6a6e6e]">Track individual physical book copies by unique accession number, barcode, physical condition, and circulation state.</p>
       </div>
       <button
         type="button"
-        class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-4 py-2 text-xs font-semibold"
+        class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openRegister"
       >
         + Register Physical Copy
@@ -127,15 +127,15 @@ onMounted(() => loadCopies(1));
     </div>
 
     <!-- Filters -->
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap gap-3">
+    <div class="card-editorial p-4 flex flex-wrap gap-3">
       <input
         v-model="filters.search"
         type="search"
         placeholder="Search accession #, barcode, or book title..."
-        class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCopies(1)"
       />
-      <select v-model="filters.status" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadCopies(1)">
+      <select v-model="filters.status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadCopies(1)">
         <option value="">All Statuses</option>
         <option value="available">Available</option>
         <option value="borrowed">Borrowed</option>
@@ -143,56 +143,56 @@ onMounted(() => loadCopies(1));
         <option value="maintenance">Maintenance</option>
         <option value="lost">Lost</option>
       </select>
-      <select v-model="filters.condition" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadCopies(1)">
+      <select v-model="filters.condition" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadCopies(1)">
         <option value="">All Conditions</option>
         <option value="new">New</option>
         <option value="good">Good</option>
         <option value="fair">Fair</option>
         <option value="damaged">Damaged</option>
       </select>
-      <button type="button" class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold" @click="loadCopies(1)">
+      <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadCopies(1)">
         Filter
       </button>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Accession # / Barcode</th>
-              <th class="px-4 py-3">Catalog Title</th>
-              <th class="px-4 py-3">Condition</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Accession # / Barcode</th>
+              <th class="px-4 py-3.5">Catalog Title</th>
+              <th class="px-4 py-3.5">Condition</th>
+              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">Loading physical copies...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading physical copies...</td>
             </tr>
             <tr v-else-if="!copies.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">No physical copies found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No physical copies found.</td>
             </tr>
-            <tr v-for="c in copies" :key="c.id" class="hover:bg-slate-50">
+            <tr v-for="c in copies" :key="c.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-mono font-semibold text-slate-900">{{ c.accession_number }}</div>
-                <div class="text-xs font-mono text-slate-500">Barcode: {{ c.barcode || '—' }}</div>
+                <div class="font-mono font-semibold text-[#0b0b0c]">{{ c.accession_number }}</div>
+                <div class="text-xs font-mono text-[#6a6e6e]">Barcode: {{ c.barcode || '—' }}</div>
               </td>
-              <td class="px-4 py-3 font-medium text-slate-800">{{ c.book?.title || '—' }}</td>
+              <td class="px-4 py-3 font-medium text-[#0b0b0c]">{{ c.book?.title || '—' }}</td>
               <td class="px-4 py-3"><StatusBadge :status="c.condition" /></td>
               <td class="px-4 py-3"><StatusBadge :status="c.status" /></td>
-              <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                 <button
                   type="button"
-                  class="text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
+                  class="btn-overtake-outline px-3 py-1 text-xs"
                   @click="openLabelPrint(c)"
                 >
                   Print Label
                 </button>
                 <button
                   type="button"
-                  class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] cursor-pointer"
+                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer"
                   @click="openEdit(c)"
                 >
                   Update
@@ -253,10 +253,10 @@ onMounted(() => loadCopies(1));
           <textarea v-model="form.notes" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="modalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold">
+          <button type="submit" :disabled="saving" class="btn-overtake-dark px-5 py-2 text-xs">
             {{ saving ? 'Saving...' : 'Save Copy' }}
           </button>
         </div>

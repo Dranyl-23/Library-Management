@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
         type="text"
         :placeholder="placeholder"
         autocomplete="off"
-        class="w-full rounded-lg border border-slate-300 bg-white pl-3 pr-8 py-2 text-sm text-slate-800 focus:border-[#991B1B] focus:ring-2 focus:ring-[#991B1B]/15 focus:outline-none"
+        class="w-full rounded-xl border border-black/14 bg-white pl-3.5 pr-8 py-2 text-sm text-[#0b0b0c] focus:border-[#0b0b0c] focus:ring-2 focus:ring-[#9efc65]/60 focus:outline-none"
         @focus="handleFocus"
         @input="handleInput"
         @keydown.esc="open = false"
@@ -139,23 +139,23 @@ onBeforeUnmount(() => {
 
     <div
       v-if="open"
-      class="absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg z-50 divide-y divide-slate-100"
+      class="absolute left-0 right-0 mt-1.5 max-h-56 overflow-y-auto rounded-2xl border border-black/10 bg-white shadow-xl z-50 divide-y divide-black/[0.05] p-1"
       role="listbox"
     >
-      <div v-if="loading" class="px-3 py-2.5 text-xs text-slate-400">Searching...</div>
-      <div v-else-if="!options.length" class="px-3 py-2.5 text-xs text-slate-400">{{ emptyText }}</div>
+      <div v-if="loading" class="px-3 py-2.5 text-xs text-[#6a6e6e]">Searching...</div>
+      <div v-else-if="!options.length" class="px-3 py-2.5 text-xs text-[#6a6e6e]">{{ emptyText }}</div>
       <button
         v-for="opt in options"
         :key="opt.value"
         type="button"
         role="option"
         :aria-selected="String(opt.value) === String(modelValue)"
-        class="w-full text-left px-3 py-2 hover:bg-slate-50 transition-colors cursor-pointer"
-        :class="String(opt.value) === String(modelValue) ? 'bg-rose-50/70' : ''"
+        class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#f5f5f5] transition-colors cursor-pointer"
+        :class="String(opt.value) === String(modelValue) ? 'bg-[#9efc65]/25' : ''"
         @click="chooseOption(opt)"
       >
-        <div class="text-xs font-semibold text-slate-900">{{ opt.label }}</div>
-        <div v-if="opt.sublabel" class="text-[11px] text-slate-500 mt-0.5">{{ opt.sublabel }}</div>
+        <div class="text-xs font-semibold text-[#0b0b0c]">{{ opt.label }}</div>
+        <div v-if="opt.sublabel" class="text-[11px] text-[#6a6e6e] mt-0.5">{{ opt.sublabel }}</div>
       </button>
     </div>
   </div>

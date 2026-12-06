@@ -211,29 +211,29 @@ onMounted(() => loadCirculation(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Borrowing &amp; Returning Circulation Desk</h2>
-        <p class="text-sm text-slate-500">
+        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Borrowing &amp; Returning Circulation Desk</h2>
+        <p class="text-sm text-[#6a6e6e]">
           Search members and physical copies, quick-scan barcodes, customize due dates, process returns, and track accruing overdue fines.
         </p>
       </div>
       <button
         type="button"
-        class="rounded-lg bg-gradient-to-r from-[#991B1B] to-[#7F1D1D] hover:from-[#7F1D1D] hover:to-[#631515] text-white px-4 py-2 text-xs font-semibold cursor-pointer"
+        class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCheckout"
       >
         + Checkout Physical Copy
       </button>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
+    <div class="card-editorial p-4 flex flex-wrap items-center gap-3">
       <input
         v-model="filters.search"
         type="search"
         placeholder="Search member, title, accession #, barcode..."
-        class="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+        class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCirculation(1)"
       />
-      <select v-model="filters.status" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadCirculation(1)">
+      <select v-model="filters.status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadCirculation(1)">
         <option value="">All Loan Statuses</option>
         <option value="open">Open (Active &amp; Overdue)</option>
         <option value="active">Active</option>
@@ -241,57 +241,57 @@ onMounted(() => loadCirculation(1));
         <option value="returned">Returned</option>
         <option value="lost">Lost</option>
       </select>
-      <input v-model="filters.from" type="date" aria-label="Borrowed from date" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" @change="loadCirculation(1)" />
-      <input v-model="filters.to" type="date" aria-label="Borrowed to date" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" @change="loadCirculation(1)" />
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-        <input v-model="filters.overdue_only" type="checkbox" @change="loadCirculation(1)" />
+      <input v-model="filters.from" type="date" aria-label="Borrowed from date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-xs" @change="loadCirculation(1)" />
+      <input v-model="filters.to" type="date" aria-label="Borrowed to date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-xs" @change="loadCirculation(1)" />
+      <label class="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-3 py-1.5 text-xs font-medium text-[#0b0b0c] cursor-pointer">
+        <input v-model="filters.overdue_only" type="checkbox" class="accent-[#0b0b0c]" @change="loadCirculation(1)" />
         Overdue Only
       </label>
-      <button type="button" class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer" @click="loadCirculation(1)">
+      <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadCirculation(1)">
         Search
       </button>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <th class="px-4 py-3">Member</th>
-              <th class="px-4 py-3">Physical Copy &amp; Book Title</th>
-              <th class="px-4 py-3">Borrowed / Due Date</th>
-              <th class="px-4 py-3">Status &amp; Est. Fine</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+              <th class="px-4 py-3.5">Member</th>
+              <th class="px-4 py-3.5">Physical Copy &amp; Book Title</th>
+              <th class="px-4 py-3.5">Borrowed / Due Date</th>
+              <th class="px-4 py-3.5">Status &amp; Est. Fine</th>
+              <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-200">
+          <tbody class="divide-y divide-black/[0.06]">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">Loading circulation transactions...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading circulation transactions...</td>
             </tr>
             <tr v-else-if="!borrowings.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">No borrowing records found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No borrowing records found.</td>
             </tr>
-            <tr v-for="loan in borrowings" :key="loan.id" class="hover:bg-slate-50">
+            <tr v-for="loan in borrowings" :key="loan.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-slate-900">{{ loan.member?.full_name }}</div>
-                <div class="text-xs font-mono text-slate-500">{{ loan.member?.member_number }}</div>
+                <div class="font-semibold text-[#0b0b0c]">{{ loan.member?.full_name }}</div>
+                <div class="text-xs font-mono text-[#6a6e6e]">{{ loan.member?.member_number }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-medium text-slate-900">{{ loan.copy?.book?.title }}</div>
-                <div class="text-xs font-mono text-slate-500">
+                <div class="font-medium text-[#0b0b0c]">{{ loan.copy?.book?.title }}</div>
+                <div class="text-xs font-mono text-[#6a6e6e]">
                   Copy: {{ loan.copy?.accession_number }} ({{ loan.copy?.barcode || 'No barcode' }})
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-600">
+              <td class="px-4 py-3 text-xs text-[#6a6e6e]">
                 <div>Out: {{ formatDateTime(loan.borrow_date) }}</div>
-                <div class="font-semibold text-slate-800">Due: {{ formatDateTime(loan.due_date) }}</div>
-                <div class="text-slate-400">Renewed: {{ loan.renewed_count }}x</div>
+                <div class="font-semibold text-[#0b0b0c]">Due: {{ formatDateTime(loan.due_date) }}</div>
+                <div class="text-[#6a6e6e]/80">Renewed: {{ loan.renewed_count }}x</div>
               </td>
               <td class="px-4 py-3 space-y-1">
                 <div><StatusBadge :status="loan.status" /></div>
                 <div
                   v-if="Number(loan.estimated_overdue_fine || 0) > 0"
-                  class="text-[11px] font-bold text-rose-700 bg-rose-50 inline-block px-2 py-0.5 rounded"
+                  class="text-[11px] font-bold text-rose-700 bg-rose-50 inline-block px-2.5 py-0.5 rounded-full"
                 >
                   Accruing: {{ formatCurrency(loan.estimated_overdue_fine) }}
                 </div>
@@ -301,20 +301,20 @@ onMounted(() => loadCirculation(1));
                   <button
                     v-if="loan.status === 'active'"
                     type="button"
-                    class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    class="btn-overtake-outline px-3 py-1 text-xs"
                     @click="handleRenew(loan)"
                   >
                     Renew
                   </button>
                   <button
                     type="button"
-                    class="rounded-md bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                    class="btn-overtake-lime px-3.5 py-1 text-xs"
                     @click="openReturnModal(loan)"
                   >
                     Return Copy
                   </button>
                 </template>
-                <span v-else class="text-xs text-slate-400">Closed</span>
+                <span v-else class="text-xs text-[#6a6e6e]">Closed</span>
               </td>
             </tr>
           </tbody>
@@ -327,8 +327,8 @@ onMounted(() => loadCirculation(1));
     <BaseModal :open="checkoutModalOpen" title="Checkout Physical Book Copy" max-width="max-w-lg" @close="checkoutModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitCheckout">
         <!-- Quick Barcode / Accession Scanner -->
-        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-2">
-          <label for="quick-scan-input" class="block text-xs font-bold text-slate-700">
+        <div class="rounded-2xl bg-[#f5f5f5] border border-black/[0.07] p-3.5 space-y-2">
+          <label for="quick-scan-input" class="block text-xs font-bold text-[#0b0b0c]">
             Quick Barcode / Accession Scan
           </label>
           <div class="flex gap-2">
@@ -337,13 +337,13 @@ onMounted(() => loadCirculation(1));
               v-model="scanCode"
               type="text"
               placeholder="Scan barcode (e.g. BC-89000001) or accession #..."
-              class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-mono"
+              class="flex-1 rounded-xl border border-black/14 bg-white px-3 py-1.5 text-sm font-mono"
               @keyup.enter.prevent="lookupScannedCopy"
             />
             <button
               type="button"
               :disabled="scanning"
-              class="rounded-lg bg-[#111C33] text-white px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+              class="btn-overtake-dark px-4 py-1.5 text-xs"
               @click="lookupScannedCopy"
             >
               {{ scanning ? 'Finding...' : 'Lookup' }}
@@ -392,10 +392,10 @@ onMounted(() => loadCirculation(1));
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="checkoutModalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="checkoutModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-[#991B1B] text-white px-4 py-2 text-xs font-semibold cursor-pointer">
+          <button type="submit" :disabled="processing" class="btn-overtake-dark px-5 py-2 text-xs">
             {{ processing ? 'Processing...' : 'Confirm Checkout' }}
           </button>
         </div>
@@ -441,10 +441,10 @@ onMounted(() => loadCirculation(1));
           <textarea v-model="returnForm.remarks" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="returnModalOpen = false">
+          <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="returnModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-lg bg-emerald-600 text-white px-4 py-2 text-xs font-semibold cursor-pointer">
+          <button type="submit" :disabled="processing" class="btn-overtake-lime px-5 py-2 text-xs">
             {{ processing ? 'Processing...' : 'Complete Return' }}
           </button>
         </div>
