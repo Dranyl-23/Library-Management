@@ -71,6 +71,45 @@ describe('Router Guards and API Client Interceptors', () => {
         expect(router.currentRoute.value.path).toBe('/admin/dashboard');
     });
 
+    it('allows both guests and signed-in users on public OPAC routes while restricting /register to guests', async () => {
+        const authStore = useAuthStore();
+        authStore.initialized = true;
+        authStore.user = null;
+
+        await router.push('/');
+        expect(router.currentRoute.value.name).toBe('public.home');
+
+        await router.push('/catalog');
+        expect(router.currentRoute.value.name).toBe('public.catalog');
+
+        await router.push('/catalog/1');
+        expect(router.currentRoute.value.name).toBe('public.book-detail');
+
+        await router.push('/policies');
+        expect(router.currentRoute.value.name).toBe('public.policies');
+
+        await router.push('/register');
+        expect(router.currentRoute.value.name).toBe('auth.register');
+
+        await router.push('/verify-email');
+        expect(router.currentRoute.value.name).toBe('auth.verify-email');
+
+        // Signed-in members can still browse /catalog freely, while /register redirects to portal
+        authStore.user = {
+            id: 3,
+            name: 'Member User',
+            email: 'member@library.local',
+            status: 'active',
+            role: { id: 3, name: 'Member', slug: 'member', permissions: ['catalog.view'] },
+        };
+
+        await router.push('/catalog');
+        expect(router.currentRoute.value.name).toBe('public.catalog');
+
+        await router.push('/register');
+        expect(router.currentRoute.value.path).toBe('/member/dashboard');
+    });
+
     it('clears stored bearer token and fires unauthorized handler on 401 for protected endpoints', async () => {
         const onUnauthorized = vi.fn();
         registerUnauthorizedHandler(onUnauthorized);

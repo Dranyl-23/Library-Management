@@ -31,9 +31,12 @@ const navigationItems = computed<NavItem[]>(() => {
       { label: 'Borrowing & Returning', to: '/admin/circulation', icon: 'circulation' },
       { label: 'Reservations', to: '/admin/reservations', icon: 'reservations' },
       { label: 'Fines & Payments', to: '/admin/fines', icon: 'fines' },
+      { label: 'Purchase Requests', to: '/admin/acquisitions', icon: 'acquisitions' },
       { label: 'Reports & Analytics', to: '/admin/reports', icon: 'reports' },
       { label: 'Audit Logs', to: '/admin/audit-logs', icon: 'audit' },
       { label: 'System Settings', to: '/admin/settings', icon: 'settings' },
+      { label: 'Notifications', to: '/admin/notifications', icon: 'bell' },
+      { label: 'Account & Security', to: '/admin/account', icon: 'key' },
     ];
   }
 
@@ -46,7 +49,10 @@ const navigationItems = computed<NavItem[]>(() => {
       { label: 'Reservations Queue', to: '/librarian/reservations', icon: 'reservations' },
       { label: 'Fines & Payments', to: '/librarian/fines', icon: 'fines' },
       { label: 'Inventory Lookup', to: '/librarian/inventory', icon: 'inventory' },
+      { label: 'Purchase Requests', to: '/librarian/acquisitions', icon: 'acquisitions' },
       { label: 'Operational Reports', to: '/librarian/reports', icon: 'reports' },
+      { label: 'Notifications', to: '/librarian/notifications', icon: 'bell' },
+      { label: 'Account & Security', to: '/librarian/account', icon: 'key' },
     ];
   }
 
@@ -56,6 +62,8 @@ const navigationItems = computed<NavItem[]>(() => {
     { label: 'My Borrowings & History', to: '/member/borrowings', icon: 'circulation' },
     { label: 'My Reservations', to: '/member/reservations', icon: 'reservations' },
     { label: 'My Fines', to: '/member/fines', icon: 'fines' },
+    { label: 'Purchase Requests', to: '/member/requests', icon: 'acquisitions' },
+    { label: 'Notifications', to: '/member/notifications', icon: 'bell' },
     { label: 'Profile Management', to: '/member/profile', icon: 'profile' },
   ];
 });
@@ -175,6 +183,13 @@ async function handleLogout() {
           </div>
         </div>
         <div class="flex items-center gap-3">
+          <RouterLink
+            to="/catalog"
+            class="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors"
+          >
+            <AppIcon name="globe" size-class="w-3.5 h-3.5" />
+            <span>Public OPAC</span>
+          </RouterLink>
           <NotificationBell />
           <StatusBadge :status="authStore.roleSlug" />
           <span class="hidden sm:inline text-xs text-slate-600 font-semibold">

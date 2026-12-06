@@ -73,9 +73,13 @@ test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
         await page.goto('/admin/users');
         await expect(page).toHaveURL(/\/librarian\/dashboard/);
 
-        // Checkout available physical copy
+        // Checkout available physical copy using SearchableSelect autocomplete
         await page.goto('/librarian/circulation');
         await page.getByRole('button', { name: /\+ checkout physical copy/i }).click();
+        await page.locator('#checkout-member-search').click();
+        await page.locator('[role="option"]').first().click();
+        await page.locator('#checkout-copy-search').click();
+        await page.locator('[role="option"]').first().click();
         await page.getByRole('button', { name: /confirm checkout/i }).click();
         await expect(page.getByText(/checked out successfully/i)).toBeVisible();
 
@@ -137,5 +141,35 @@ test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
             await page.getByRole('button', { name: /cancel reservation/i }).click();
             await expect(page.getByText(/reservation cancelled/i)).toBeVisible();
         }
+    });
+
+    test('guests can browse public OPAC catalog, view policies, and submit member self-registration', async ({ page }) => {
+        const uniqueSuffix = Date.now().toString().slice(-6);
+
+        // Public home page loads without authentication
+        await page.goto('/');
+        await expect(page.getByText(/Online Public Access Catalog/i)).toBeVisible();
+
+        // Navigate to public catalog & inspect book detail
+        await page.goto('/catalog');
+        await expect(page.getByRole('heading', { name: /public book catalog/i })).toBeVisible();
+        await page.locator('a[href^="/catalog/"]').first().click();
+        await expect(page.getByRole('button', { name: /sign in to reserve/i })).toBeVisible();
+
+        // Public policies page displays live rules
+        await page.goto('/policies');
+        await expect(page.getByRole('heading', { name: /library policies/i })).toBeVisible();
+
+        // Public member self-registration form
+        await page.goto('/register');
+        await page.locator('#reg-first-name').fill('Guest');
+        await page.locator('#reg-last-name').fill(`Applicant${uniqueSuffix}`);
+        await page.locator('#reg-email').fill(`guest.${uniqueSuffix}@example.com`);
+        await page.locator('#reg-contact').fill('+63 917 000 0000');
+        await page.locator('#reg-password').fill('SecurePass123!');
+        await page.locator('#reg-password-confirm').fill('SecurePass123!');
+        await page.locator('#reg-address').fill('Manila, Philippines');
+        await page.getByRole('button', { name: /submit membership application/i }).click();
+        await expect(page.getByRole('status')).toContainText(/application submitted successfully/i);
     });
 });

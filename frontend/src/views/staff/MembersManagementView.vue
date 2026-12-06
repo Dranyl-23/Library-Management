@@ -2,11 +2,14 @@
 import { onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import type { MemberSummary } from '@/types/library';
 
 const toastStore = useToastStore();
+const { formatCurrency, formatDateTime } = useFormatters();
 const members = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
@@ -20,6 +23,12 @@ const filters = reactive({
 const modalOpen = ref(false);
 const editingMember = ref<any>(null);
 const saving = ref(false);
+const detailOpen = ref(false);
+const detailLoading = ref(false);
+const memberDetail = ref<MemberSummary | null>(null);
+const rejectOpen = ref(false);
+const rejectingMember = ref<any>(null);
+const rejectReason = ref('');
 const formErrors = ref<Record<string, string[]>>({});
 const form = reactive({
   email: '',
@@ -104,6 +113,52 @@ async function saveMember() {
   }
 }
 
+async function openMemberDetails(member: any) {
+  detailOpen.value = true;
+  detailLoading.value = true;
+  memberDetail.value = null;
+  try {
+    const res = await libraryApi.getMemberSummary(member.id);
+    memberDetail.value = res.data;
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to load member summary.');
+    detailOpen.value = false;
+  } finally {
+    detailLoading.value = false;
+  }
+}
+
+async function handleApprove(member: any) {
+  try {
+    await libraryApi.approveMember(member.id);
+    toastStore.success(`Approved membership for ${member.full_name}.`);
+    await loadMembers(filters.page);
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to approve member.');
+  }
+}
+
+function openRejectModal(member: any) {
+  rejectingMember.value = member;
+  rejectReason.value = '';
+  rejectOpen.value = true;
+}
+
+async function submitReject() {
+  if (!rejectingMember.value) return;
+  saving.value = true;
+  try {
+    await libraryApi.rejectMember(rejectingMember.value.id, { reason: rejectReason.value || undefined });
+    toastStore.success(`Declined membership application for ${rejectingMember.value.full_name}.`);
+    rejectOpen.value = false;
+    await loadMembers(filters.page);
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to reject application.');
+  } finally {
+    saving.value = false;
+  }
+}
+
 onMounted(() => loadMembers(1));
 </script>
 
@@ -133,10 +188,12 @@ onMounted(() => loadMembers(1));
       />
       <select v-model="filters.membership_status" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadMembers(1)">
         <option value="">All Statuses</option>
+        <option value="pending">Pending Approval</option>
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
         <option value="suspended">Suspended</option>
         <option value="expired">Expired</option>
+        <option value="rejected">Rejected</option>
       </select>
       <button type="button" class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold" @click="loadMembers(1)">
         Search
@@ -174,9 +231,34 @@ onMounted(() => loadMembers(1));
               </td>
               <td class="px-4 py-3 text-xs text-slate-600">{{ m.course || '—' }} ({{ m.year_level || '—' }})</td>
               <td class="px-4 py-3 font-semibold text-slate-800">{{ m.active_borrowings_count ?? 0 }}</td>
-              <td class="px-4 py-3"><StatusBadge :status="m.membership_status" /></td>
-              <td class="px-4 py-3 text-right">
-                <button type="button" class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D]" @click="openEdit(m)">
+              <td class="px-4 py-3">
+                <StatusBadge :status="m.membership_status" />
+                <div v-if="m.membership_status === 'pending'" class="text-[11px] mt-1">
+                  <span v-if="m.user?.email_verified_at" class="text-emerald-700 font-semibold">Email verified</span>
+                  <span v-else class="text-amber-700 font-semibold">Email unverified</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                <button
+                  v-if="m.membership_status === 'pending'"
+                  type="button"
+                  class="rounded-md bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  @click="handleApprove(m)"
+                >
+                  Approve
+                </button>
+                <button
+                  v-if="m.membership_status === 'pending'"
+                  type="button"
+                  class="rounded-md border border-rose-300 text-rose-700 hover:bg-rose-50 px-2.5 py-1 text-xs font-semibold cursor-pointer"
+                  @click="openRejectModal(m)"
+                >
+                  Reject
+                </button>
+                <button type="button" class="text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer" @click="openMemberDetails(m)">
+                  Details
+                </button>
+                <button type="button" class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] cursor-pointer" @click="openEdit(m)">
                   Edit
                 </button>
               </td>
@@ -259,6 +341,98 @@ onMounted(() => loadMembers(1));
           </button>
         </div>
       </form>
+    </BaseModal>
+
+    <!-- Reject Pending Application Modal -->
+    <BaseModal :open="rejectOpen" title="Decline Membership Application" @close="rejectOpen = false">
+      <form class="space-y-4" @submit.prevent="submitReject">
+        <p v-if="rejectingMember" class="text-xs text-slate-600">
+          Declining <strong>{{ rejectingMember.full_name }}</strong> ({{ rejectingMember.user?.email }}). An update email will be sent to the applicant.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Optional Reason / Notes</label>
+          <textarea v-model="rejectReason" rows="3" placeholder="e.g. Unverifiable student ID or incomplete address." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold" @click="rejectOpen = false">
+            Cancel
+          </button>
+          <button type="submit" :disabled="saving" class="rounded-lg bg-rose-600 text-white px-4 py-2 text-xs font-semibold">
+            {{ saving ? 'Declining...' : 'Confirm Decline' }}
+          </button>
+        </div>
+      </form>
+    </BaseModal>
+
+    <!-- Member Detail Drawer / Modal -->
+    <BaseModal
+      :open="detailOpen"
+      :title="memberDetail ? `Member Profile — ${memberDetail.member.full_name}` : 'Member Profile Summary'"
+      max-width="max-w-3xl"
+      @close="detailOpen = false"
+    >
+      <div v-if="detailLoading" class="py-10 text-center text-sm text-slate-400">Loading member summary...</div>
+      <div v-else-if="memberDetail" class="space-y-5 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+            <div class="text-slate-400 uppercase text-[10px] font-bold">Member #</div>
+            <div class="font-mono font-bold text-slate-900 mt-0.5">{{ memberDetail.member.member_number }}</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+            <div class="text-slate-400 uppercase text-[10px] font-bold">Status</div>
+            <div class="mt-0.5"><StatusBadge :status="memberDetail.member.membership_status" /></div>
+          </div>
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+            <div class="text-slate-400 uppercase text-[10px] font-bold">Active Loans</div>
+            <div class="text-base font-extrabold text-slate-900 mt-0.5">{{ memberDetail.active_borrowings.length }}</div>
+          </div>
+          <div class="rounded-lg bg-rose-50 border border-rose-200 p-3">
+            <div class="text-rose-500 uppercase text-[10px] font-bold">Unpaid Fines</div>
+            <div class="text-base font-extrabold text-rose-700 mt-0.5">{{ formatCurrency(memberDetail.unpaid_fines_total) }}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-lg border border-slate-200 p-3.5 space-y-2">
+            <h4 class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Active Loans</h4>
+            <div v-if="!memberDetail.active_borrowings.length" class="text-slate-400">No open borrowings.</div>
+            <div v-for="loan in memberDetail.active_borrowings" :key="loan.id" class="border-t border-slate-100 pt-2 first:border-t-0 first:pt-0">
+              <div class="font-semibold text-slate-900">{{ loan.copy?.book?.title }}</div>
+              <div class="text-slate-500 flex items-center justify-between mt-0.5">
+                <span>Due: {{ formatDateTime(loan.due_date) }}</span>
+                <StatusBadge :status="loan.status" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3.5 space-y-2">
+            <h4 class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Reservations</h4>
+            <div v-if="!memberDetail.reservations.length" class="text-slate-400">No reservation records.</div>
+            <div v-for="res in memberDetail.reservations" :key="res.id" class="border-t border-slate-100 pt-2 first:border-t-0 first:pt-0">
+              <div class="font-semibold text-slate-900">{{ res.book?.title }}</div>
+              <div class="text-slate-500 flex items-center justify-between mt-0.5">
+                <span>Queue #{{ res.queue_position }}</span>
+                <StatusBadge :status="res.status" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-slate-200 p-3.5 space-y-2">
+          <h4 class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Fines Ledger ({{ memberDetail.fines.length }})</h4>
+          <div v-if="!memberDetail.fines.length" class="text-slate-400">No fines on record.</div>
+          <div v-for="fine in memberDetail.fines" :key="fine.id" class="flex items-center justify-between border-t border-slate-100 pt-2 first:border-t-0 first:pt-0">
+            <div>
+              <span class="font-semibold capitalize text-slate-900">{{ fine.reason }} Fine</span>
+              <span class="text-slate-500"> &middot; {{ fine.borrowing?.copy?.book?.title || 'Loan #' + fine.borrowing_id }}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-slate-900">Due: {{ formatCurrency(fine.remaining_balance) }}</span>
+              <StatusBadge :status="fine.status" />
+            </div>
+          </div>
+        </div>
+      </div>
     </BaseModal>
   </div>
 </template>

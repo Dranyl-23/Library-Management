@@ -1,8 +1,19 @@
+import { getActivePinia } from 'pinia';
+import { useSettingsStore } from '@/stores/settings.store';
+
 export function useFormatters() {
-    function formatCurrency(value: string | number | null | undefined, symbol = '₱'): string {
+    function resolveDefaultSymbol(): string {
+        if (getActivePinia()) {
+            return useSettingsStore().currencySymbol;
+        }
+        return '₱';
+    }
+
+    function formatCurrency(value: string | number | null | undefined, symbol?: string): string {
+        const resolvedSymbol = symbol ?? resolveDefaultSymbol();
         const num = Number.parseFloat(String(value ?? 0));
-        if (Number.isNaN(num)) return `${symbol}0.00`;
-        return `${symbol}${num.toLocaleString('en-PH', {
+        if (Number.isNaN(num)) return `${resolvedSymbol}0.00`;
+        return `${resolvedSymbol}${num.toLocaleString('en-PH', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         })}`;

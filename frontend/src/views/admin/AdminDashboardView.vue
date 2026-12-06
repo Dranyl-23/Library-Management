@@ -1,20 +1,53 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useFormatters } from '@/composables/useFormatters';
 import AppIcon from '@/components/ui/AppIcon.vue';
+import LineChart from '@/components/charts/LineChart.vue';
+import DonutChart from '@/components/charts/DonutChart.vue';
+import type { AnalyticsSummary } from '@/types/library';
 
 const { formatCurrency } = useFormatters();
 const loading = ref(true);
 const error = ref('');
 const summary = ref<any>(null);
+const analytics = ref<AnalyticsSummary | null>(null);
+
+const trendLabels = computed(() => (analytics.value?.monthly_trends || []).map((m) => m.label));
+const trendSeries = computed(() => [
+  {
+    name: 'Borrowings',
+    color: '#991B1B',
+    values: (analytics.value?.monthly_trends || []).map((m) => m.borrowings),
+  },
+  {
+    name: 'Returns',
+    color: '#0F766E',
+    values: (analytics.value?.monthly_trends || []).map((m) => m.returns),
+  },
+]);
+
+const inventorySlices = computed(() => {
+  const inv = summary.value?.inventory || {};
+  return [
+    { label: 'Available', value: inv.available_copies ?? 0, color: '#10b981' },
+    { label: 'Borrowed', value: inv.borrowed_copies ?? 0, color: '#4f46e5' },
+    { label: 'Reserved Hold', value: inv.reserved_hold_copies ?? 0, color: '#9333ea' },
+    { label: 'Maintenance', value: inv.maintenance_copies ?? 0, color: '#f59e0b' },
+    { label: 'Lost', value: inv.lost_copies ?? 0, color: '#e11d48' },
+  ];
+});
 
 async function loadSummary() {
   loading.value = true;
   error.value = '';
   try {
-    const res = await libraryApi.getDashboardSummary();
+    const [res, analyticsRes] = await Promise.all([
+      libraryApi.getDashboardSummary(),
+      libraryApi.getAnalytics({ months: 6 }).catch(() => ({ data: null })),
+    ]);
     summary.value = res.data || res;
+    analytics.value = analyticsRes.data;
   } catch (err: any) {
     error.value = err.message;
   } finally {
@@ -105,6 +138,33 @@ onMounted(loadSummary);
           <div class="p-2.5 rounded-xl bg-amber-50 text-amber-700">
             <AppIcon name="fines" size-class="w-6 h-6" />
           </div>
+        </div>
+      </div>
+
+      <!-- Visual Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">6-Month Circulation Activity</h3>
+              <p class="text-xs text-slate-500">Monthly borrowings vs. returns across the library</p>
+            </div>
+            <RouterLink to="/admin/reports" class="text-xs font-semibold text-[#991B1B] hover:underline">
+              Full Analytics &rarr;
+            </RouterLink>
+          </div>
+          <LineChart
+            title="Admin 6-month circulation trend"
+            :labels="trendLabels"
+            :series="trendSeries"
+            empty-text="Circulation trend data will appear as loans are recorded."
+          />
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-6">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Inventory Health</h3>
+          <p class="text-xs text-slate-500 mb-4">Active members: {{ summary.members?.active_members ?? 0 }} / {{ summary.members?.total_members ?? 0 }}</p>
+          <DonutChart title="Admin inventory distribution" :slices="inventorySlices" center-label="Copies" />
         </div>
       </div>
 

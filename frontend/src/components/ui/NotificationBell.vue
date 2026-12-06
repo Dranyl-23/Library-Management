@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { getActivePinia } from 'pinia';
 import { libraryApi } from '@/services/api/library.api';
 import { useFormatters } from '@/composables/useFormatters';
+import { useAuthStore } from '@/stores/auth.store';
 import type { AppNotification } from '@/types/library';
 
 const { formatDateTime } = useFormatters();
+const authStore = getActivePinia() ? useAuthStore() : null;
 const open = ref(false);
 const loading = ref(false);
 const notifications = ref<AppNotification[]>([]);
 const unreadCount = ref(0);
 const containerRef = ref<HTMLElement | null>(null);
+let pollTimer: number | null = null;
+
+const allNotificationsRoute = computed(() => {
+  if (authStore?.isAdmin) return '/admin/notifications';
+  if (authStore?.isLibrarian) return '/librarian/notifications';
+  return '/member/notifications';
+});
 
 async function fetchNotifications() {
   loading.value = true;
@@ -62,10 +72,18 @@ function handleDocumentClick(event: MouseEvent) {
 onMounted(() => {
   fetchNotifications();
   document.addEventListener('click', handleDocumentClick);
+  pollTimer = window.setInterval(() => {
+    if (!document.hidden && (!authStore || authStore.isAuthenticated)) {
+      fetchNotifications();
+    }
+  }, 60000);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleDocumentClick);
+  if (pollTimer !== null) {
+    window.clearInterval(pollTimer);
+  }
 });
 </script>
 
@@ -73,7 +91,7 @@ onBeforeUnmount(() => {
   <div ref="containerRef" class="relative" @keydown.esc="open = false">
     <button
       type="button"
-      class="relative inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 p-2 text-slate-700 transition-colors"
+      class="relative inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 p-2 text-slate-700 transition-colors cursor-pointer"
       :aria-label="unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'"
       :aria-expanded="open"
       aria-haspopup="true"
@@ -101,7 +119,7 @@ onBeforeUnmount(() => {
         <button
           v-if="unreadCount > 0"
           type="button"
-          class="text-xs font-semibold text-[#991B1B] hover:underline"
+          class="text-xs font-semibold text-[#991B1B] hover:underline cursor-pointer"
           @click="markAllRead"
         >
           Mark all read
@@ -119,7 +137,7 @@ onBeforeUnmount(() => {
           v-for="item in notifications"
           :key="item.id"
           type="button"
-          class="w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-2.5"
+          class="w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer"
           :class="item.read_at ? 'bg-white' : 'bg-rose-50/40'"
           @click="markRead(item)"
         >
@@ -134,6 +152,16 @@ onBeforeUnmount(() => {
             <div class="text-[11px] text-slate-400 mt-1">{{ formatDateTime(item.created_at) }}</div>
           </div>
         </button>
+      </div>
+
+      <div class="px-4 py-2.5 border-t border-slate-200 bg-slate-50 text-center">
+        <RouterLink
+          :to="allNotificationsRoute"
+          class="text-xs font-semibold text-[#111C33] hover:text-[#991B1B] hover:underline"
+          @click="open = false"
+        >
+          View all notifications &rarr;
+        </RouterLink>
       </div>
     </div>
   </div>

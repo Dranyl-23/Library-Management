@@ -1,18 +1,35 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useFormatters } from '@/composables/useFormatters';
 import AppIcon from '@/components/ui/AppIcon.vue';
+import LineChart from '@/components/charts/LineChart.vue';
+import BarChart from '@/components/charts/BarChart.vue';
+import type { AnalyticsSummary } from '@/types/library';
 
 const { formatCurrency } = useFormatters();
 const loading = ref(true);
 const summary = ref<any>(null);
+const analytics = ref<AnalyticsSummary | null>(null);
+
+const trendLabels = computed(() => (analytics.value?.monthly_trends || []).map((m) => m.label));
+const trendSeries = computed(() => [
+  { name: 'Borrowings', color: '#991B1B', values: (analytics.value?.monthly_trends || []).map((m) => m.borrowings) },
+  { name: 'Returns', color: '#0F766E', values: (analytics.value?.monthly_trends || []).map((m) => m.returns) },
+]);
+const topBookBars = computed(() =>
+  (analytics.value?.top_borrowed_books || []).map((b) => ({ label: b.title, value: b.borrowings_count }))
+);
 
 async function loadSummary() {
   loading.value = true;
   try {
-    const res = await libraryApi.getDashboardSummary();
+    const [res, analyticsRes] = await Promise.all([
+      libraryApi.getDashboardSummary(),
+      libraryApi.getAnalytics({ months: 6 }).catch(() => ({ data: null })),
+    ]);
     summary.value = res.data || res;
+    analytics.value = analyticsRes.data;
   } finally {
     loading.value = false;
   }
@@ -110,6 +127,18 @@ onMounted(loadSummary);
           <div class="text-xs text-slate-500 mt-1">Fulfill ready-for-pickup holds or manage queue order</div>
         </div>
       </RouterLink>
+    </div>
+
+    <!-- Circulation Analytics Row -->
+    <div v-if="analytics" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Monthly Borrowing &amp; Return Activity</h3>
+        <LineChart title="Librarian monthly circulation trend" :labels="trendLabels" :series="trendSeries" />
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Top Circulating Titles</h3>
+        <BarChart title="Top borrowed titles" :items="topBookBars" color="#111C33" value-suffix=" loans" />
+      </div>
     </div>
   </div>
 </template>

@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
+import { libraryApi } from '@/services/api/library.api';
 import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
 
 const authStore = useAuthStore();
@@ -10,7 +11,6 @@ const toastStore = useToastStore();
 const router = useRouter();
 const route = useRoute();
 
-const isDev = import.meta.env.DEV;
 const sessionExpired = computed(() => route.query.expired === '1');
 const passwordResetDone = computed(() => route.query.reset === '1');
 
@@ -20,16 +20,13 @@ const form = reactive({
 });
 const showPassword = ref(false);
 const errorMessage = ref('');
+const errorCode = ref('');
+const resendingVerification = ref(false);
 const fieldErrors = ref<Record<string, string[]>>({});
-
-function fillDemo(email: string) {
-  form.email = email;
-  form.password = 'password';
-  errorMessage.value = '';
-}
 
 async function handleSubmit() {
   errorMessage.value = '';
+  errorCode.value = '';
   fieldErrors.value = {};
 
   try {
@@ -44,7 +41,21 @@ async function handleSubmit() {
     router.push(safeRedirect);
   } catch (err: any) {
     errorMessage.value = err.message || 'Invalid login credentials.';
+    errorCode.value = err.errorCode || '';
     fieldErrors.value = err.validationErrors || {};
+  }
+}
+
+async function resendVerificationEmail() {
+  if (!form.email) return;
+  resendingVerification.value = true;
+  try {
+    const res = await libraryApi.resendVerification({ email: form.email });
+    toastStore.success(res.message || 'Verification email sent.');
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to resend verification link.');
+  } finally {
+    resendingVerification.value = false;
   }
 }
 </script>
@@ -223,10 +234,19 @@ async function handleSubmit() {
             <!-- Error Alert -->
             <div
               v-if="errorMessage"
-              class="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-700"
+              class="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-700 space-y-2"
               role="alert"
             >
-              {{ errorMessage }}
+              <div>{{ errorMessage }}</div>
+              <button
+                v-if="errorCode === 'EMAIL_UNVERIFIED'"
+                type="button"
+                :disabled="resendingVerification"
+                class="inline-flex items-center rounded-lg bg-[#991B1B] text-white px-3 py-1.5 text-[11px] font-semibold hover:bg-[#7F1D1D] disabled:opacity-50 cursor-pointer"
+                @click="resendVerificationEmail"
+              >
+                {{ resendingVerification ? 'Sending link...' : 'Resend Verification Email' }}
+              </button>
             </div>
 
             <!-- Login Form -->
@@ -311,11 +331,17 @@ async function handleSubmit() {
                 </p>
               </div>
 
-              <!-- Forgot Password Row -->
-              <div class="flex items-center justify-end pt-0.5">
+              <!-- Forgot Password & Registration Row -->
+              <div class="flex items-center justify-between pt-0.5 text-xs">
+                <RouterLink
+                  to="/register"
+                  class="font-semibold text-slate-600 hover:text-[#991B1B] hover:underline"
+                >
+                  Apply for membership
+                </RouterLink>
                 <RouterLink
                   to="/forgot-password"
-                  class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] hover:underline"
+                  class="font-semibold text-[#991B1B] hover:text-[#7F1D1D] hover:underline"
                 >
                   Forgot password?
                 </RouterLink>
@@ -333,57 +359,6 @@ async function handleSubmit() {
                 </svg>
               </button>
             </form>
-
-            <!-- "or" Divider & Quick Access Role Buttons (Development Only) -->
-            <div v-if="isDev" class="mt-6">
-              <div class="relative flex items-center justify-center">
-                <div class="border-t border-slate-200 w-full" />
-                <span class="bg-[#F4F6FA] px-3 text-xs text-slate-400">or</span>
-                <div class="border-t border-slate-200 w-full" />
-              </div>
-
-              <div class="text-center text-xs font-bold text-slate-700 mt-3 mb-3">
-                Quick Access
-              </div>
-
-              <div class="grid grid-cols-3 gap-2.5">
-                <!-- Admin Quick Access -->
-                <button
-                  type="button"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/80 hover:bg-white hover:border-[#991B1B]/50 px-3 py-2.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all cursor-pointer"
-                  @click="fillDemo('admin@library.local')"
-                >
-                  <svg class="w-4 h-4 text-[#0F172A] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path fill-rule="evenodd" d="M12.516 2.17a.75.75 0 0 0-1.032 0 11.209 11.209 0 0 1-7.877 3.08.75.75 0 0 0-.722.515A12.74 12.74 0 0 0 2.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.749.749 0 0 0 .374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 0 0-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08Zm3.094 8.016a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd" />
-                  </svg>
-                  <span>Admin</span>
-                </button>
-
-                <!-- Librarian Quick Access -->
-                <button
-                  type="button"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/80 hover:bg-white hover:border-[#991B1B]/50 px-3 py-2.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all cursor-pointer"
-                  @click="fillDemo('librarian@library.local')"
-                >
-                  <svg class="w-4 h-4 text-[#0F172A] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" />
-                  </svg>
-                  <span>Librarian</span>
-                </button>
-
-                <!-- Member Quick Access -->
-                <button
-                  type="button"
-                  class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/80 hover:bg-white hover:border-[#991B1B]/50 px-3 py-2.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-all cursor-pointer"
-                  @click="fillDemo('member@library.local')"
-                >
-                  <svg class="w-4 h-4 text-[#0F172A] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                    <path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z" clip-rule="evenodd" />
-                  </svg>
-                  <span>Member</span>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -395,11 +370,11 @@ async function handleSubmit() {
     >
       <div>© 2026 LibraCore. All rights reserved.</div>
       <div class="flex items-center gap-3">
-        <a href="#about" class="hover:text-white transition-colors" @click.prevent>About</a>
+        <RouterLink to="/" class="hover:text-white transition-colors">Public Catalog (OPAC)</RouterLink>
         <span class="text-slate-600">|</span>
-        <a href="#help" class="hover:text-white transition-colors" @click.prevent>Help</a>
+        <RouterLink to="/policies" class="hover:text-white transition-colors">Policies &amp; Hours</RouterLink>
         <span class="text-slate-600">|</span>
-        <a href="#contact" class="hover:text-white transition-colors" @click.prevent>Contact</a>
+        <RouterLink to="/register" class="hover:text-white transition-colors">Apply for Membership</RouterLink>
       </div>
     </footer>
   </div>

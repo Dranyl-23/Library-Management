@@ -8,7 +8,7 @@ import PaginationBar from '@/components/shared/PaginationBar.vue';
 import type { Borrowing, PaginationMeta } from '@/types/library';
 
 const toastStore = useToastStore();
-const { formatDateTime } = useFormatters();
+const { formatCurrency, formatDateTime } = useFormatters();
 
 const tab = ref<'active' | 'history'>('active');
 const loans = ref<Borrowing[]>([]);
@@ -100,7 +100,15 @@ onMounted(() => loadLoans(1));
                 {{ formatDateTime(loan.due_date) }}
                 <div class="text-slate-400 font-normal">Renewed: {{ loan.renewed_count }}x</div>
               </td>
-              <td class="px-4 py-3"><StatusBadge :status="loan.status" /></td>
+              <td class="px-4 py-3 space-y-1">
+                <div><StatusBadge :status="loan.status" /></div>
+                <div
+                  v-if="Number(loan.estimated_overdue_fine || 0) > 0"
+                  class="inline-block rounded bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700"
+                >
+                  Est. Fine: {{ formatCurrency(loan.estimated_overdue_fine) }}
+                </div>
+              </td>
               <td class="px-4 py-3 text-right">
                 <button
                   v-if="loan.status === 'active'"

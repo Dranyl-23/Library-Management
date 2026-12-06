@@ -4,6 +4,7 @@ import App from './App.vue';
 import router from './router';
 import { registerUnauthorizedHandler } from './services/api/client';
 import { useAuthStore } from './stores/auth.store';
+import { useSettingsStore } from './stores/settings.store';
 import './assets/css/main.css';
 
 const app = createApp(App);
@@ -22,5 +23,7 @@ registerUnauthorizedHandler(() => {
         });
     }
 });
+
+useSettingsStore(pinia).loadPublicPolicies();
 
 app.mount('#app');

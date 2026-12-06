@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
+import BaseModal from '@/components/ui/BaseModal.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import type { AuditLog, PaginationMeta } from '@/types/library';
 
@@ -11,6 +12,7 @@ const { formatDateTime } = useFormatters();
 const logs = ref<AuditLog[]>([]);
 const meta = ref<PaginationMeta | null>(null);
 const loading = ref(true);
+const inspectedLog = ref<AuditLog | null>(null);
 
 const filters = reactive({
   search: '',
@@ -26,14 +28,33 @@ const commonActions = [
   'auth.login_failed',
   'auth.logout',
   'auth.password_updated',
+  'auth.password_reset_requested',
+  'auth.password_reset_completed',
+  'auth.email_verified',
   'user.created',
   'user.updated',
+  'role.created',
+  'role.permissions_updated',
+  'category.created',
+  'category.updated',
+  'category.deleted',
+  'author.created',
+  'author.updated',
+  'author.deleted',
+  'publisher.created',
+  'publisher.updated',
+  'publisher.deleted',
   'book.created',
   'book.updated',
   'book.archived',
+  'book.restored',
+  'book.cover_updated',
   'book_copy.registered',
   'book_copy.updated',
   'member.registered',
+  'member.self_registered',
+  'member.approved',
+  'member.rejected',
   'member.updated',
   'borrowing.checked_out',
   'borrowing.returned',
@@ -43,9 +64,22 @@ const commonActions = [
   'fine.assessed',
   'fine.payment_recorded',
   'fine.waived',
+  'payment.voided',
+  'payment_intent.created',
+  'payment_intent.completed',
+  'purchase_request.created',
+  'purchase_request.approved',
+  'purchase_request.ordered',
+  'purchase_request.received',
+  'purchase_request.rejected',
   'system_settings.updated',
   'report.exported',
 ];
+
+function formatJson(data: Record<string, unknown> | null | undefined): string {
+  if (!data || Object.keys(data).length === 0) return 'None';
+  return JSON.stringify(data, null, 2);
+}
 
 async function loadLogs(page = 1) {
   filters.page = page;
@@ -140,14 +174,15 @@ onMounted(() => loadLogs(1));
               <th class="px-4 py-3">Action</th>
               <th class="px-4 py-3">Subject</th>
               <th class="px-4 py-3">IP Address</th>
+              <th class="px-4 py-3 text-right">Details</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-400">Loading audit logs...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-slate-400">Loading audit logs...</td>
             </tr>
             <tr v-else-if="!logs.length">
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500">No audit log events match your filter.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-slate-500">No audit log events match your filter.</td>
             </tr>
             <tr v-for="log in logs" :key="log.id" class="hover:bg-slate-50">
               <td class="px-4 py-3 text-xs text-slate-600">{{ formatDateTime(log.created_at) }}</td>
@@ -164,11 +199,59 @@ onMounted(() => loadLogs(1));
                 {{ log.subject_type?.split('\\').pop() }} #{{ log.subject_id || '—' }}
               </td>
               <td class="px-4 py-3 text-xs font-mono text-slate-500">{{ log.ip_address || '127.0.0.1' }}</td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  type="button"
+                  class="text-xs font-semibold text-[#991B1B] hover:underline cursor-pointer"
+                  @click="inspectedLog = log"
+                >
+                  Inspect Diff
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
       <PaginationBar :meta="meta" @change="loadLogs" />
     </div>
+
+    <BaseModal
+      :open="Boolean(inspectedLog)"
+      :title="inspectedLog ? `Audit Event #${inspectedLog.id} — ${inspectedLog.action}` : 'Audit Event Diff'"
+      max-width="max-w-3xl"
+      @close="inspectedLog = null"
+    >
+      <div v-if="inspectedLog" class="space-y-4 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-lg bg-slate-50 border border-slate-200 p-3">
+          <div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Timestamp</div>
+            <div class="font-semibold text-slate-800 mt-0.5">{{ formatDateTime(inspectedLog.created_at) }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Actor</div>
+            <div class="font-semibold text-slate-800 mt-0.5">{{ inspectedLog.actor?.name || 'System / Guest' }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">IP Address</div>
+            <div class="font-mono text-slate-800 mt-0.5">{{ inspectedLog.ip_address || '—' }}</div>
+          </div>
+          <div class="col-span-2 sm:col-span-3">
+            <div class="text-[10px] uppercase font-bold text-slate-400">User Agent</div>
+            <div class="font-mono text-[11px] text-slate-600 mt-0.5 break-all">{{ inspectedLog.user_agent || '—' }}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1.5">Before State</div>
+            <pre class="rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.before_data) }}</pre>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">After State</div>
+            <pre class="rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.after_data) }}</pre>
+          </div>
+        </div>
+      </div>
+    </BaseModal>
   </div>
 </template>

@@ -1,6 +1,6 @@
-export type RoleSlug = 'admin' | 'librarian' | 'member';
-export type UserStatus = 'active' | 'inactive' | 'suspended';
-export type MembershipStatus = 'active' | 'inactive' | 'suspended' | 'expired';
+export type RoleSlug = 'admin' | 'librarian' | 'member' | (string & {});
+export type UserStatus = 'active' | 'pending' | 'inactive' | 'suspended';
+export type MembershipStatus = 'active' | 'pending' | 'inactive' | 'suspended' | 'expired' | 'rejected';
 export type CopyCondition = 'new' | 'good' | 'fair' | 'damaged' | 'lost';
 export type CopyStatus = 'available' | 'borrowed' | 'reserved_hold' | 'maintenance' | 'lost' | 'archived';
 export type BorrowingStatus = 'active' | 'returned' | 'overdue' | 'lost';
@@ -9,6 +9,8 @@ export type FineReason = 'overdue' | 'damaged' | 'lost';
 export type FineStatus = 'unpaid' | 'partially_paid' | 'paid' | 'waived';
 export type PaymentMethod = 'cash' | 'card' | 'online' | 'bank_transfer';
 export type PaymentStatus = 'completed' | 'voided';
+export type PaymentIntentStatus = 'pending' | 'completed' | 'failed' | 'expired';
+export type PurchaseRequestStatus = 'pending' | 'approved' | 'ordered' | 'received' | 'rejected';
 
 export interface Permission {
   id: number;
@@ -44,7 +46,17 @@ export interface Member {
     id: number;
     email: string;
     status: UserStatus;
+    email_verified_at?: string | null;
   };
+}
+
+export interface MemberSummary {
+  member: Member;
+  active_borrowings: Borrowing[];
+  recent_borrowings: Borrowing[];
+  reservations: Reservation[];
+  fines: Fine[];
+  unpaid_fines_total: string;
 }
 
 export interface User {
@@ -68,6 +80,7 @@ export interface Category {
   name: string;
   description?: string | null;
   books_count?: number;
+  active_books_count?: number;
 }
 
 export interface Author {
@@ -98,16 +111,22 @@ export interface BookCopy {
   book?: Book;
 }
 
+export interface PublicBookCopy {
+  id: number;
+  status: CopyStatus;
+}
+
 export interface Book {
   id: number;
   isbn?: string | null;
   title: string;
   description?: string | null;
-  category_id: number;
+  category_id?: number;
   publisher_id?: number | null;
   publication_year?: number | null;
   edition?: string | null;
   language: string;
+  cover_image_url?: string | null;
   archived_at?: string | null;
   category?: { id: number; name: string };
   publisher?: { id: number; name: string } | null;
@@ -115,6 +134,25 @@ export interface Book {
   total_copies_count?: number;
   available_copies_count?: number;
   copies?: BookCopy[];
+  created_at?: string;
+}
+
+export interface PublicBook {
+  id: number;
+  isbn?: string | null;
+  title: string;
+  description?: string | null;
+  publication_year?: number | null;
+  edition?: string | null;
+  language: string;
+  cover_image_url?: string | null;
+  category?: { id: number; name: string };
+  publisher?: { id: number; name: string } | null;
+  authors?: Array<{ id: number; name: string }>;
+  total_copies_count?: number;
+  available_copies_count?: number;
+  copies?: PublicBookCopy[];
+  created_at?: string;
 }
 
 export interface ReturnRecord {
@@ -135,6 +173,7 @@ export interface Borrowing {
   due_date: string;
   status: BorrowingStatus;
   renewed_count: number;
+  estimated_overdue_fine?: string;
   member?: Member;
   copy?: BookCopy;
   return_record?: ReturnRecord | null;
@@ -167,6 +206,47 @@ export interface Payment {
   voided_at?: string | null;
   voided_by?: number | null;
   void_reason?: string | null;
+}
+
+export interface PaymentIntent {
+  id: number;
+  fine_id: number;
+  member_id: number;
+  driver: string;
+  external_reference: string;
+  idempotency_key: string;
+  amount: string;
+  currency: string;
+  status: PaymentIntentStatus;
+  checkout_url?: string | null;
+  simulator_enabled?: boolean;
+  payment_id?: number | null;
+  completed_at?: string | null;
+  payment?: Payment | null;
+  fine?: Fine | null;
+  created_at?: string;
+}
+
+export interface PurchaseRequest {
+  id: number;
+  requested_by_user_id: number;
+  member_id?: number | null;
+  title: string;
+  author?: string | null;
+  isbn?: string | null;
+  publisher?: string | null;
+  publication_year?: number | null;
+  estimated_price?: string | null;
+  justification?: string | null;
+  status: PurchaseRequestStatus;
+  reviewed_by?: number | null;
+  review_notes?: string | null;
+  reviewed_at?: string | null;
+  created_book_id?: number | null;
+  requester?: { id: number; name: string; email: string };
+  reviewer?: { id: number; name: string } | null;
+  created_book?: { id: number; title: string; isbn?: string | null } | null;
+  created_at?: string;
 }
 
 export interface AppNotification {
@@ -219,6 +299,65 @@ export interface SystemSettingItem {
   setting_key: string;
   setting_value: { value: string | number };
   description?: string | null;
+}
+
+export interface PublicPoliciesPayload {
+  policies: {
+    max_active_loans: number;
+    loan_duration_days: number;
+    max_renewals: number;
+    renewal_duration_days: number;
+    daily_fine_rate: string;
+    fine_grace_period_days: number;
+    max_unpaid_fine_threshold: string;
+    reservation_hold_hours: number;
+    max_active_reservations: number;
+    currency_code: string;
+    currency_symbol: string;
+  };
+  library: {
+    library_name: string;
+    tagline: string;
+    opening_hours: string;
+    contact_email: string;
+    contact_phone: string;
+    address: string;
+  };
+  stats: {
+    total_titles: number;
+    available_copies: number;
+    total_categories: number;
+  };
+}
+
+export interface AnalyticsSummary {
+  monthly_trends: Array<{
+    month: string;
+    label: string;
+    borrowings: number;
+    returns: number;
+    collections: number;
+  }>;
+  top_borrowed_books: Array<{
+    book_id: number;
+    title: string;
+    borrowings_count: number;
+  }>;
+  inventory_by_status: Array<{
+    status: string;
+    label: string;
+    count: number;
+  }>;
+  books_by_category: Array<{
+    category_id: number;
+    name: string;
+    books_count: number;
+  }>;
+  finance_breakdown: {
+    collected_total: string;
+    outstanding_total: string;
+    waived_total: string;
+  };
 }
 
 export interface PaginationMeta {

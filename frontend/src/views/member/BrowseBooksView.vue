@@ -9,13 +9,17 @@ import PaginationBar from '@/components/shared/PaginationBar.vue';
 const toastStore = useToastStore();
 const books = ref<any[]>([]);
 const categories = ref<any[]>([]);
+const authors = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
 
 const filters = reactive({
   search: '',
   category_id: '',
+  author_id: '',
   available_only: false,
+  sort_by: 'title',
+  sort_dir: 'asc',
   page: 1,
 });
 
@@ -27,13 +31,18 @@ async function loadBooks(page = 1) {
   filters.page = page;
   loading.value = true;
   try {
-    const [booksRes, catRes] = await Promise.all([
-      libraryApi.getBooks(filters),
+    const [booksRes, catRes, authRes] = await Promise.all([
+      libraryApi.getBooks({
+        ...filters,
+        available_only: filters.available_only ? 1 : undefined,
+      }),
       categories.value.length ? Promise.resolve({ data: categories.value }) : libraryApi.getCategories(),
+      authors.value.length ? Promise.resolve({ data: authors.value }) : libraryApi.getAuthors(),
     ]);
     books.value = booksRes.data || [];
     meta.value = booksRes.meta || null;
     categories.value = catRes.data || [];
+    authors.value = authRes.data || [];
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
@@ -87,6 +96,15 @@ onMounted(() => loadBooks(1));
         <option value="">All Categories</option>
         <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
+      <select v-model="filters.author_id" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" @change="loadBooks(1)">
+        <option value="">All Authors</option>
+        <option v-for="a in authors" :key="a.id" :value="a.id">{{ a.name }}</option>
+      </select>
+      <select v-model="filters.sort_by" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" @change="loadBooks(1)">
+        <option value="title">Sort: Title</option>
+        <option value="publication_year">Sort: Year</option>
+        <option value="created_at">Sort: Newest</option>
+      </select>
       <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
         <input v-model="filters.available_only" type="checkbox" @change="loadBooks(1)" />
         Available Now
@@ -111,20 +129,28 @@ onMounted(() => loadBooks(1));
         class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between hover:border-[#991B1B]/60 transition-colors"
       >
         <div>
-          <div class="flex items-start justify-between gap-2">
-            <span class="text-xs font-semibold text-[#991B1B]">{{ b.category?.name }}</span>
-            <span
-              class="rounded-md px-2 py-0.5 text-xs font-semibold"
-              :class="b.available_copies_count > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
-            >
-              {{ b.available_copies_count ?? 0 }} / {{ b.total_copies_count ?? 0 }} available
-            </span>
+          <div class="flex gap-3">
+            <div class="w-16 h-22 rounded-lg bg-[#111C33] shrink-0 overflow-hidden flex items-center justify-center border border-slate-200">
+              <img v-if="b.cover_image_url" :src="b.cover_image_url" :alt="b.title" class="w-full h-full object-cover" />
+              <span v-else class="text-[10px] font-bold text-slate-300 px-1 text-center leading-tight">{{ b.title.slice(0, 14) }}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold text-[#991B1B] truncate">{{ b.category?.name }}</span>
+                <span
+                  class="rounded-md px-2 py-0.5 text-[11px] font-semibold shrink-0"
+                  :class="b.available_copies_count > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                >
+                  {{ b.available_copies_count ?? 0 }} / {{ b.total_copies_count ?? 0 }}
+                </span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-1 line-clamp-2">{{ b.title }}</h3>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">
+                By {{ (b.authors || []).map((a: any) => a.name).join(', ') || 'Unknown Author' }}
+              </p>
+            </div>
           </div>
-          <h3 class="text-base font-bold text-slate-900 mt-1.5">{{ b.title }}</h3>
-          <p class="text-xs text-slate-500 mt-1">
-            By {{ (b.authors || []).map((a: any) => a.name).join(', ') || 'Unknown Author' }}
-          </p>
-          <p class="text-xs text-slate-600 mt-2 line-clamp-2">{{ b.description || 'No description provided.' }}</p>
+          <p class="text-xs text-slate-600 mt-2.5 line-clamp-2">{{ b.description || 'No description provided.' }}</p>
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">

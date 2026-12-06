@@ -5,6 +5,7 @@ import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import CopyLabelPrintModal from '@/components/shared/CopyLabelPrintModal.vue';
 
 const toastStore = useToastStore();
 const copies = ref<any[]>([]);
@@ -20,6 +21,8 @@ const filters = reactive({
 });
 
 const modalOpen = ref(false);
+const labelModalOpen = ref(false);
+const labelCopy = ref<any>(null);
 const editingCopy = ref<any>(null);
 const saving = ref(false);
 const formErrors = ref<Record<string, string[]>>({});
@@ -99,6 +102,11 @@ async function saveCopy() {
   }
 }
 
+function openLabelPrint(copy: any) {
+  labelCopy.value = copy;
+  labelModalOpen.value = true;
+}
+
 onMounted(() => loadCopies(1));
 </script>
 
@@ -174,10 +182,17 @@ onMounted(() => loadCopies(1));
               <td class="px-4 py-3 font-medium text-slate-800">{{ c.book?.title || '—' }}</td>
               <td class="px-4 py-3"><StatusBadge :status="c.condition" /></td>
               <td class="px-4 py-3"><StatusBadge :status="c.status" /></td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                 <button
                   type="button"
-                  class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D]"
+                  class="text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
+                  @click="openLabelPrint(c)"
+                >
+                  Print Label
+                </button>
+                <button
+                  type="button"
+                  class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] cursor-pointer"
                   @click="openEdit(c)"
                 >
                   Update
@@ -247,5 +262,7 @@ onMounted(() => loadCopies(1));
         </div>
       </form>
     </BaseModal>
+
+    <CopyLabelPrintModal :open="labelModalOpen" :copy="labelCopy" @close="labelModalOpen = false" />
   </div>
 </template>

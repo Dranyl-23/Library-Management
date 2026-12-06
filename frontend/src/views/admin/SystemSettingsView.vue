@@ -2,8 +2,10 @@
 import { onMounted, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import { useSettingsStore } from '@/stores/settings.store';
 
 const toastStore = useToastStore();
+const settingsStore = useSettingsStore();
 const settings = ref<Array<{ setting_key: string; description?: string | null; value: string | number }>>([]);
 const loading = ref(true);
 const saving = ref(false);
@@ -35,6 +37,7 @@ async function saveSettings() {
         value: s.value,
       })),
     });
+    await settingsStore.loadPublicPolicies(true);
     toastStore.success('Institutional circulation & fine policies updated.');
   } catch (err: any) {
     formErrors.value = err.validationErrors || {};

@@ -20,7 +20,12 @@ const loading = ref(true);
 const filters = reactive({
   search: '',
   category_id: '',
+  author_id: '',
+  publisher_id: '',
   available_only: false,
+  include_archived: false,
+  sort_by: 'title',
+  sort_dir: 'asc',
   page: 1,
 });
 
@@ -28,6 +33,7 @@ const bookModalOpen = ref(false);
 const refModalOpen = ref(false);
 const editingBook = ref<any>(null);
 const saving = ref(false);
+const uploadingCover = ref(false);
 const bookErrors = ref<Record<string, string[]>>({});
 const refErrors = ref<Record<string, string[]>>({});
 
@@ -80,7 +86,11 @@ async function loadCatalog(page = 1) {
   loading.value = true;
   try {
     const [booksRes, catRes, authRes, pubRes] = await Promise.all([
-      libraryApi.getBooks(filters),
+      libraryApi.getBooks({
+        ...filters,
+        available_only: filters.available_only ? 1 : undefined,
+        include_archived: filters.include_archived ? 1 : undefined,
+      }),
       libraryApi.getCategories(),
       libraryApi.getAuthors(),
       libraryApi.getPublishers(),
@@ -256,6 +266,52 @@ function requestArchive(book: any) {
   confirmState.open = true;
 }
 
+function requestRestore(book: any) {
+  confirmState.title = 'Restore Archived Title';
+  confirmState.message = `Restore "${book.title}" to the active catalog? Archived physical copies will be returned to Available status.`;
+  confirmState.confirmLabel = 'Restore Title';
+  confirmState.action = async () => {
+    await libraryApi.restoreBook(book.id);
+    toastStore.success(`Restored "${book.title}" to active catalog.`);
+    await loadCatalog(filters.page);
+  };
+  confirmState.open = true;
+}
+
+async function handleCoverUpload(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file || !editingBook.value) return;
+
+  uploadingCover.value = true;
+  try {
+    const res = await libraryApi.uploadBookCover(editingBook.value.id, file);
+    editingBook.value = res.data;
+    toastStore.success('Book cover uploaded.');
+    await loadCatalog(filters.page);
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to upload cover image.');
+  } finally {
+    uploadingCover.value = false;
+    input.value = '';
+  }
+}
+
+async function handleRemoveCover() {
+  if (!editingBook.value) return;
+  uploadingCover.value = true;
+  try {
+    const res = await libraryApi.removeBookCover(editingBook.value.id);
+    editingBook.value = res.data;
+    toastStore.success('Book cover removed.');
+    await loadCatalog(filters.page);
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to remove cover image.');
+  } finally {
+    uploadingCover.value = false;
+  }
+}
+
 async function runConfirmedAction() {
   if (!confirmState.action) return;
   confirmState.loading = true;
@@ -298,33 +354,71 @@ onMounted(() => loadCatalog(1));
     </div>
 
     <!-- Search & Filter Bar -->
-    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center gap-3">
-      <input
-        v-model="filters.search"
-        type="search"
-        placeholder="Search by title, ISBN, or author..."
-        class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-        @keyup.enter="loadCatalog(1)"
-      />
-      <select
-        v-model="filters.category_id"
-        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-        @change="loadCatalog(1)"
-      >
-        <option value="">All Categories</option>
-        <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-      </select>
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
-        <input v-model="filters.available_only" type="checkbox" @change="loadCatalog(1)" />
-        Available Copies Only
-      </label>
-      <button
-        type="button"
-        class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold"
-        @click="loadCatalog(1)"
-      >
-        Search
-      </button>
+    <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          v-model="filters.search"
+          type="search"
+          placeholder="Search by title, ISBN, or author..."
+          class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          @keyup.enter="loadCatalog(1)"
+        />
+        <select
+          v-model="filters.category_id"
+          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          @change="loadCatalog(1)"
+        >
+          <option value="">All Categories</option>
+          <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+        </select>
+        <select
+          v-model="filters.author_id"
+          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          @change="loadCatalog(1)"
+        >
+          <option value="">All Authors</option>
+          <option v-for="a in authors" :key="a.id" :value="a.id">{{ a.name }}</option>
+        </select>
+        <select
+          v-model="filters.publisher_id"
+          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          @change="loadCatalog(1)"
+        >
+          <option value="">All Publishers</option>
+          <option v-for="p in publishers" :key="p.id" :value="p.id">{{ p.name }}</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input v-model="filters.available_only" type="checkbox" @change="loadCatalog(1)" />
+            Available Copies Only
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input v-model="filters.include_archived" type="checkbox" @change="loadCatalog(1)" />
+            Include Archived Titles
+          </label>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-slate-500">Sort:</span>
+            <select v-model="filters.sort_by" class="rounded-md border border-slate-300 px-2 py-1 text-xs" @change="loadCatalog(1)">
+              <option value="title">Title</option>
+              <option value="publication_year">Year</option>
+              <option value="created_at">Date Added</option>
+            </select>
+            <select v-model="filters.sort_dir" class="rounded-md border border-slate-300 px-2 py-1 text-xs" @change="loadCatalog(1)">
+              <option value="asc">Asc</option>
+              <option value="desc">Desc</option>
+            </select>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="rounded-lg bg-slate-900 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer"
+          @click="loadCatalog(1)"
+        >
+          Search
+        </button>
+      </div>
     </div>
 
     <!-- Books Table -->
@@ -347,11 +441,24 @@ onMounted(() => loadCatalog(1));
             <tr v-else-if="!books.length">
               <td colspan="5" class="px-4 py-8 text-center text-slate-500">No catalog titles match your filter.</td>
             </tr>
-            <tr v-for="b in books" :key="b.id" class="hover:bg-slate-50">
+            <tr v-for="b in books" :key="b.id" class="hover:bg-slate-50" :class="b.archived_at ? 'bg-slate-50/80 opacity-80' : ''">
               <td class="px-4 py-3">
-                <div class="font-semibold text-slate-900">{{ b.title }}</div>
-                <div class="text-xs text-slate-500">
-                  ISBN: {{ b.isbn || 'N/A' }} • {{ b.edition || 'Standard' }} ({{ b.publication_year || '—' }})
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-14 rounded bg-[#111C33] shrink-0 overflow-hidden flex items-center justify-center border border-slate-200">
+                    <img v-if="b.cover_image_url" :src="b.cover_image_url" :alt="b.title" class="w-full h-full object-cover" />
+                    <span v-else class="text-[9px] font-bold text-slate-300 px-1 text-center leading-tight">BOOK</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-slate-900 flex items-center gap-2">
+                      <span>{{ b.title }}</span>
+                      <span v-if="b.archived_at" class="rounded bg-slate-200 text-slate-700 px-1.5 py-0.5 text-[10px] font-bold uppercase">
+                        Archived
+                      </span>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                      ISBN: {{ b.isbn || 'N/A' }} &middot; {{ b.edition || 'Standard' }} &middot; {{ b.language || 'English' }} ({{ b.publication_year || '—' }})
+                    </div>
+                  </div>
                 </div>
               </td>
               <td class="px-4 py-3 text-slate-600 text-xs">
@@ -370,21 +477,29 @@ onMounted(() => loadCatalog(1));
                   {{ b.available_copies_count ?? 0 }} / {{ b.total_copies_count ?? 0 }} Available
                 </span>
               </td>
-              <td class="px-4 py-3 text-right space-x-3">
+              <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                 <button
                   type="button"
-                  class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D]"
+                  class="text-xs font-semibold text-[#991B1B] hover:text-[#7F1D1D] cursor-pointer"
                   @click="openEditBook(b)"
                 >
                   Edit
                 </button>
                 <button
-                  v-if="authStore.isAdmin"
+                  v-if="authStore.isAdmin && !b.archived_at"
                   type="button"
-                  class="text-xs font-semibold text-rose-600 hover:text-rose-800"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer"
                   @click="requestArchive(b)"
                 >
                   Archive
+                </button>
+                <button
+                  v-if="authStore.isAdmin && b.archived_at"
+                  type="button"
+                  class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                  @click="requestRestore(b)"
+                >
+                  Restore
                 </button>
               </td>
             </tr>
@@ -452,6 +567,55 @@ onMounted(() => loadCatalog(1));
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
             <p v-if="bookErrors.publication_year" class="text-xs text-rose-600 mt-1">{{ bookErrors.publication_year[0] }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Edition</label>
+            <input
+              v-model="bookForm.edition"
+              type="text"
+              placeholder="e.g. 2nd Edition"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            <p v-if="bookErrors.edition" class="text-xs text-rose-600 mt-1">{{ bookErrors.edition[0] }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Language</label>
+            <input
+              v-model="bookForm.language"
+              type="text"
+              placeholder="e.g. English"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            <p v-if="bookErrors.language" class="text-xs text-rose-600 mt-1">{{ bookErrors.language[0] }}</p>
+          </div>
+          <div v-if="editingBook" class="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-16 rounded bg-[#111C33] overflow-hidden border border-slate-200 flex items-center justify-center shrink-0">
+                  <img v-if="editingBook.cover_image_url" :src="editingBook.cover_image_url" alt="Cover preview" class="w-full h-full object-cover" />
+                  <span v-else class="text-[9px] font-bold text-slate-300">NO COVER</span>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">Book Cover Image</div>
+                  <div class="text-[11px] text-slate-500">JPG, PNG, or WebP up to 2 MB.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <span>{{ uploadingCover ? 'Uploading...' : 'Upload Cover' }}</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="uploadingCover" @change="handleCoverUpload" />
+                </label>
+                <button
+                  v-if="editingBook.cover_image_url"
+                  type="button"
+                  :disabled="uploadingCover"
+                  class="rounded-lg border border-rose-300 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                  @click="handleRemoveCover"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Authors</label>

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import PortalLayout from '@/layouts/PortalLayout.vue';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 import LoginView from '@/views/auth/LoginView.vue';
 import type { RoleSlug } from '@/types/library';
 
@@ -14,15 +15,56 @@ declare module 'vue-router' {
 }
 
 const routes: RouteRecordRaw[] = [
+    // Public OPAC Portal Routes (Accessible to both guests and signed-in users)
     {
         path: '/',
-        redirect: '/login',
+        component: PublicLayout,
+        children: [
+            {
+                path: '',
+                name: 'public.home',
+                component: () => import('@/views/public/PublicHomeView.vue'),
+                meta: { title: 'LibraCore Public Catalog' },
+            },
+            {
+                path: 'catalog',
+                name: 'public.catalog',
+                component: () => import('@/views/public/PublicCatalogView.vue'),
+                meta: { title: 'Browse Public Catalog' },
+            },
+            {
+                path: 'catalog/:id',
+                name: 'public.book-detail',
+                component: () => import('@/views/public/PublicBookDetailView.vue'),
+                meta: { title: 'Book Details' },
+            },
+            {
+                path: 'policies',
+                name: 'public.policies',
+                component: () => import('@/views/public/PublicPoliciesView.vue'),
+                meta: { title: 'Library Policies & Hours' },
+            },
+        ],
     },
+
+    // Authentication & Self-Registration Routes
     {
         path: '/login',
         name: 'auth.login',
         component: LoginView,
         meta: { guestOnly: true, title: 'Sign In' },
+    },
+    {
+        path: '/register',
+        name: 'auth.register',
+        component: () => import('@/views/auth/RegisterView.vue'),
+        meta: { guestOnly: true, title: 'Apply for Membership' },
+    },
+    {
+        path: '/verify-email',
+        name: 'auth.verify-email',
+        component: () => import('@/views/auth/VerifyEmailView.vue'),
+        meta: { title: 'Verify Email Address' },
     },
     {
         path: '/forgot-password',
@@ -99,6 +141,12 @@ const routes: RouteRecordRaw[] = [
                 meta: { title: 'Fines & Payments' },
             },
             {
+                path: 'acquisitions',
+                name: 'admin.acquisitions',
+                component: () => import('@/views/staff/AcquisitionsManagementView.vue'),
+                meta: { title: 'Acquisitions & Purchase Requests' },
+            },
+            {
                 path: 'reports',
                 name: 'admin.reports',
                 component: () => import('@/views/staff/ReportsAnalyticsView.vue'),
@@ -115,6 +163,18 @@ const routes: RouteRecordRaw[] = [
                 name: 'admin.settings',
                 component: () => import('@/views/admin/SystemSettingsView.vue'),
                 meta: { title: 'System Settings' },
+            },
+            {
+                path: 'notifications',
+                name: 'admin.notifications',
+                component: () => import('@/views/shared/NotificationsView.vue'),
+                meta: { title: 'Notifications' },
+            },
+            {
+                path: 'account',
+                name: 'admin.account',
+                component: () => import('@/views/shared/AccountSettingsView.vue'),
+                meta: { title: 'Account & Security' },
             },
         ],
     },
@@ -169,10 +229,28 @@ const routes: RouteRecordRaw[] = [
                 meta: { title: 'Physical Inventory' },
             },
             {
+                path: 'acquisitions',
+                name: 'librarian.acquisitions',
+                component: () => import('@/views/staff/AcquisitionsManagementView.vue'),
+                meta: { title: 'Acquisitions & Purchase Requests' },
+            },
+            {
                 path: 'reports',
                 name: 'librarian.reports',
                 component: () => import('@/views/staff/ReportsAnalyticsView.vue'),
                 meta: { title: 'Operational Reports' },
+            },
+            {
+                path: 'notifications',
+                name: 'librarian.notifications',
+                component: () => import('@/views/shared/NotificationsView.vue'),
+                meta: { title: 'Notifications' },
+            },
+            {
+                path: 'account',
+                name: 'librarian.account',
+                component: () => import('@/views/shared/AccountSettingsView.vue'),
+                meta: { title: 'Account & Security' },
             },
         ],
     },
@@ -213,6 +291,18 @@ const routes: RouteRecordRaw[] = [
                 name: 'member.fines',
                 component: () => import('@/views/member/MyFinesView.vue'),
                 meta: { title: 'My Fines' },
+            },
+            {
+                path: 'requests',
+                name: 'member.requests',
+                component: () => import('@/views/member/MyPurchaseRequestsView.vue'),
+                meta: { title: 'My Purchase Requests' },
+            },
+            {
+                path: 'notifications',
+                name: 'member.notifications',
+                component: () => import('@/views/shared/NotificationsView.vue'),
+                meta: { title: 'Notifications' },
             },
             {
                 path: 'profile',

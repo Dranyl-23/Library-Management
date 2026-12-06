@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
+import { useSettingsStore } from '@/stores/settings.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
@@ -10,6 +11,7 @@ import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
+const settingsStore = useSettingsStore();
 const { formatCurrency, formatDateTime } = useFormatters();
 
 const fines = ref<any[]>([]);
@@ -169,6 +171,22 @@ async function submitVoidPayment() {
   }
 }
 
+async function downloadReceipt(payment: any) {
+  try {
+    const blob = await libraryApi.downloadPaymentReceipt(payment.id);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `receipt-${payment.reference_number || payment.id}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to download receipt PDF.');
+  }
+}
+
 onMounted(() => loadFines(1));
 </script>
 
@@ -236,11 +254,18 @@ onMounted(() => loadFines(1));
                     :class="p.status === 'voided' ? 'text-slate-400 line-through' : 'text-slate-600'"
                   >
                     <span>{{ p.reference_number || 'PAY-' + p.id }} • {{ formatCurrency(p.amount) }} ({{ p.method }})</span>
+                    <button
+                      type="button"
+                      class="font-sans font-semibold text-indigo-700 hover:underline no-underline cursor-pointer"
+                      @click="downloadReceipt(p)"
+                    >
+                      PDF Receipt
+                    </button>
                     <span v-if="p.status === 'voided'" class="no-underline text-rose-600 font-sans font-semibold">[Voided]</span>
                     <button
                       v-else-if="authStore.isAdmin && f.status !== 'waived'"
                       type="button"
-                      class="font-sans font-semibold text-rose-600 hover:underline"
+                      class="font-sans font-semibold text-rose-600 hover:underline cursor-pointer"
                       @click="openVoidPayment(p)"
                     >
                       Void
@@ -300,7 +325,7 @@ onMounted(() => loadFines(1));
             <p v-if="formErrors.reason" class="text-xs text-rose-600 mt-1">{{ formErrors.reason[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₱)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount ({{ settingsStore.currencySymbol }})</label>
             <input
               v-model="assessForm.amount"
               type="number"
@@ -331,7 +356,7 @@ onMounted(() => loadFines(1));
           <div><span class="font-semibold">Remaining Balance:</span> {{ formatCurrency(selectedFine.remaining_balance) }}</div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Paid (₱)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Paid ({{ settingsStore.currencySymbol }})</label>
           <input v-model="paymentForm.amount" type="number" step="0.01" min="0.01" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           <p v-if="formErrors.amount" class="text-xs text-rose-600 mt-1">{{ formErrors.amount[0] }}</p>
         </div>
