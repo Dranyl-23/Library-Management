@@ -1,19 +1,50 @@
+x-backend-env: &backend-env
+  APP_NAME: Folio
+  APP_ENV: ${APP_ENV:-staging}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_KEY: ${APP_KEY:?Set APP_KEY in your shell or root .env before starting Compose}
+  APP_URL: ${APP_URL:-http://localhost:8000}
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12,10.0.0.0/8,127.0.0.1}
+  LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: 3306
+  DB_DATABASE: ${DB_DATABASE:-library_management}
+  DB_USERNAME: ${DB_USERNAME:-folio}
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your shell or root .env before starting Compose}
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  SESSION_DRIVER: database
+  SANCTUM_TOKEN_EXPIRATION: ${SANCTUM_TOKEN_EXPIRATION:-480}
+  SANCTUM_TOKEN_PREFIX: ${SANCTUM_TOKEN_PREFIX:-lc_}
+  PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-sandbox}
+  PAYMENT_SANDBOX_SIMULATOR: ${PAYMENT_SANDBOX_SIMULATOR:-false}
+  PAYMENT_SANDBOX_WEBHOOK_SECRET: ${PAYMENT_SANDBOX_WEBHOOK_SECRET:-}
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_HOST: ${MAIL_HOST:-127.0.0.1}
+  MAIL_PORT: ${MAIL_PORT:-2525}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-circulation@library.local}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Folio}
+
 services:
   mysql:
     image: mysql:8.4
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-library_management}
-      MYSQL_USER: ${DB_USERNAME:-libracore}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-change_me_local_only}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_root_local_only}
+      MYSQL_USER: ${DB_USERNAME:-folio}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your shell or root .env before starting Compose}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your shell or root .env before starting Compose}
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
-      - "${MYSQL_PORT:-3307}:3306"
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-change_root_local_only}"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -u root"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -27,23 +58,9 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      APP_NAME: Folio
-      APP_ENV: ${APP_ENV:-staging}
-      APP_DEBUG: ${APP_DEBUG:-false}
-      APP_KEY: ${APP_KEY:?Set APP_KEY in your shell or root .env before starting Compose}
-      APP_URL: ${APP_URL:-http://localhost:8000}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-library_management}
-      DB_USERNAME: ${DB_USERNAME:-libracore}
-      DB_PASSWORD: ${DB_PASSWORD:-change_me_local_only}
-      CACHE_STORE: database
-      QUEUE_CONNECTION: database
-      SESSION_DRIVER: database
-      SANCTUM_TOKEN_EXPIRATION: ${SANCTUM_TOKEN_EXPIRATION:-480}
-      SANCTUM_TOKEN_PREFIX: ${SANCTUM_TOKEN_PREFIX:-lc_}
+      <<: *backend-env
+    volumes:
+      - backend_storage:/var/www/html/storage/app
 
   api-nginx:
     image: nginx:1.27-alpine
@@ -73,17 +90,9 @@ services:
         condition: service_started
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
     environment:
-      APP_ENV: ${APP_ENV:-staging}
-      APP_DEBUG: ${APP_DEBUG:-false}
-      APP_KEY: ${APP_KEY:?Set APP_KEY in your shell or root .env before starting Compose}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-library_management}
-      DB_USERNAME: ${DB_USERNAME:-libracore}
-      DB_PASSWORD: ${DB_PASSWORD:-change_me_local_only}
-      QUEUE_CONNECTION: database
+      <<: *backend-env
+    volumes:
+      - backend_storage:/var/www/html/storage/app
 
   scheduler:
     build:
@@ -97,17 +106,9 @@ services:
         condition: service_started
     command: ["php", "artisan", "schedule:work"]
     environment:
-      APP_ENV: ${APP_ENV:-staging}
-      APP_DEBUG: ${APP_DEBUG:-false}
-      APP_KEY: ${APP_KEY:?Set APP_KEY in your shell or root .env before starting Compose}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-library_management}
-      DB_USERNAME: ${DB_USERNAME:-libracore}
-      DB_PASSWORD: ${DB_PASSWORD:-change_me_local_only}
-      QUEUE_CONNECTION: database
+      <<: *backend-env
+    volumes:
+      - backend_storage:/var/www/html/storage/app
 
   frontend:
     build:
@@ -123,3 +124,4 @@ services:
 
 volumes:
   mysql_data:
+  backend_storage:
