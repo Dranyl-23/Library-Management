@@ -54,27 +54,27 @@ onMounted(verifyFromQuery);
 
 <template>
   <div class="min-h-screen bg-white flex items-center justify-center p-6">
-    <div class="w-full max-w-md rounded-[30px] bg-white border border-black/[0.08] shadow-sm overflow-hidden">
-      <div class="bg-[#122020] bg-editorial-grid-dark text-white px-7 py-6 space-y-2">
+    <div class="w-full max-w-md rounded-[30px] bg-white border border-black/8 shadow-sm overflow-hidden">
+      <div class="bg-forest bg-editorial-grid-dark text-white px-7 py-6 space-y-2">
         <div class="eyebrow-pill-dark">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+          <span class="w-1.5 h-1.5 rounded-full bg-lime" />
           <span>Folio Verification</span>
         </div>
         <h1 class="font-display text-2xl font-semibold tracking-tight">Email Verification</h1>
       </div>
 
       <div class="p-7 space-y-5">
-        <div v-if="state === 'verifying'" class="text-center py-6 text-sm text-[#6a6e6e]">
+        <div v-if="state === 'verifying'" class="text-center py-6 text-sm text-ink-muted">
           Verifying your email address...
         </div>
 
         <div v-else-if="state === 'verified'" class="space-y-4">
-          <div class="rounded-2xl bg-[#9efc65]/25 border border-[#2fa179]/30 p-4 text-xs text-[#122020] leading-relaxed" role="status">
+          <div class="rounded-2xl bg-lime/25 border border-teal/30 p-4 text-xs text-forest leading-relaxed" role="status">
             <strong class="block font-display text-sm mb-1">Email Verified!</strong>
             {{ statusMessage }}
           </div>
           <div class="flex items-center justify-between">
-            <RouterLink to="/catalog" class="text-xs font-semibold text-[#6a6e6e] hover:text-[#0b0b0c] hover:underline">
+            <RouterLink to="/catalog" class="text-xs font-semibold text-ink-muted hover:text-ink hover:underline">
               Browse Public Catalog
             </RouterLink>
             <RouterLink to="/login" class="btn-overtake-dark px-5 py-2 text-xs">
@@ -93,7 +93,7 @@ onMounted(verifyFromQuery);
           </div>
 
           <form class="space-y-3" @submit.prevent="handleResend">
-            <p class="text-xs text-[#6a6e6e] leading-relaxed">
+            <p class="text-xs text-ink-muted leading-relaxed">
               Need a new verification link? Enter the email address you registered with below.
             </p>
             <input
@@ -102,7 +102,7 @@ onMounted(verifyFromQuery);
               required
               placeholder="your.email@example.com"
               aria-label="Email address"
-              class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+              class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
             />
             <button
               type="submit"
@@ -113,9 +113,9 @@ onMounted(verifyFromQuery);
             </button>
           </form>
 
-          <div class="flex items-center justify-between pt-3 border-t border-black/[0.06] text-xs">
-            <RouterLink to="/login" class="font-semibold text-[#0b0b0c] hover:underline">&larr; Back to Sign In</RouterLink>
-            <RouterLink to="/" class="text-[#6a6e6e] hover:text-[#0b0b0c] hover:underline">Public Catalog</RouterLink>
+          <div class="flex items-center justify-between pt-3 border-t border-black/6 text-xs">
+            <RouterLink to="/login" class="font-semibold text-ink hover:underline">&larr; Back to Sign In</RouterLink>
+            <RouterLink to="/" class="text-ink-muted hover:text-ink hover:underline">Public Catalog</RouterLink>
           </div>
         </div>
       </div>

@@ -53,30 +53,30 @@ onMounted(loadSettings);
 <template>
   <div class="space-y-5 w-full">
     <div>
-      <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Institutional System Settings &amp; Policies</h2>
-      <p class="text-sm text-[#6a6e6e] mt-0.5">Configure borrowing limits, loan durations, renewal rules, overdue fine rates, and reservation hold durations.</p>
+      <h2 class="font-display text-2xl font-semibold text-ink">Institutional System Settings &amp; Policies</h2>
+      <p class="text-sm text-ink-muted mt-0.5">Configure borrowing limits, loan durations, renewal rules, overdue fine rates, and reservation hold durations.</p>
     </div>
 
-    <div v-if="loading" class="text-sm text-[#6a6e6e]">Loading settings...</div>
+    <div v-if="loading" class="text-sm text-ink-muted">Loading settings...</div>
 
     <form v-else class="card-editorial p-6 space-y-4" @submit.prevent="saveSettings">
       <div
         v-for="(item, index) in settings"
         :key="item.setting_key"
-        class="pb-4 border-b border-black/[0.06] last:border-b-0 space-y-1"
+        class="pb-4 border-b border-black/6 last:border-b-0 space-y-1"
       >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <label :for="`setting-${item.setting_key}`" class="text-sm font-semibold text-[#0b0b0c] font-mono">
+            <label :for="`setting-${item.setting_key}`" class="text-sm font-semibold text-ink font-mono">
               {{ item.setting_key }}
             </label>
-            <p class="text-xs text-[#6a6e6e]">{{ item.description }}</p>
+            <p class="text-xs text-ink-muted">{{ item.description }}</p>
           </div>
           <input
             :id="`setting-${item.setting_key}`"
             v-model="item.value"
             type="text"
-            class="w-full sm:w-48 rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm font-medium text-right focus:outline-none"
+            class="w-full sm:w-48 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm font-medium text-right focus:outline-none"
           />
         </div>
         <p v-if="formErrors[`settings.${index}.value`]" class="text-xs text-rose-600 text-right">

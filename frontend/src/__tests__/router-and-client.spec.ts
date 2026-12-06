@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
+import type { RouteLocationNormalized } from 'vue-router';
 import router from '@/router';
 import { useAuthStore } from '@/stores/auth.store';
 import apiClient, {
@@ -12,6 +13,7 @@ describe('Router Guards and API Client Interceptors', () => {
     beforeEach(async () => {
         setActivePinia(createPinia());
         sessionStorage.clear();
+        window.scrollTo = vi.fn();
         registerUnauthorizedHandler(null);
         await router.push('/login');
         await router.isReady();
@@ -145,5 +147,20 @@ describe('Router Guards and API Client Interceptors', () => {
 
         expect(getStoredAuthToken()).toBeNull();
         expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    });
+
+    it('scrolls to the top when navigating to /catalog from another page while preserving saved history position', () => {
+        const scrollBehavior = router.options.scrollBehavior;
+        expect(scrollBehavior).toBeDefined();
+
+        const homeRoute = router.resolve('/') as unknown as RouteLocationNormalized;
+        const catalogRoute = router.resolve('/catalog') as unknown as RouteLocationNormalized;
+        const exploreCatalogRoute = router.resolve('/catalog?sort_by=created_at&sort_dir=desc') as unknown as RouteLocationNormalized;
+        const filteredCatalogRoute = router.resolve('/catalog?category_id=2') as unknown as RouteLocationNormalized;
+
+        expect(scrollBehavior!(catalogRoute, homeRoute, null)).toEqual({ left: 0, top: 0 });
+        expect(scrollBehavior!(exploreCatalogRoute, homeRoute, null)).toEqual({ left: 0, top: 0 });
+        expect(scrollBehavior!(filteredCatalogRoute, catalogRoute, null)).toBe(false);
+        expect(scrollBehavior!(catalogRoute, homeRoute, { left: 0, top: 420 })).toEqual({ left: 0, top: 420 });
     });
 });

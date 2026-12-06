@@ -44,19 +44,19 @@ watch(
     v-if="open"
     ref="dialogRef"
     tabindex="-1"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b0b0c]/60 backdrop-blur-sm focus:outline-none"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm focus:outline-none"
     role="alertdialog"
     aria-modal="true"
     :aria-label="title"
     @keydown.esc="emit('cancel')"
     @click.self="!loading && emit('cancel')"
   >
-    <div class="w-full max-w-md bg-white rounded-[24px] shadow-[0_24px_64px_rgba(11,11,12,0.28)] border border-black/8 overflow-hidden">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-[0_24px_64px_rgba(11,11,12,0.28)] border border-black/8 overflow-hidden">
       <div class="px-6 py-4 border-b border-black/[0.07] bg-[#f7f7f7]">
-        <h3 class="font-display text-base font-semibold text-[#0b0b0c]">{{ title }}</h3>
+        <h3 class="font-display text-base font-semibold text-ink">{{ title }}</h3>
       </div>
       <div class="p-6 space-y-5">
-        <p class="text-sm text-[#6a6e6e] leading-relaxed">{{ message }}</p>
+        <p class="text-sm text-ink-muted leading-relaxed">{{ message }}</p>
         <div class="flex justify-end gap-2.5">
           <button
             type="button"
@@ -73,7 +73,7 @@ watch(
             :class="
               variant === 'danger'
                 ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-[#0b0b0c] hover:bg-[#232326]'
+                : 'bg-ink hover:bg-[#232326]'
             "
             @click="emit('confirm')"
           >

@@ -380,8 +380,8 @@ onMounted(() => loadCatalog(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Book Catalog Management</h2>
-        <p class="text-sm text-[#6a6e6e]">Manage bibliographic titles, categories, authors, and publishers. Physical copy availability is derived automatically.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">Book Catalog Management</h2>
+        <p class="text-sm text-ink-muted">Manage bibliographic titles, categories, authors, and publishers. Physical copy availability is derived automatically.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button
@@ -408,28 +408,28 @@ onMounted(() => loadCatalog(1));
           v-model="filters.search"
           type="search"
           placeholder="Search by title, ISBN, or author..."
-          class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
+          class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
           @keyup.enter="loadCatalog(1)"
         />
         <CustomSelect
           v-model="filters.category_id"
           :options="categoryFilterOptions"
           aria-label="Filter by category"
-          min-width="min-w-[165px]"
+          min-width="min-w-41.25"
           @change="loadCatalog(1)"
         />
         <CustomSelect
           v-model="filters.author_id"
           :options="authorFilterOptions"
           aria-label="Filter by author"
-          min-width="min-w-[155px]"
+          min-width="min-w-38.75"
           @change="loadCatalog(1)"
         />
         <CustomSelect
           v-model="filters.publisher_id"
           :options="publisherFilterOptions"
           aria-label="Filter by publisher"
-          min-width="min-w-[165px]"
+          min-width="min-w-41.25"
           @change="loadCatalog(1)"
         />
       </div>
@@ -448,7 +448,7 @@ onMounted(() => loadCatalog(1));
             @change="loadCatalog(1)"
           />
           <div class="flex items-center gap-1.5 text-xs">
-            <span class="text-[#6a6e6e]">Sort:</span>
+            <span class="text-ink-muted">Sort:</span>
             <CustomSelect
               v-model="filters.sort_by"
               :options="sortByOptions"
@@ -480,7 +480,7 @@ onMounted(() => loadCatalog(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Title &amp; ISBN</th>
               <th class="px-4 py-3.5">Authors</th>
               <th class="px-4 py-3.5">Category</th>
@@ -488,43 +488,43 @@ onMounted(() => loadCatalog(1));
               <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading catalog...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading catalog...</td>
             </tr>
             <tr v-else-if="!books.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No catalog titles match your filter.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No catalog titles match your filter.</td>
             </tr>
-            <tr v-for="b in books" :key="b.id" class="hover:bg-[#f5f5f5]/60 transition-colors" :class="b.archived_at ? 'bg-[#f5f5f5]/80 opacity-80' : ''">
+            <tr v-for="b in books" :key="b.id" class="hover:bg-surface/60 transition-colors" :class="b.archived_at ? 'bg-surface/80 opacity-80' : ''">
               <td class="px-4 py-3">
                 <div class="flex items-center gap-3">
-                  <div class="w-10 h-14 rounded-lg bg-[#122020] shrink-0 overflow-hidden flex items-center justify-center border border-black/[0.08]">
+                  <div class="w-10 h-14 rounded-lg bg-forest shrink-0 overflow-hidden flex items-center justify-center border border-black/8">
                     <img v-if="b.cover_image_url" :src="b.cover_image_url" :alt="b.title" class="w-full h-full object-cover" />
-                    <span v-else class="text-[9px] font-bold text-[#9efc65] px-1 text-center leading-tight">BOOK</span>
+                    <span v-else class="text-[9px] font-bold text-lime px-1 text-center leading-tight">BOOK</span>
                   </div>
                   <div>
-                    <div class="font-semibold text-[#0b0b0c] flex items-center gap-2">
+                    <div class="font-semibold text-ink flex items-center gap-2">
                       <span>{{ b.title }}</span>
-                      <span v-if="b.archived_at" class="rounded-full bg-black/10 text-[#0b0b0c] px-2 py-0.5 text-[10px] font-bold uppercase">
+                      <span v-if="b.archived_at" class="rounded-full bg-black/10 text-ink px-2 py-0.5 text-[10px] font-bold uppercase">
                         Archived
                       </span>
                     </div>
-                    <div class="text-xs text-[#6a6e6e]">
+                    <div class="text-xs text-ink-muted">
                       ISBN: {{ b.isbn || 'N/A' }} &middot; {{ b.edition || 'Standard' }} &middot; {{ b.language || 'English' }} ({{ b.publication_year || '—' }})
                     </div>
                   </div>
                 </div>
               </td>
-              <td class="px-4 py-3 text-[#6a6e6e] text-xs">
+              <td class="px-4 py-3 text-ink-muted text-xs">
                 {{ (b.authors || []).map((a: any) => a.name).join(', ') || '—' }}
               </td>
-              <td class="px-4 py-3 text-xs text-[#0b0b0c]">{{ b.category?.name || '—' }}</td>
+              <td class="px-4 py-3 text-xs text-ink">{{ b.category?.name || '—' }}</td>
               <td class="px-4 py-3">
                 <span
                   class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
                   :class="
                     b.available_copies_count > 0
-                      ? 'bg-[#9efc65]/35 text-[#122020]'
+                      ? 'bg-lime/35 text-forest'
                       : 'bg-rose-50 text-rose-700'
                   "
                 >
@@ -534,7 +534,7 @@ onMounted(() => loadCatalog(1));
               <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                 <button
                   type="button"
-                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer"
+                  class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
                   @click="openEditBook(b)"
                 >
                   Edit
@@ -550,7 +550,7 @@ onMounted(() => loadCatalog(1));
                 <button
                   v-if="authStore.isAdmin && b.archived_at"
                   type="button"
-                  class="rounded-full bg-[#9efc65]/35 hover:bg-[#9efc65] px-3 py-1 text-xs font-semibold text-[#122020] cursor-pointer"
+                  class="rounded-full bg-lime/35 hover:bg-lime px-3 py-1 text-xs font-semibold text-forest cursor-pointer"
                   @click="requestRestore(b)"
                 >
                   Restore
@@ -593,7 +593,7 @@ onMounted(() => loadCatalog(1));
             <p v-if="bookErrors.isbn" class="text-xs text-rose-600 mt-1">{{ bookErrors.isbn[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Category</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Category</label>
             <CustomSelect
               v-model="bookForm.category_id"
               :options="categoryFormOptions"
@@ -603,7 +603,7 @@ onMounted(() => loadCatalog(1));
             <p v-if="bookErrors.category_id" class="text-xs text-rose-600 mt-1">{{ bookErrors.category_id[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Publisher</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Publisher</label>
             <CustomSelect
               v-model="bookForm.publisher_id"
               :options="publisherFormOptions"
@@ -640,16 +640,16 @@ onMounted(() => loadCatalog(1));
             />
             <p v-if="bookErrors.language" class="text-xs text-rose-600 mt-1">{{ bookErrors.language[0] }}</p>
           </div>
-          <div v-if="editingBook" class="sm:col-span-2 rounded-2xl border border-black/[0.08] bg-[#f5f5f5] p-3.5">
+          <div v-if="editingBook" class="sm:col-span-2 rounded-2xl border border-black/8 bg-surface p-3.5">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-16 rounded-lg bg-[#122020] overflow-hidden border border-black/[0.08] flex items-center justify-center shrink-0">
+                <div class="w-12 h-16 rounded-lg bg-forest overflow-hidden border border-black/8 flex items-center justify-center shrink-0">
                   <img v-if="editingBook.cover_image_url" :src="editingBook.cover_image_url" alt="Cover preview" class="w-full h-full object-cover" />
-                  <span v-else class="text-[9px] font-bold text-[#9efc65]">NO COVER</span>
+                  <span v-else class="text-[9px] font-bold text-lime">NO COVER</span>
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-[#0b0b0c]">Book Cover Image</div>
-                  <div class="text-[11px] text-[#6a6e6e]">JPG, PNG, or WebP up to 2 MB.</div>
+                  <div class="text-xs font-bold text-ink">Book Cover Image</div>
+                  <div class="text-[11px] text-ink-muted">JPG, PNG, or WebP up to 2 MB.</div>
                 </div>
               </div>
               <div class="flex items-center gap-2">
@@ -670,7 +670,7 @@ onMounted(() => loadCatalog(1));
             </div>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Authors</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Authors</label>
             <CustomMultiSelect
               v-model="bookForm.author_ids"
               :options="authorMultiOptions"
@@ -714,13 +714,13 @@ onMounted(() => loadCatalog(1));
       @close="refModalOpen = false"
     >
       <div class="space-y-5">
-        <div class="inline-flex rounded-full border border-black/10 bg-[#f5f5f5] p-1">
+        <div class="inline-flex rounded-full border border-black/10 bg-surface p-1">
           <button
             v-for="tab in (['category', 'author', 'publisher'] as const)"
             :key="tab"
             type="button"
             class="px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors cursor-pointer"
-            :class="activeRefTab === tab ? 'bg-[#0b0b0c] text-white' : 'text-[#6a6e6e] hover:text-[#0b0b0c]'"
+            :class="activeRefTab === tab ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'"
             @click="switchRefTab(tab)"
           >
             {{ tab === 'category' ? 'Categories' : tab === 'author' ? 'Authors' : 'Publishers' }}
@@ -728,23 +728,23 @@ onMounted(() => loadCatalog(1));
         </div>
 
         <!-- Existing Records List -->
-        <div class="max-h-48 overflow-y-auto border border-black/[0.08] rounded-2xl divide-y divide-black/[0.06]">
-          <div v-if="!activeRefList.length" class="p-4 text-center text-xs text-[#6a6e6e]">
+        <div class="max-h-48 overflow-y-auto border border-black/8 rounded-2xl divide-y divide-black/6">
+          <div v-if="!activeRefList.length" class="p-4 text-center text-xs text-ink-muted">
             No records yet.
           </div>
           <div
             v-for="item in activeRefList"
             :key="item.id"
-            class="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-[#f5f5f5]/60"
+            class="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-surface/60"
           >
             <div>
-              <div class="font-semibold text-[#0b0b0c]">{{ item.name }}</div>
-              <div class="text-[#6a6e6e]">
+              <div class="font-semibold text-ink">{{ item.name }}</div>
+              <div class="text-ink-muted">
                 {{ item.books_count ?? 0 }} linked book(s)
               </div>
             </div>
             <div class="flex items-center gap-3">
-              <button type="button" class="font-semibold text-[#0b0b0c] hover:underline cursor-pointer" @click="editRefItem(item)">
+              <button type="button" class="font-semibold text-ink hover:underline cursor-pointer" @click="editRefItem(item)">
                 Edit
               </button>
               <button type="button" class="font-semibold text-rose-600 hover:underline cursor-pointer" @click="requestDeleteRef(item)">

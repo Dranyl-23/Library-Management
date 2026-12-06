@@ -124,8 +124,8 @@ onMounted(() => loadData(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">User Account Management</h2>
-        <p class="text-sm text-[#6a6e6e]">Manage administrator, librarian, and member user credentials and account statuses.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">User Account Management</h2>
+        <p class="text-sm text-ink-muted">Manage administrator, librarian, and member user credentials and account statuses.</p>
       </div>
       <button
         type="button"
@@ -142,21 +142,21 @@ onMounted(() => loadData(1));
         v-model="filters.search"
         type="search"
         placeholder="Search name or email..."
-        class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
+        class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
       />
       <CustomSelect
         v-model="filters.role"
         :options="roleFilterOptions"
         aria-label="Filter by role"
-        min-width="min-w-[150px]"
+        min-width="min-w-37.5"
         @change="loadData(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by status"
-        min-width="min-w-[150px]"
+        min-width="min-w-37.5"
         @change="loadData(1)"
       />
       <button
@@ -173,7 +173,7 @@ onMounted(() => loadData(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Name</th>
               <th class="px-4 py-3.5">Email</th>
               <th class="px-4 py-3.5">Role</th>
@@ -181,16 +181,16 @@ onMounted(() => loadData(1));
               <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading users...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading users...</td>
             </tr>
             <tr v-else-if="!users.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No user accounts found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No user accounts found.</td>
             </tr>
-            <tr v-for="u in users" :key="u.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
-              <td class="px-4 py-3 font-medium text-[#0b0b0c]">{{ u.name }}</td>
-              <td class="px-4 py-3 text-[#6a6e6e]">{{ u.email }}</td>
+            <tr v-for="u in users" :key="u.id" class="hover:bg-surface/60 transition-colors">
+              <td class="px-4 py-3 font-medium text-ink">{{ u.name }}</td>
+              <td class="px-4 py-3 text-ink-muted">{{ u.email }}</td>
               <td class="px-4 py-3">
                 <StatusBadge :status="u.role?.slug" />
               </td>
@@ -200,7 +200,7 @@ onMounted(() => loadData(1));
               <td class="px-4 py-3 text-right">
                 <button
                   type="button"
-                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer"
+                  class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
                   @click="openEdit(u)"
                 >
                   Edit
@@ -241,7 +241,7 @@ onMounted(() => loadData(1));
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Role</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Role</label>
             <CustomSelect
               v-model="form.role_id"
               :options="roleFormOptions"
@@ -251,7 +251,7 @@ onMounted(() => loadData(1));
             <p v-if="formErrors.role_id" class="text-xs text-rose-600 mt-1">{{ formErrors.role_id[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Status</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Status</label>
             <CustomSelect
               v-model="form.status"
               :options="statusFormOptions"

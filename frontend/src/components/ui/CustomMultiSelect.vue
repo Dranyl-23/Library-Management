@@ -117,26 +117,26 @@ onBeforeUnmount(() => {
       :aria-expanded="open"
       aria-haspopup="listbox"
       :aria-label="ariaLabel || placeholder"
-      class="min-h-[42px] w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 hover:bg-white px-3 py-1.5 flex flex-wrap items-center gap-1.5 cursor-pointer transition-all"
-      :class="open ? 'bg-white border-[#0b0b0c] ring-2 ring-[#9efc65]/70' : ''"
+      class="min-h-10.5 w-full rounded-xl border border-black/14 bg-surface/50 hover:bg-white px-3 py-1.5 flex flex-wrap items-center gap-1.5 cursor-pointer transition-all"
+      :class="open ? 'bg-white border-ink ring-2 ring-lime/70' : ''"
       @click="toggleMenu"
       @keydown.enter.prevent="toggleMenu"
       @keydown.space.prevent="toggleMenu"
       @keydown.esc="open = false"
     >
-      <span v-if="!selectedOptions.length" class="text-sm text-[#6a6e6e] py-0.5">
+      <span v-if="!selectedOptions.length" class="text-sm text-ink-muted py-0.5">
         {{ placeholder }}
       </span>
       <span
         v-for="item in selectedOptions"
         :key="String(item.value)"
-        class="inline-flex items-center gap-1.5 rounded-full bg-[#122020] text-white pl-3 pr-1.5 py-0.5 text-xs font-medium"
+        class="inline-flex items-center gap-1.5 rounded-full bg-forest text-white pl-3 pr-1.5 py-0.5 text-xs font-medium"
       >
         <span>{{ item.label }}</span>
         <button
           type="button"
           :aria-label="`Remove ${item.label}`"
-          class="w-4 h-4 rounded-full bg-white/15 hover:bg-[#9efc65] hover:text-[#0b0b0c] flex items-center justify-center text-[10px] transition-colors cursor-pointer"
+          class="w-4 h-4 rounded-full bg-white/15 hover:bg-lime hover:text-ink flex items-center justify-center text-[10px] transition-colors cursor-pointer"
           @click.stop="toggleValue(item.value)"
         >
           ✕
@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
       </span>
       <span
         class="ml-auto w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200"
-        :class="open ? 'rotate-180 bg-[#122020] text-[#9efc65]' : 'bg-black/[0.06] text-[#0b0b0c]'"
+        :class="open ? 'rotate-180 bg-forest text-lime' : 'bg-black/6 text-ink'"
       >
         <svg class="w-3 h-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4 4-4" />
@@ -169,25 +169,25 @@ onBeforeUnmount(() => {
           :style="menuStyle"
           class="flex flex-col rounded-[20px] bg-white border border-black/10 shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] overflow-hidden"
         >
-          <div class="p-2 border-b border-black/[0.06] bg-[#fafafa] flex items-center gap-2">
+          <div class="p-2 border-b border-black/6 bg-[#fafafa] flex items-center gap-2">
             <input
               v-model="search"
               type="text"
               placeholder="Search authors..."
-              class="flex-1 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs text-[#0b0b0c] focus:border-[#0b0b0c] focus:outline-none"
+              class="flex-1 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs text-ink focus:border-ink focus:outline-none"
               @keydown.esc="open = false"
             />
             <button
               v-if="modelValue.length"
               type="button"
-              class="text-[11px] font-semibold text-[#6a6e6e] hover:text-[#0b0b0c] px-2 cursor-pointer"
+              class="text-[11px] font-semibold text-ink-muted hover:text-ink px-2 cursor-pointer"
               @click="clearAll"
             >
               Clear
             </button>
           </div>
           <div class="overflow-y-auto p-1.5 space-y-0.5 custom-scrollbar">
-            <div v-if="!filteredOptions.length" class="px-3 py-4 text-center text-xs text-[#6a6e6e]">
+            <div v-if="!filteredOptions.length" class="px-3 py-4 text-center text-xs text-ink-muted">
               {{ emptyText }}
             </div>
             <button
@@ -197,13 +197,13 @@ onBeforeUnmount(() => {
               role="option"
               :aria-selected="isSelected(opt.value)"
               class="w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer"
-              :class="isSelected(opt.value) ? 'bg-[#122020] text-white font-semibold' : 'text-[#0b0b0c] hover:bg-[#f5f5f5]'"
+              :class="isSelected(opt.value) ? 'bg-forest text-white font-semibold' : 'text-ink hover:bg-surface'"
               @click="toggleValue(opt.value)"
             >
               <span class="truncate">{{ opt.label }}</span>
               <span
                 class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors"
-                :class="isSelected(opt.value) ? 'bg-[#9efc65] border-[#9efc65] text-[#0b0b0c]' : 'border-black/20 bg-white'"
+                :class="isSelected(opt.value) ? 'bg-lime border-lime text-ink' : 'border-black/20 bg-white'"
               >
                 <svg v-if="isSelected(opt.value)" class="w-2.5 h-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5l3 3 6-6.5" />

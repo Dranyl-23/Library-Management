@@ -48,14 +48,14 @@ onMounted(() => loadLoans(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">My Borrowings &amp; Borrowing History</h2>
-        <p class="text-sm text-[#6a6e6e]">Track active and overdue book loans, check due dates, request eligible renewals, and view past returns.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">My Borrowings &amp; Borrowing History</h2>
+        <p class="text-sm text-ink-muted">Track active and overdue book loans, check due dates, request eligible renewals, and view past returns.</p>
       </div>
       <div class="inline-flex rounded-full border border-black/10 bg-white p-1 self-start sm:self-auto">
         <button
           type="button"
           class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer"
-          :class="tab === 'active' ? 'bg-[#0b0b0c] text-white' : 'text-[#6a6e6e] hover:text-[#0b0b0c]'"
+          :class="tab === 'active' ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'"
           @click="tab = 'active'; loadLoans(1)"
         >
           Active &amp; Overdue
@@ -63,7 +63,7 @@ onMounted(() => loadLoans(1));
         <button
           type="button"
           class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer"
-          :class="tab === 'history' ? 'bg-[#0b0b0c] text-white' : 'text-[#6a6e6e] hover:text-[#0b0b0c]'"
+          :class="tab === 'history' ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'"
           @click="tab = 'history'; loadLoans(1)"
         >
           Complete History
@@ -75,7 +75,7 @@ onMounted(() => loadLoans(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Book Title &amp; Copy Accession #</th>
               <th class="px-4 py-3.5">Borrow Date</th>
               <th class="px-4 py-3.5">Due Date</th>
@@ -83,22 +83,22 @@ onMounted(() => loadLoans(1));
               <th class="px-4 py-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading your borrowings...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading your borrowings...</td>
             </tr>
             <tr v-else-if="!loans.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No borrowing records found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No borrowing records found.</td>
             </tr>
-            <tr v-for="loan in loans" :key="loan.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+            <tr v-for="loan in loans" :key="loan.id" class="hover:bg-surface/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-[#0b0b0c]">{{ loan.copy?.book?.title }}</div>
-                <div class="text-xs font-mono text-[#6a6e6e]">Accession: {{ loan.copy?.accession_number }}</div>
+                <div class="font-semibold text-ink">{{ loan.copy?.book?.title }}</div>
+                <div class="text-xs font-mono text-ink-muted">Accession: {{ loan.copy?.accession_number }}</div>
               </td>
-              <td class="px-4 py-3 text-xs text-[#6a6e6e]">{{ formatDateTime(loan.borrow_date) }}</td>
-              <td class="px-4 py-3 text-xs font-semibold text-[#0b0b0c]">
+              <td class="px-4 py-3 text-xs text-ink-muted">{{ formatDateTime(loan.borrow_date) }}</td>
+              <td class="px-4 py-3 text-xs font-semibold text-ink">
                 {{ formatDateTime(loan.due_date) }}
-                <div class="text-[#6a6e6e] font-normal">Renewed: {{ loan.renewed_count }}x</div>
+                <div class="text-ink-muted font-normal">Renewed: {{ loan.renewed_count }}x</div>
               </td>
               <td class="px-4 py-3 space-y-1">
                 <div><StatusBadge :status="loan.status" /></div>

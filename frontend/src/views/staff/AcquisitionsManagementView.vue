@@ -171,8 +171,8 @@ onMounted(() => loadData(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Acquisitions &amp; Book Purchase Requests</h2>
-        <p class="text-sm text-[#6a6e6e]">
+        <h2 class="font-display text-2xl font-semibold text-ink">Acquisitions &amp; Book Purchase Requests</h2>
+        <p class="text-sm text-ink-muted">
           Review member and staff book acquisition requests, track vendor orders, and convert received titles into the catalog.
         </p>
       </div>
@@ -190,14 +190,14 @@ onMounted(() => loadData(1));
         v-model="filters.search"
         type="search"
         placeholder="Search title, author, or ISBN..."
-        class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
+        class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by request status"
-        min-width="min-w-[160px]"
+        min-width="min-w-40"
         @change="loadData(1)"
       />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadData(1)">
@@ -209,7 +209,7 @@ onMounted(() => loadData(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Requested Title</th>
               <th class="px-4 py-3.5">Requester</th>
               <th class="px-4 py-3.5">Est. Price</th>
@@ -217,36 +217,36 @@ onMounted(() => loadData(1));
               <th class="px-4 py-3.5 text-right">Workflow Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading purchase requests...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading purchase requests...</td>
             </tr>
             <tr v-else-if="!requests.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No purchase requests found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No purchase requests found.</td>
             </tr>
-            <tr v-for="req in requests" :key="req.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+            <tr v-for="req in requests" :key="req.id" class="hover:bg-surface/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-[#0b0b0c]">{{ req.title }}</div>
-                <div class="text-xs text-[#6a6e6e]">
+                <div class="font-semibold text-ink">{{ req.title }}</div>
+                <div class="text-xs text-ink-muted">
                   {{ req.author || 'Unknown Author' }}
                   <span v-if="req.isbn"> &middot; ISBN: {{ req.isbn }}</span>
                   <span v-if="req.publication_year"> &middot; {{ req.publication_year }}</span>
                 </div>
-                <div v-if="req.justification" class="text-xs text-[#6a6e6e] mt-1 line-clamp-2">{{ req.justification }}</div>
-                <div v-if="req.created_book" class="text-[11px] font-semibold text-[#2fa179] mt-1">
+                <div v-if="req.justification" class="text-xs text-ink-muted mt-1 line-clamp-2">{{ req.justification }}</div>
+                <div v-if="req.created_book" class="text-[11px] font-semibold text-teal mt-1">
                   Added to Catalog (#{{ req.created_book.id }})
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-[#0b0b0c]">
+              <td class="px-4 py-3 text-xs text-ink">
                 <div class="font-semibold">{{ req.requester?.name || 'User #' + req.requested_by_user_id }}</div>
-                <div class="text-[#6a6e6e]">{{ formatDate(req.created_at) }}</div>
+                <div class="text-ink-muted">{{ formatDate(req.created_at) }}</div>
               </td>
-              <td class="px-4 py-3 text-xs font-semibold text-[#0b0b0c]">
+              <td class="px-4 py-3 text-xs font-semibold text-ink">
                 {{ req.estimated_price ? formatCurrency(req.estimated_price) : '—' }}
               </td>
               <td class="px-4 py-3">
                 <StatusBadge :status="req.status" />
-                <div v-if="req.review_notes" class="text-[11px] text-[#6a6e6e] mt-1 max-w-[180px] truncate" :title="req.review_notes">
+                <div v-if="req.review_notes" class="text-[11px] text-ink-muted mt-1 max-w-45 truncate" :title="req.review_notes">
                   {{ req.review_notes }}
                 </div>
               </td>
@@ -254,7 +254,7 @@ onMounted(() => loadData(1));
                 <button
                   v-if="req.status === 'pending'"
                   type="button"
-                  class="rounded-full bg-[#122020] hover:bg-[#0b0b0c] text-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                  class="rounded-full bg-forest hover:bg-ink text-white px-3 py-1 text-xs font-semibold cursor-pointer"
                   @click="openReview(req, 'approve')"
                 >
                   Approve
@@ -262,7 +262,7 @@ onMounted(() => loadData(1));
                 <button
                   v-if="req.status === 'pending' || req.status === 'approved'"
                   type="button"
-                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white border border-black/10 text-[#0b0b0c] px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                  class="rounded-full bg-surface hover:bg-ink hover:text-white border border-black/10 text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
                   @click="openReview(req, 'order')"
                 >
                   Order
@@ -348,13 +348,13 @@ onMounted(() => loadData(1));
           <input v-model="reviewForm.estimated_price" type="number" step="0.01" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
-        <div v-if="reviewAction === 'receive' && !selectedReq.created_book_id" class="space-y-3 rounded-2xl border border-[#2fa179]/30 bg-[#9efc65]/20 p-3.5">
+        <div v-if="reviewAction === 'receive' && !selectedReq.created_book_id" class="space-y-3 rounded-2xl border border-teal/30 bg-lime/20 p-3.5">
           <CustomCheckbox
             v-model="reviewForm.create_catalog_book"
             label="Automatically add this title to the active Book Catalog"
           />
           <div v-if="reviewForm.create_catalog_book">
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Target Catalog Category *</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Target Catalog Category *</label>
             <CustomSelect
               v-model="reviewForm.category_id"
               :options="categoryOptions"
@@ -377,7 +377,7 @@ onMounted(() => loadData(1));
             type="submit"
             :disabled="saving"
             class="rounded-full px-5 py-2 text-xs font-semibold text-white cursor-pointer"
-            :class="reviewAction === 'reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#0b0b0c] hover:bg-[#122020]'"
+            :class="reviewAction === 'reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-ink hover:bg-forest'"
           >
             {{ saving ? 'Updating...' : 'Confirm' }}
           </button>

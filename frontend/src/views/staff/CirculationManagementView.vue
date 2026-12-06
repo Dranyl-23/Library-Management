@@ -232,8 +232,8 @@ onMounted(() => loadCirculation(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Borrowing &amp; Returning Circulation Desk</h2>
-        <p class="text-sm text-[#6a6e6e]">
+        <h2 class="font-display text-2xl font-semibold text-ink">Borrowing &amp; Returning Circulation Desk</h2>
+        <p class="text-sm text-ink-muted">
           Search members and physical copies, quick-scan barcodes, customize due dates, process returns, and track accruing overdue fines.
         </p>
       </div>
@@ -251,14 +251,14 @@ onMounted(() => loadCirculation(1));
         v-model="filters.search"
         type="search"
         placeholder="Search member, title, accession #, barcode..."
-        class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
+        class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCirculation(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by loan status"
-        min-width="min-w-[190px]"
+        min-width="min-w-47.5"
         @change="loadCirculation(1)"
       />
       <CustomDatePicker
@@ -290,7 +290,7 @@ onMounted(() => loadCirculation(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Member</th>
               <th class="px-4 py-3.5">Physical Copy &amp; Book Title</th>
               <th class="px-4 py-3.5">Borrowed / Due Date</th>
@@ -298,28 +298,28 @@ onMounted(() => loadCirculation(1));
               <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading circulation transactions...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading circulation transactions...</td>
             </tr>
             <tr v-else-if="!borrowings.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No borrowing records found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No borrowing records found.</td>
             </tr>
-            <tr v-for="loan in borrowings" :key="loan.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+            <tr v-for="loan in borrowings" :key="loan.id" class="hover:bg-surface/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-[#0b0b0c]">{{ loan.member?.full_name }}</div>
-                <div class="text-xs font-mono text-[#6a6e6e]">{{ loan.member?.member_number }}</div>
+                <div class="font-semibold text-ink">{{ loan.member?.full_name }}</div>
+                <div class="text-xs font-mono text-ink-muted">{{ loan.member?.member_number }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-medium text-[#0b0b0c]">{{ loan.copy?.book?.title }}</div>
-                <div class="text-xs font-mono text-[#6a6e6e]">
+                <div class="font-medium text-ink">{{ loan.copy?.book?.title }}</div>
+                <div class="text-xs font-mono text-ink-muted">
                   Copy: {{ loan.copy?.accession_number }} ({{ loan.copy?.barcode || 'No barcode' }})
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-[#6a6e6e]">
+              <td class="px-4 py-3 text-xs text-ink-muted">
                 <div>Out: {{ formatDateTime(loan.borrow_date) }}</div>
-                <div class="font-semibold text-[#0b0b0c]">Due: {{ formatDateTime(loan.due_date) }}</div>
-                <div class="text-[#6a6e6e]/80">Renewed: {{ loan.renewed_count }}x</div>
+                <div class="font-semibold text-ink">Due: {{ formatDateTime(loan.due_date) }}</div>
+                <div class="text-ink-muted/80">Renewed: {{ loan.renewed_count }}x</div>
               </td>
               <td class="px-4 py-3 space-y-1">
                 <div><StatusBadge :status="loan.status" /></div>
@@ -348,7 +348,7 @@ onMounted(() => loadCirculation(1));
                     Return Copy
                   </button>
                 </template>
-                <span v-else class="text-xs text-[#6a6e6e]">Closed</span>
+                <span v-else class="text-xs text-ink-muted">Closed</span>
               </td>
             </tr>
           </tbody>
@@ -361,8 +361,8 @@ onMounted(() => loadCirculation(1));
     <BaseModal :open="checkoutModalOpen" title="Checkout Physical Book Copy" max-width="max-w-lg" @close="checkoutModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitCheckout">
         <!-- Quick Barcode / Accession Scanner -->
-        <div class="rounded-2xl bg-[#f5f5f5] border border-black/[0.07] p-3.5 space-y-2">
-          <label for="quick-scan-input" class="block text-xs font-bold text-[#0b0b0c]">
+        <div class="rounded-2xl bg-surface border border-black/[0.07] p-3.5 space-y-2">
+          <label for="quick-scan-input" class="block text-xs font-bold text-ink">
             Quick Barcode / Accession Scan
           </label>
           <div class="flex gap-2">
@@ -414,7 +414,7 @@ onMounted(() => loadCirculation(1));
         </div>
 
         <div>
-          <label for="checkout-due-date" class="block text-xs font-semibold text-[#0b0b0c] mb-1">
+          <label for="checkout-due-date" class="block text-xs font-semibold text-ink mb-1">
             Custom Due Date (Optional — defaults to institutional loan period)
           </label>
           <CustomDatePicker
@@ -450,7 +450,7 @@ onMounted(() => loadCirculation(1));
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Condition on Return</label>
+          <label class="block text-xs font-semibold text-ink mb-1">Condition on Return</label>
           <CustomSelect
             v-model="returnForm.condition_on_return"
             :options="returnConditionOptions"

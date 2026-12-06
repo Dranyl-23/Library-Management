@@ -70,17 +70,21 @@ const triggerClasses = computed(() => {
   const base =
     'group inline-flex items-center justify-between gap-2.5 text-left transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   if (props.variant === 'pill') {
-    return `${base} rounded-full border border-black/14 bg-white hover:border-[#0b0b0c] px-4 py-2 text-xs font-semibold text-[#0b0b0c] ${
-      open.value ? 'border-[#0b0b0c] ring-2 ring-[#9efc65]/70' : ''
+    return `${base} rounded-full border bg-white px-4 py-2 text-xs font-semibold text-ink ${
+      open.value ? 'border-ink ring-2 ring-lime/70' : 'border-black/14 hover:border-ink'
     }`;
   }
   if (props.variant === 'compact') {
-    return `${base} rounded-full border border-black/14 bg-[#f5f5f5]/70 hover:bg-white hover:border-[#0b0b0c] px-3 py-1.5 text-xs font-medium text-[#0b0b0c] ${
-      open.value ? 'bg-white border-[#0b0b0c] ring-2 ring-[#9efc65]/70' : ''
+    return `${base} rounded-full border px-3 py-1.5 text-xs font-medium text-ink ${
+      open.value
+        ? 'bg-white border-ink ring-2 ring-lime/70'
+        : 'border-black/14 bg-surface/70 hover:bg-white hover:border-ink'
     }`;
   }
-  return `${base} rounded-xl border border-black/14 bg-[#f5f5f5]/50 hover:bg-white hover:border-black/30 px-3.5 py-2 text-sm text-[#0b0b0c] ${
-    open.value ? 'bg-white border-[#0b0b0c] ring-2 ring-[#9efc65]/70' : ''
+  return `${base} rounded-xl border px-3.5 py-2 text-sm text-ink ${
+    open.value
+      ? 'bg-white border-ink ring-2 ring-lime/70'
+      : 'border-black/14 bg-surface/50 hover:bg-white hover:border-black/30'
   }`;
 });
 
@@ -225,12 +229,12 @@ onBeforeUnmount(() => {
       @click="toggleMenu"
       @keydown="handleKeydown"
     >
-      <span class="truncate" :class="selectedOption ? 'text-[#0b0b0c]' : 'text-[#6a6e6e]'">
+      <span class="truncate" :class="selectedOption ? 'text-ink' : 'text-ink-muted'">
         {{ selectedOption ? selectedOption.label : placeholder }}
       </span>
       <span
         class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200"
-        :class="open ? 'rotate-180 bg-[#122020] text-[#9efc65]' : 'bg-black/[0.06] text-[#0b0b0c] group-hover:bg-black/10'"
+        :class="open ? 'rotate-180 bg-forest text-lime' : 'bg-black/6 text-ink group-hover:bg-black/10'"
       >
         <svg class="w-3 h-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 8l4 4 4-4" />
@@ -256,9 +260,9 @@ onBeforeUnmount(() => {
           class="flex flex-col rounded-[20px] bg-white border border-black/10 shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] overflow-hidden"
           @keydown="handleKeydown"
         >
-          <div v-if="showSearch" class="p-2 border-b border-black/[0.06] bg-[#fafafa]">
+          <div v-if="showSearch" class="p-2 border-b border-black/6 bg-[#fafafa]">
             <div class="relative">
-              <svg class="w-3.5 h-3.5 text-[#6a6e6e] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg class="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
               </svg>
               <input
@@ -266,13 +270,13 @@ onBeforeUnmount(() => {
                 v-model="searchQuery"
                 type="text"
                 placeholder="Filter options..."
-                class="w-full rounded-full border border-black/10 bg-white pl-8 pr-3 py-1.5 text-xs text-[#0b0b0c] placeholder:text-[#6a6e6e] focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-full border border-black/10 bg-white pl-8 pr-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
               />
             </div>
           </div>
 
           <div class="overflow-y-auto p-1.5 space-y-0.5 custom-scrollbar">
-            <div v-if="!filteredOptions.length" class="px-3 py-4 text-center text-xs text-[#6a6e6e]">
+            <div v-if="!filteredOptions.length" class="px-3 py-4 text-center text-xs text-ink-muted">
               No matching options
             </div>
             <button
@@ -285,10 +289,10 @@ onBeforeUnmount(() => {
               class="w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               :class="[
                 String(opt.value) === String(modelValue ?? '')
-                  ? 'bg-[#122020] text-white font-semibold'
+                  ? 'bg-forest text-white font-semibold'
                   : idx === highlightedIndex
-                    ? 'bg-[#f5f5f5] text-[#0b0b0c] font-medium'
-                    : 'text-[#0b0b0c] hover:bg-[#f5f5f5]',
+                    ? 'bg-surface text-ink font-medium'
+                    : 'text-ink hover:bg-surface',
               ]"
               @mouseenter="highlightedIndex = idx"
               @click="selectOption(opt)"
@@ -298,14 +302,14 @@ onBeforeUnmount(() => {
                 <div
                   v-if="opt.sublabel"
                   class="text-[11px] truncate mt-0.5"
-                  :class="String(opt.value) === String(modelValue ?? '') ? 'text-[#b7bcbc]' : 'text-[#6a6e6e]'"
+                  :class="String(opt.value) === String(modelValue ?? '') ? 'text-[#b7bcbc]' : 'text-ink-muted'"
                 >
                   {{ opt.sublabel }}
                 </div>
               </div>
               <span
                 v-if="String(opt.value) === String(modelValue ?? '')"
-                class="w-4 h-4 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center shrink-0"
+                class="w-4 h-4 rounded-full bg-lime text-ink flex items-center justify-center shrink-0"
               >
                 <svg class="w-2.5 h-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5l3 3 6-6.5" />

@@ -7,12 +7,12 @@ const authStore = useAuthStore();
 
 <template>
   <div class="min-h-screen flex items-center justify-center bg-white px-4 py-12">
-    <div class="max-w-lg w-full rounded-[30px] bg-[#122020] bg-editorial-grid-dark text-white p-10 text-center space-y-5 shadow-lg">
+    <div class="max-w-lg w-full rounded-[30px] bg-forest bg-editorial-grid-dark text-white p-10 text-center space-y-5 shadow-lg">
       <div class="eyebrow-pill-dark mx-auto">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+        <span class="w-1.5 h-1.5 rounded-full bg-lime" />
         <span>Error 404</span>
       </div>
-      <div class="font-display text-7xl font-bold tracking-tight text-[#9efc65] leading-none">
+      <div class="font-display text-7xl font-bold tracking-tight text-lime leading-none">
         404
       </div>
       <h1 class="font-display text-2xl font-semibold text-white">Page Not Found</h1>

@@ -149,8 +149,8 @@ onMounted(() => loadCopies(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Physical Inventory Management (Book Copies)</h2>
-        <p class="text-sm text-[#6a6e6e]">Track individual physical book copies by unique accession number, barcode, physical condition, and circulation state.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">Physical Inventory Management (Book Copies)</h2>
+        <p class="text-sm text-ink-muted">Track individual physical book copies by unique accession number, barcode, physical condition, and circulation state.</p>
       </div>
       <button
         type="button"
@@ -167,21 +167,21 @@ onMounted(() => loadCopies(1));
         v-model="filters.search"
         type="search"
         placeholder="Search accession #, barcode, or book title..."
-        class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
+        class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCopies(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by copy status"
-        min-width="min-w-[160px]"
+        min-width="min-w-40"
         @change="loadCopies(1)"
       />
       <CustomSelect
         v-model="filters.condition"
         :options="conditionFilterOptions"
         aria-label="Filter by physical condition"
-        min-width="min-w-[160px]"
+        min-width="min-w-40"
         @change="loadCopies(1)"
       />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadCopies(1)">
@@ -193,7 +193,7 @@ onMounted(() => loadCopies(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Accession # / Barcode</th>
               <th class="px-4 py-3.5">Catalog Title</th>
               <th class="px-4 py-3.5">Condition</th>
@@ -201,19 +201,19 @@ onMounted(() => loadCopies(1));
               <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading physical copies...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading physical copies...</td>
             </tr>
             <tr v-else-if="!copies.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No physical copies found.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No physical copies found.</td>
             </tr>
-            <tr v-for="c in copies" :key="c.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+            <tr v-for="c in copies" :key="c.id" class="hover:bg-surface/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-mono font-semibold text-[#0b0b0c]">{{ c.accession_number }}</div>
-                <div class="text-xs font-mono text-[#6a6e6e]">Barcode: {{ c.barcode || '—' }}</div>
+                <div class="font-mono font-semibold text-ink">{{ c.accession_number }}</div>
+                <div class="text-xs font-mono text-ink-muted">Barcode: {{ c.barcode || '—' }}</div>
               </td>
-              <td class="px-4 py-3 font-medium text-[#0b0b0c]">{{ c.book?.title || '—' }}</td>
+              <td class="px-4 py-3 font-medium text-ink">{{ c.book?.title || '—' }}</td>
               <td class="px-4 py-3"><StatusBadge :status="c.condition" /></td>
               <td class="px-4 py-3"><StatusBadge :status="c.status" /></td>
               <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
@@ -226,7 +226,7 @@ onMounted(() => loadCopies(1));
                 </button>
                 <button
                   type="button"
-                  class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer"
+                  class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
                   @click="openEdit(c)"
                 >
                   Update
@@ -246,7 +246,7 @@ onMounted(() => loadCopies(1));
     >
       <form class="space-y-4" @submit.prevent="saveCopy">
         <div v-if="!editingCopy">
-          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Catalog Title</label>
+          <label class="block text-xs font-semibold text-ink mb-1">Catalog Title</label>
           <CustomSelect
             v-model="form.book_id"
             :options="bookOptions"
@@ -269,7 +269,7 @@ onMounted(() => loadCopies(1));
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Physical Condition</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Physical Condition</label>
             <CustomSelect
               v-model="form.condition"
               :options="conditionFormOptions"
@@ -278,7 +278,7 @@ onMounted(() => loadCopies(1));
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Circulation Status</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Circulation Status</label>
             <CustomSelect
               v-model="form.status"
               :options="copyStatusFormOptions"

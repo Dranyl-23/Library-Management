@@ -97,17 +97,17 @@ async function confirmLogout() {
 </script>
 
 <template>
-  <div class="min-h-screen flex bg-[#f5f5f5] text-[#0b0b0c]">
+  <div class="min-h-screen flex bg-surface text-ink">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#0b0b0c] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#9efc65] focus:shadow-lg"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-lime focus:shadow-lg"
     >
       Skip to main content
     </a>
 
     <!-- Overtake Deep Forest-Charcoal Sticky Sidebar (#122020) -->
     <aside
-      class="sticky top-0 h-screen w-68 shrink-0 bg-[#122020] text-[#f0f0f0] flex-col justify-between hidden lg:flex border-r border-white/8 overflow-hidden"
+      class="sticky top-0 h-screen w-68 shrink-0 bg-forest text-[#f0f0f0] flex-col justify-between hidden lg:flex border-r border-white/8 overflow-hidden"
     >
       <div class="flex-1 flex flex-col min-h-0">
         <!-- Brand Header -->
@@ -118,7 +118,7 @@ async function confirmLogout() {
             </span>
             <div>
               <div class="font-display text-xl font-bold tracking-tight leading-none text-white">
-                Folio<span class="text-[#9efc65]">&reg;</span>
+                Folio<span class="text-lime">&reg;</span>
               </div>
               <div class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#b7bcbc] mt-1">
                 {{ portalLabel }}
@@ -136,7 +136,7 @@ async function confirmLogout() {
             class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] font-medium transition-all"
             :class="
               route.path.startsWith(item.to)
-                ? 'bg-[#9efc65] text-[#0b0b0c] font-semibold shadow-[0_4px_16px_rgba(158,252,101,0.28)]'
+                ? 'bg-lime text-ink font-semibold shadow-[0_4px_16px_rgba(158,252,101,0.28)]'
                 : 'text-[#b7bcbc] hover:bg-white/8 hover:text-white'
             "
           >
@@ -149,7 +149,7 @@ async function confirmLogout() {
       <!-- User Footer Card -->
       <div class="p-4 border-t border-white/10 bg-[#0b1515]/80">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center font-display font-bold text-sm shrink-0">
+          <div class="w-9 h-9 rounded-full bg-lime text-ink flex items-center justify-center font-display font-bold text-sm shrink-0">
             {{ authStore.user?.name?.charAt(0) || 'U' }}
           </div>
           <div class="min-w-0">
@@ -177,7 +177,7 @@ async function confirmLogout() {
         <div class="flex items-center gap-3">
           <button
             type="button"
-            class="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-[#0b0b0c]"
+            class="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-ink"
             :aria-expanded="mobileMenuOpen"
             aria-controls="mobile-portal-nav"
             @click="mobileMenuOpen = !mobileMenuOpen"
@@ -186,7 +186,7 @@ async function confirmLogout() {
             <span>Menu</span>
           </button>
           <div>
-            <h1 class="font-display text-lg font-semibold text-[#0b0b0c] tracking-tight">
+            <h1 class="font-display text-lg font-semibold text-ink tracking-tight">
               {{ route.meta?.title || portalLabel }}
             </h1>
           </div>
@@ -194,19 +194,19 @@ async function confirmLogout() {
         <div class="flex items-center gap-2.5 sm:gap-3">
           <RouterLink
             to="/catalog"
-            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#f5f5f5] hover:bg-[#ebebeb] px-3.5 py-1.5 text-xs font-semibold text-[#0b0b0c] transition-colors"
+            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-surface hover:bg-[#ebebeb] px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors"
           >
             <AppIcon name="globe" size-class="w-3.5 h-3.5" />
             <WavyText text="Public OPAC" />
           </RouterLink>
           <NotificationBell />
           <StatusBadge :status="authStore.roleSlug" />
-          <span class="hidden sm:inline text-xs text-[#6a6e6e] font-semibold">
+          <span class="hidden sm:inline text-xs text-ink-muted font-semibold">
             {{ authStore.user?.name }}
           </span>
           <button
             type="button"
-            class="lg:hidden inline-flex items-center gap-1 rounded-full bg-[#0b0b0c] text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            class="lg:hidden inline-flex items-center gap-1 rounded-full bg-ink text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
             @click="requestLogout"
           >
             <AppIcon name="logout" size-class="w-3.5 h-3.5" />
@@ -220,14 +220,14 @@ async function confirmLogout() {
         v-if="mobileMenuOpen"
         id="mobile-portal-nav"
         aria-label="Mobile Navigation"
-        class="lg:hidden bg-[#122020] text-white px-4 py-3 space-y-1"
+        class="lg:hidden bg-forest text-white px-4 py-3 space-y-1"
       >
         <RouterLink
           v-for="item in navigationItems"
           :key="item.to"
           :to="item.to"
           class="flex items-center gap-3 px-3.5 py-2 rounded-full text-sm font-medium"
-          :class="route.path.startsWith(item.to) ? 'bg-[#9efc65] text-[#0b0b0c] font-semibold' : 'text-[#b7bcbc]'"
+          :class="route.path.startsWith(item.to) ? 'bg-lime text-ink font-semibold' : 'text-[#b7bcbc]'"
           @click="mobileMenuOpen = false"
         >
           <AppIcon :name="item.icon" size-class="w-4 h-4" />
@@ -241,9 +241,9 @@ async function confirmLogout() {
       </main>
 
       <!-- Minimal Editorial Portal Footer -->
-      <footer class="bg-white border-t border-black/[0.06] px-6 py-3.5 text-xs text-[#6a6e6e] flex items-center justify-between">
-        <span>&copy; 2026 <strong class="font-display text-[#0b0b0c]">Folio&reg;</strong> Library Management System</span>
-        <span class="hidden sm:inline">Manage. Borrow. <strong class="text-[#0b0b0c]">Learn.</strong></span>
+      <footer class="bg-white border-t border-black/6 px-6 py-3.5 text-xs text-ink-muted flex items-center justify-between">
+        <span>&copy; 2026 <strong class="font-display text-ink">Folio&reg;</strong> Library Management System</span>
+        <span class="hidden sm:inline">Manage. Borrow. <strong class="text-ink">Learn.</strong></span>
       </footer>
     </div>
 

@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
   <div ref="containerRef" class="relative" @keydown.esc="open = false">
     <button
       type="button"
-      class="relative inline-flex items-center justify-center rounded-full border border-black/10 bg-[#f5f5f5] hover:bg-[#eaeaea] w-9 h-9 text-[#0b0b0c] transition-colors cursor-pointer"
+      class="relative inline-flex items-center justify-center rounded-full border border-black/10 bg-surface hover:bg-[#eaeaea] w-9 h-9 text-ink transition-colors cursor-pointer"
       :aria-label="unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'"
       :aria-expanded="open"
       aria-haspopup="true"
@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
       </svg>
       <span
         v-if="unreadCount > 0"
-        class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#9efc65] text-[10px] font-bold text-[#0b0b0c] ring-2 ring-white"
+        class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-lime text-[10px] font-bold text-ink ring-2 ring-white"
       >
         {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
@@ -115,40 +115,40 @@ onBeforeUnmount(() => {
       aria-label="Notifications list"
     >
       <div class="px-4 py-3 border-b border-black/[0.07] bg-[#f7f7f7] flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-[#0b0b0c]">Notifications</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-ink">Notifications</span>
         <button
           v-if="unreadCount > 0"
           type="button"
-          class="text-xs font-semibold text-[#122020] hover:underline cursor-pointer"
+          class="text-xs font-semibold text-forest hover:underline cursor-pointer"
           @click="markAllRead"
         >
           Mark all read
         </button>
       </div>
 
-      <div class="max-h-80 overflow-y-auto divide-y divide-black/[0.06]">
-        <div v-if="loading && !notifications.length" class="p-4 text-center text-xs text-[#6a6e6e]">
+      <div class="max-h-80 overflow-y-auto divide-y divide-black/6">
+        <div v-if="loading && !notifications.length" class="p-4 text-center text-xs text-ink-muted">
           Loading notifications...
         </div>
-        <div v-else-if="!notifications.length" class="p-6 text-center text-xs text-[#6a6e6e]">
+        <div v-else-if="!notifications.length" class="p-6 text-center text-xs text-ink-muted">
           You have no notifications yet.
         </div>
         <button
           v-for="item in notifications"
           :key="item.id"
           type="button"
-          class="w-full text-left px-4 py-3 hover:bg-[#f5f5f5] transition-colors flex items-start gap-2.5 cursor-pointer"
-          :class="item.read_at ? 'bg-white' : 'bg-[#9efc65]/15'"
+          class="w-full text-left px-4 py-3 hover:bg-surface transition-colors flex items-start gap-2.5 cursor-pointer"
+          :class="item.read_at ? 'bg-white' : 'bg-lime/15'"
           @click="markRead(item)"
         >
           <span
             class="mt-1.5 w-2 h-2 rounded-full shrink-0"
-            :class="item.read_at ? 'bg-neutral-300' : 'bg-[#0b0b0c]'"
+            :class="item.read_at ? 'bg-neutral-300' : 'bg-ink'"
             aria-hidden="true"
           />
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold text-[#0b0b0c]">{{ item.title }}</div>
-            <p class="text-xs text-[#6a6e6e] mt-0.5 leading-snug">{{ item.message }}</p>
+            <div class="text-xs font-semibold text-ink">{{ item.title }}</div>
+            <p class="text-xs text-ink-muted mt-0.5 leading-snug">{{ item.message }}</p>
             <div class="text-[11px] text-neutral-400 mt-1">{{ formatDateTime(item.created_at) }}</div>
           </div>
         </button>
@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
       <div class="px-4 py-2.5 border-t border-black/[0.07] bg-[#f7f7f7] text-center">
         <RouterLink
           :to="allNotificationsRoute"
-          class="text-xs font-semibold text-[#0b0b0c] hover:underline"
+          class="text-xs font-semibold text-ink hover:underline"
           @click="open = false"
         >
           View all notifications &rarr;

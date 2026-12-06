@@ -65,13 +65,13 @@ async function handleResend() {
 
 <template>
   <div class="min-h-screen bg-white py-8 px-4 sm:px-6 flex items-center justify-center">
-    <div class="w-full max-w-2xl rounded-[30px] bg-[#f5f5f5] border border-black/[0.08] overflow-hidden shadow-sm">
+    <div class="w-full max-w-2xl rounded-[30px] bg-surface border border-black/8 overflow-hidden shadow-sm">
       <!-- Dark Editorial Header -->
-      <div class="bg-[#122020] bg-editorial-grid-dark text-white px-6 sm:px-9 py-7">
+      <div class="bg-forest bg-editorial-grid-dark text-white px-6 sm:px-9 py-7">
         <div class="flex items-start justify-between gap-4">
           <div class="space-y-2">
             <div class="eyebrow-pill-dark">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+              <span class="w-1.5 h-1.5 rounded-full bg-lime" />
               <span>Folio Membership</span>
             </div>
             <h1 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
@@ -93,14 +93,14 @@ async function handleResend() {
       <div class="p-6 sm:p-9 bg-white">
         <!-- Post-Submission Confirmation -->
         <div v-if="submitted" class="space-y-5">
-          <div class="rounded-[22px] bg-[#9efc65]/25 border border-[#2fa179]/30 p-5 text-[#122020] space-y-2" role="status">
+          <div class="rounded-[22px] bg-lime/25 border border-teal/30 p-5 text-forest space-y-2" role="status">
             <h2 class="font-display text-lg font-semibold">Application Submitted Successfully!</h2>
             <p class="text-xs leading-relaxed">
               Your provisional member number is
               <strong class="font-mono bg-white/70 px-1.5 py-0.5 rounded">{{ registeredMemberNumber || 'assigned upon approval' }}</strong>.
               We sent a verification link to <strong>{{ form.email }}</strong>.
             </p>
-            <ol class="list-decimal list-inside text-xs space-y-1 text-[#122020]/90 pt-1">
+            <ol class="list-decimal list-inside text-xs space-y-1 text-forest/90 pt-1">
               <li>Click the verification link sent to your email address.</li>
               <li>Wait for a librarian or administrator to approve your membership.</li>
               <li>Sign in with your email and password once approved.</li>
@@ -117,7 +117,7 @@ async function handleResend() {
               {{ resending ? 'Resending...' : 'Resend Verification Email' }}
             </button>
             <div class="flex items-center gap-3">
-              <RouterLink to="/catalog" class="text-xs font-semibold text-[#6a6e6e] hover:text-[#0b0b0c] hover:underline">
+              <RouterLink to="/catalog" class="text-xs font-semibold text-ink-muted hover:text-ink hover:underline">
                 Browse Public Catalog
               </RouterLink>
               <RouterLink
@@ -142,24 +142,24 @@ async function handleResend() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="reg-first-name" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">First Name *</label>
+              <label for="reg-first-name" class="block text-xs font-semibold text-ink mb-1.5">First Name *</label>
               <input
                 id="reg-first-name"
                 v-model="form.first_name"
                 type="text"
                 required
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
               <p v-if="fieldErrors.first_name" class="text-xs text-rose-600 mt-1">{{ fieldErrors.first_name[0] }}</p>
             </div>
             <div>
-              <label for="reg-last-name" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Last Name *</label>
+              <label for="reg-last-name" class="block text-xs font-semibold text-ink mb-1.5">Last Name *</label>
               <input
                 id="reg-last-name"
                 v-model="form.last_name"
                 type="text"
                 required
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
               <p v-if="fieldErrors.last_name" class="text-xs text-rose-600 mt-1">{{ fieldErrors.last_name[0] }}</p>
             </div>
@@ -167,26 +167,26 @@ async function handleResend() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="reg-email" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Email Address *</label>
+              <label for="reg-email" class="block text-xs font-semibold text-ink mb-1.5">Email Address *</label>
               <input
                 id="reg-email"
                 v-model="form.email"
                 type="email"
                 required
                 autocomplete="email"
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
               <p v-if="fieldErrors.email" class="text-xs text-rose-600 mt-1">{{ fieldErrors.email[0] }}</p>
             </div>
             <div>
-              <label for="reg-contact" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Contact Number *</label>
+              <label for="reg-contact" class="block text-xs font-semibold text-ink mb-1.5">Contact Number *</label>
               <input
                 id="reg-contact"
                 v-model="form.contact_number"
                 type="text"
                 required
                 placeholder="+63 9XX XXX XXXX"
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
               <p v-if="fieldErrors.contact_number" class="text-xs text-rose-600 mt-1">{{ fieldErrors.contact_number[0] }}</p>
             </div>
@@ -194,7 +194,7 @@ async function handleResend() {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="reg-password" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Password (min 8 chars) *</label>
+              <label for="reg-password" class="block text-xs font-semibold text-ink mb-1.5">Password (min 8 chars) *</label>
               <input
                 id="reg-password"
                 v-model="form.password"
@@ -202,12 +202,12 @@ async function handleResend() {
                 required
                 minlength="8"
                 autocomplete="new-password"
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
               <p v-if="fieldErrors.password" class="text-xs text-rose-600 mt-1">{{ fieldErrors.password[0] }}</p>
             </div>
             <div>
-              <label for="reg-password-confirm" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Confirm Password *</label>
+              <label for="reg-password-confirm" class="block text-xs font-semibold text-ink mb-1.5">Confirm Password *</label>
               <input
                 id="reg-password-confirm"
                 v-model="form.password_confirmation"
@@ -215,61 +215,61 @@ async function handleResend() {
                 required
                 minlength="8"
                 autocomplete="new-password"
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label for="reg-student-id" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Student / Faculty ID</label>
+              <label for="reg-student-id" class="block text-xs font-semibold text-ink mb-1.5">Student / Faculty ID</label>
               <input
                 id="reg-student-id"
                 v-model="form.student_id"
                 type="text"
                 placeholder="Optional"
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
               <p v-if="fieldErrors.student_id" class="text-xs text-rose-600 mt-1">{{ fieldErrors.student_id[0] }}</p>
             </div>
             <div>
-              <label for="reg-course" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Program / Course</label>
+              <label for="reg-course" class="block text-xs font-semibold text-ink mb-1.5">Program / Course</label>
               <input
                 id="reg-course"
                 v-model="form.course"
                 type="text"
                 placeholder="e.g. BS Computer Science"
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
             </div>
             <div>
-              <label for="reg-year" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Year Level</label>
+              <label for="reg-year" class="block text-xs font-semibold text-ink mb-1.5">Year Level</label>
               <input
                 id="reg-year"
                 v-model="form.year_level"
                 type="text"
                 placeholder="e.g. 2nd Year"
-                class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+                class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label for="reg-address" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">Residential Address *</label>
+            <label for="reg-address" class="block text-xs font-semibold text-ink mb-1.5">Residential Address *</label>
             <textarea
               id="reg-address"
               v-model="form.address"
               rows="2"
               required
-              class="w-full rounded-xl border border-black/12 bg-[#f5f5f5]/60 px-3.5 py-2.5 text-sm text-[#0b0b0c] focus:bg-white focus:border-[#0b0b0c] focus:outline-none"
+              class="w-full rounded-xl border border-black/12 bg-surface/60 px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none"
             />
             <p v-if="fieldErrors.address" class="text-xs text-rose-600 mt-1">{{ fieldErrors.address[0] }}</p>
           </div>
 
-          <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-black/[0.06]">
-            <div class="text-xs text-[#6a6e6e]">
+          <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-black/6">
+            <div class="text-xs text-ink-muted">
               Already have an account?
-              <RouterLink to="/login" class="font-semibold text-[#0b0b0c] hover:underline">Sign In</RouterLink>
+              <RouterLink to="/login" class="font-semibold text-ink hover:underline">Sign In</RouterLink>
             </div>
             <button
               type="submit"
@@ -277,7 +277,7 @@ async function handleResend() {
               class="btn-overtake-dark px-6 py-2.5 text-sm"
             >
               <WavyText :text="submitting ? 'Submitting Application...' : 'Submit Membership Application'" />
-              <span class="wavy-arrow w-6 h-6 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center" aria-hidden="true">
+              <span class="wavy-arrow w-6 h-6 rounded-full bg-lime text-ink flex items-center justify-center" aria-hidden="true">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
                 </svg>

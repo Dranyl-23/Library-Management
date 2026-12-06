@@ -149,8 +149,8 @@ onMounted(() => {
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Operational Reports &amp; Visual Analytics</h2>
-        <p class="text-sm text-[#6a6e6e]">
+        <h2 class="font-display text-2xl font-semibold text-ink">Operational Reports &amp; Visual Analytics</h2>
+        <p class="text-sm text-ink-muted">
           Inspect live circulation &amp; inventory charts and export audited CSV, Excel (XLSX), or PDF reports.
         </p>
       </div>
@@ -160,7 +160,7 @@ onMounted(() => {
           :options="reportTypeOptions"
           variant="pill"
           aria-label="Report type"
-          min-width="min-w-[215px]"
+          min-width="min-w-53.75"
           @change="loadReport(1)"
         />
         <CustomSelect
@@ -168,7 +168,7 @@ onMounted(() => {
           :options="exportFormatOptions"
           variant="pill"
           aria-label="Export format"
-          min-width="min-w-[130px]"
+          min-width="min-w-32.5"
         />
         <button
           type="button"
@@ -186,26 +186,26 @@ onMounted(() => {
       <div class="lg:col-span-2 card-editorial p-6">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h3 class="font-display text-base font-semibold text-[#0b0b0c]">6-Month Circulation Trend</h3>
-            <p class="text-xs text-[#6a6e6e]">Monthly checkouts vs. completed returns</p>
+            <h3 class="font-display text-base font-semibold text-ink">6-Month Circulation Trend</h3>
+            <p class="text-xs text-ink-muted">Monthly checkouts vs. completed returns</p>
           </div>
-          <div class="rounded-full bg-[#9efc65]/30 px-3 py-1 text-xs">
-            <span class="text-[#122020]">Collected Fines:</span>
-            <strong class="text-[#0b0b0c] ml-1">{{ formatCurrency(analytics.finance_breakdown.collected_total) }}</strong>
+          <div class="rounded-full bg-lime/30 px-3 py-1 text-xs">
+            <span class="text-forest">Collected Fines:</span>
+            <strong class="text-ink ml-1">{{ formatCurrency(analytics.finance_breakdown.collected_total) }}</strong>
           </div>
         </div>
         <LineChart title="Monthly borrowings and returns trend" :labels="trendLabels" :series="trendSeries" />
       </div>
 
       <div class="card-editorial p-6">
-        <h3 class="font-display text-base font-semibold text-[#0b0b0c] mb-1">Physical Copy Distribution</h3>
-        <p class="text-xs text-[#6a6e6e] mb-4">Current inventory breakdown by copy status</p>
+        <h3 class="font-display text-base font-semibold text-ink mb-1">Physical Copy Distribution</h3>
+        <p class="text-xs text-ink-muted mb-4">Current inventory breakdown by copy status</p>
         <DonutChart title="Physical inventory status distribution" :slices="inventorySlices" center-label="Copies" />
       </div>
 
       <div class="lg:col-span-3 card-editorial p-6">
-        <h3 class="font-display text-base font-semibold text-[#0b0b0c] mb-1">Most Borrowed Catalog Titles</h3>
-        <p class="text-xs text-[#6a6e6e] mb-3">Top circulating titles across all recorded borrowing transactions</p>
+        <h3 class="font-display text-base font-semibold text-ink mb-1">Most Borrowed Catalog Titles</h3>
+        <p class="text-xs text-ink-muted mb-3">Top circulating titles across all recorded borrowing transactions</p>
         <BarChart
           title="Most borrowed catalog titles"
           :items="topBooksBars"
@@ -219,11 +219,11 @@ onMounted(() => {
     <!-- Date Range Filter Bar -->
     <div class="card-editorial p-4 flex flex-wrap items-end gap-3">
       <div>
-        <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">From Date</label>
+        <label class="block text-xs font-semibold text-ink-muted mb-1">From Date</label>
         <CustomDatePicker v-model="filters.from" placeholder="Start date" aria-label="Report from date" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">To Date</label>
+        <label class="block text-xs font-semibold text-ink-muted mb-1">To Date</label>
         <CustomDatePicker v-model="filters.to" placeholder="End date" aria-label="Report to date" />
       </div>
       <div class="flex items-center gap-2">
@@ -240,7 +240,7 @@ onMounted(() => {
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">ID</th>
               <th class="px-4 py-3.5">Primary Record</th>
               <th class="px-4 py-3.5">Details</th>
@@ -248,24 +248,24 @@ onMounted(() => {
               <th class="px-4 py-3.5">Status</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Generating report...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Generating report...</td>
             </tr>
             <tr v-else-if="!rows.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">No records found for this report and date range.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No records found for this report and date range.</td>
             </tr>
-            <tr v-for="r in rows" :key="r.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
-              <td class="px-4 py-3 font-mono text-xs text-[#6a6e6e]">#{{ r.id }}</td>
+            <tr v-for="r in rows" :key="r.id" class="hover:bg-surface/60 transition-colors">
+              <td class="px-4 py-3 font-mono text-xs text-ink-muted">#{{ r.id }}</td>
               <td class="px-4 py-3">
-                <div class="font-medium text-[#0b0b0c]">
+                <div class="font-medium text-ink">
                   {{ r.copy?.book?.title || r.borrowing?.copy?.book?.title || r.book?.title || r.accession_number || 'Record' }}
                 </div>
-                <div v-if="r.member" class="text-xs text-[#6a6e6e]">
+                <div v-if="r.member" class="text-xs text-ink-muted">
                   {{ r.member.full_name }} ({{ r.member.member_number }})
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-[#6a6e6e]">
+              <td class="px-4 py-3 text-xs text-ink-muted">
                 <span v-if="reportType === 'fines'">
                   Total: {{ formatCurrency(r.amount) }} &middot; Paid: {{ formatCurrency(r.paid_amount) }} &middot; Due: {{ formatCurrency(r.remaining_balance) }}
                 </span>
@@ -276,7 +276,7 @@ onMounted(() => {
                   Copy: {{ r.copy?.accession_number }} &middot; Due: {{ formatDateTime(r.due_date) }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-xs text-[#6a6e6e]">
+              <td class="px-4 py-3 text-xs text-ink-muted">
                 {{ formatDateTime(r.borrow_date || r.assessed_at || r.created_at) }}
               </td>
               <td class="px-4 py-3">

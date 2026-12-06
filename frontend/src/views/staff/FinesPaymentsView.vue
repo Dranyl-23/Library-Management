@@ -221,8 +221,8 @@ onMounted(() => loadFines(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Fines &amp; Payments Processing</h2>
-        <p class="text-sm text-[#6a6e6e]">Audit policy-calculated overdue/damage fines, assess manual fines, collect partial or full payments, and issue receipts.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">Fines &amp; Payments Processing</h2>
+        <p class="text-sm text-ink-muted">Audit policy-calculated overdue/damage fines, assess manual fines, collect partial or full payments, and issue receipts.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <CustomSelect
@@ -230,7 +230,7 @@ onMounted(() => loadFines(1));
           :options="statusFilterOptions"
           variant="pill"
           aria-label="Filter by fine status"
-          min-width="min-w-[165px]"
+          min-width="min-w-41.25"
           @change="loadFines(1)"
         />
         <button
@@ -248,7 +248,7 @@ onMounted(() => loadFines(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Member</th>
               <th class="px-4 py-3.5">Reason &amp; Book Copy</th>
               <th class="px-4 py-3.5">Total Fine</th>
@@ -257,21 +257,21 @@ onMounted(() => loadFines(1));
               <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">Loading fines...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">Loading fines...</td>
             </tr>
             <tr v-else-if="!fines.length">
-              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">No fine records found.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">No fine records found.</td>
             </tr>
-            <tr v-for="f in fines" :key="f.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+            <tr v-for="f in fines" :key="f.id" class="hover:bg-surface/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-[#0b0b0c]">{{ f.member?.full_name }}</div>
-                <div class="text-xs font-mono text-[#6a6e6e]">{{ f.member?.member_number }}</div>
+                <div class="font-semibold text-ink">{{ f.member?.full_name }}</div>
+                <div class="text-xs font-mono text-ink-muted">{{ f.member?.member_number }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-medium capitalize text-[#0b0b0c]">{{ f.reason }} Fine</div>
-                <div class="text-xs text-[#6a6e6e]">
+                <div class="font-medium capitalize text-ink">{{ f.reason }} Fine</div>
+                <div class="text-xs text-ink-muted">
                   {{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }} • {{ formatDateTime(f.assessed_at) }}
                 </div>
                 <div v-if="f.payments?.length" class="mt-1.5 space-y-1">
@@ -279,12 +279,12 @@ onMounted(() => loadFines(1));
                     v-for="p in f.payments"
                     :key="p.id"
                     class="flex items-center gap-2 text-[11px] font-mono"
-                    :class="p.status === 'voided' ? 'text-[#6a6e6e]/60 line-through' : 'text-[#6a6e6e]'"
+                    :class="p.status === 'voided' ? 'text-ink-muted/60 line-through' : 'text-ink-muted'"
                   >
                     <span>{{ p.reference_number || 'PAY-' + p.id }} • {{ formatCurrency(p.amount) }} ({{ p.method }})</span>
                     <button
                       type="button"
-                      class="font-sans font-semibold text-[#0b0b0c] hover:underline no-underline cursor-pointer"
+                      class="font-sans font-semibold text-ink hover:underline no-underline cursor-pointer"
                       @click="downloadReceipt(p)"
                     >
                       PDF Receipt
@@ -301,7 +301,7 @@ onMounted(() => loadFines(1));
                   </div>
                 </div>
               </td>
-              <td class="px-4 py-3 font-semibold text-[#0b0b0c]">{{ formatCurrency(f.amount) }}</td>
+              <td class="px-4 py-3 font-semibold text-ink">{{ formatCurrency(f.amount) }}</td>
               <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
               <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
               <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
@@ -316,7 +316,7 @@ onMounted(() => loadFines(1));
                   <button
                     v-if="authStore.isAdmin"
                     type="button"
-                    class="rounded-full bg-[#ffbcfc]/50 hover:bg-[#ffbcfc] text-[#0b0b0c] px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                    class="rounded-full bg-lilac/50 hover:bg-lilac text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
                     @click="openWaive(f)"
                   >
                     Waive
@@ -334,7 +334,7 @@ onMounted(() => loadFines(1));
     <BaseModal :open="assessModalOpen" title="Assess Manual Fine" @close="assessModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitAssessFine">
         <div>
-          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Borrowing Transaction</label>
+          <label class="block text-xs font-semibold text-ink mb-1">Borrowing Transaction</label>
           <CustomSelect
             v-model="assessForm.borrowing_id"
             :options="borrowingOptions"
@@ -346,7 +346,7 @@ onMounted(() => loadFines(1));
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Fine Reason</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Fine Reason</label>
             <CustomSelect
               v-model="assessForm.reason"
               :options="fineReasonOptions"
@@ -393,7 +393,7 @@ onMounted(() => loadFines(1));
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Payment Method</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Payment Method</label>
             <CustomSelect
               v-model="paymentForm.method"
               :options="paymentMethodOptions"

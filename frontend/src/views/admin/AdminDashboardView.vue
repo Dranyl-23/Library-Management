@@ -63,15 +63,15 @@ onMounted(loadSummary);
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">System Operational Overview</h2>
-        <p class="text-sm text-[#6a6e6e] mt-0.5">Live metrics derived from catalog, physical inventory, circulation, and finance records.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">System Operational Overview</h2>
+        <p class="text-sm text-ink-muted mt-0.5">Live metrics derived from catalog, physical inventory, circulation, and finance records.</p>
       </div>
       <button
         type="button"
         class="btn-overtake-outline px-4 py-2 text-xs self-start sm:self-auto"
         @click="loadSummary"
       >
-        <AppIcon name="dashboard" size-class="w-4 h-4 text-[#122020]" />
+        <AppIcon name="dashboard" size-class="w-4 h-4 text-forest" />
         <WavyText text="Refresh Metrics" />
       </button>
     </div>
@@ -81,63 +81,63 @@ onMounted(loadSummary);
     </div>
 
     <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div v-for="n in 4" :key="n" class="h-32 rounded-[24px] bg-black/[0.06] animate-pulse" />
+      <div v-for="n in 4" :key="n" class="h-32 rounded-3xl bg-black/6 animate-pulse" />
     </div>
 
     <div v-else-if="summary" class="space-y-6">
       <!-- Overtake KPI Bento Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="rounded-[24px] bg-[#122020] bg-editorial-grid-dark text-white p-5 flex items-start justify-between shadow-sm">
+        <div class="rounded-3xl bg-forest bg-editorial-grid-dark text-white p-5 flex items-start justify-between shadow-sm">
           <div>
             <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Active Catalog Titles</div>
-            <div class="font-display text-3xl font-bold text-[#9efc65] mt-2">{{ summary.catalog?.total_titles ?? 0 }}</div>
+            <div class="font-display text-3xl font-bold text-lime mt-2">{{ summary.catalog?.total_titles ?? 0 }}</div>
             <div class="text-xs text-[#b7bcbc] mt-1">{{ summary.catalog?.archived_titles ?? 0 }} archived titles</div>
           </div>
-          <div class="w-10 h-10 rounded-full bg-[#9efc65]/15 text-[#9efc65] flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-full bg-lime/15 text-lime flex items-center justify-center shrink-0">
             <AppIcon name="book" size-class="w-5 h-5" />
           </div>
         </div>
 
         <div class="card-editorial p-5 flex items-start justify-between">
           <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">Physical Book Copies</div>
-            <div class="font-display text-3xl font-bold text-[#0b0b0c] mt-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Physical Book Copies</div>
+            <div class="font-display text-3xl font-bold text-ink mt-2">
               {{ summary.inventory?.available_copies ?? 0 }}
-              <span class="text-xs font-sans font-medium text-[#6a6e6e]">/ {{ summary.inventory?.total_copies ?? 0 }} avail</span>
+              <span class="text-xs font-sans font-medium text-ink-muted">/ {{ summary.inventory?.total_copies ?? 0 }} avail</span>
             </div>
-            <div class="text-xs text-[#2fa179] font-medium mt-1">
+            <div class="text-xs text-teal font-medium mt-1">
               {{ summary.inventory?.borrowed_copies ?? 0 }} borrowed • {{ summary.inventory?.reserved_hold_copies ?? 0 }} held
             </div>
           </div>
-          <div class="w-10 h-10 rounded-full bg-[#9efc65]/35 text-[#122020] flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-full bg-lime/35 text-forest flex items-center justify-center shrink-0">
             <AppIcon name="inventory" size-class="w-5 h-5" />
           </div>
         </div>
 
         <div class="card-editorial p-5 flex items-start justify-between">
           <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">Active &amp; Overdue Loans</div>
-            <div class="font-display text-3xl font-bold text-[#0b0b0c] mt-2">{{ summary.circulation?.active_loans ?? 0 }}</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Active &amp; Overdue Loans</div>
+            <div class="font-display text-3xl font-bold text-ink mt-2">{{ summary.circulation?.active_loans ?? 0 }}</div>
             <div class="text-xs text-rose-600 font-semibold mt-1">
               {{ summary.circulation?.overdue_loans ?? 0 }} overdue • {{ summary.circulation?.active_reservations ?? 0 }} holds
             </div>
           </div>
-          <div class="w-10 h-10 rounded-full bg-[#ffbcfc]/50 text-[#0b0b0c] flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-full bg-lilac/50 text-ink flex items-center justify-center shrink-0">
             <AppIcon name="circulation" size-class="w-5 h-5" />
           </div>
         </div>
 
         <div class="card-editorial p-5 flex items-start justify-between">
           <div>
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">Outstanding Fines</div>
-            <div class="font-display text-3xl font-bold text-[#0b0b0c] mt-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Outstanding Fines</div>
+            <div class="font-display text-3xl font-bold text-ink mt-2">
               {{ formatCurrency(summary.finance?.outstanding_fines_amount ?? 0) }}
             </div>
-            <div class="text-xs text-[#2fa179] font-semibold mt-1">
+            <div class="text-xs text-teal font-semibold mt-1">
               Collected: {{ formatCurrency(summary.finance?.total_collected_payments ?? 0) }}
             </div>
           </div>
-          <div class="w-10 h-10 rounded-full bg-[#f5f5f5] border border-black/[0.07] text-[#0b0b0c] flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-full bg-surface border border-black/[0.07] text-ink flex items-center justify-center shrink-0">
             <AppIcon name="fines" size-class="w-5 h-5" />
           </div>
         </div>
@@ -148,10 +148,10 @@ onMounted(loadSummary);
         <div class="lg:col-span-2 card-editorial p-6">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h3 class="font-display text-base font-semibold text-[#0b0b0c]">6-Month Circulation Activity</h3>
-              <p class="text-xs text-[#6a6e6e]">Monthly borrowings vs. returns across the library</p>
+              <h3 class="font-display text-base font-semibold text-ink">6-Month Circulation Activity</h3>
+              <p class="text-xs text-ink-muted">Monthly borrowings vs. returns across the library</p>
             </div>
-            <RouterLink to="/admin/reports" class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3.5 py-1.5 text-xs font-semibold text-[#0b0b0c] transition-colors">
+            <RouterLink to="/admin/reports" class="rounded-full bg-surface hover:bg-ink hover:text-white px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors">
               Full Analytics &rarr;
             </RouterLink>
           </div>
@@ -164,8 +164,8 @@ onMounted(loadSummary);
         </div>
 
         <div class="card-editorial p-6">
-          <h3 class="font-display text-base font-semibold text-[#0b0b0c] mb-1">Inventory Health</h3>
-          <p class="text-xs text-[#6a6e6e] mb-4">Active members: {{ summary.members?.active_members ?? 0 }} / {{ summary.members?.total_members ?? 0 }}</p>
+          <h3 class="font-display text-base font-semibold text-ink mb-1">Inventory Health</h3>
+          <p class="text-xs text-ink-muted mb-4">Active members: {{ summary.members?.active_members ?? 0 }} / {{ summary.members?.total_members ?? 0 }}</p>
           <DonutChart title="Admin inventory distribution" :slices="inventorySlices" center-label="Copies" />
         </div>
       </div>
@@ -173,31 +173,31 @@ onMounted(loadSummary);
       <!-- Inventory Breakdown & Quick Links -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="card-editorial p-6">
-          <h3 class="font-display text-base font-semibold text-[#0b0b0c] mb-4">Physical Copy Status Breakdown</h3>
+          <h3 class="font-display text-base font-semibold text-ink mb-4">Physical Copy Status Breakdown</h3>
           <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-            <div class="p-3.5 rounded-2xl bg-[#f5f5f5]">
-              <dt class="text-[11px] font-medium text-[#6a6e6e]">Available</dt>
-              <dd class="font-display text-xl font-bold text-[#2fa179] mt-0.5">{{ summary.inventory?.available_copies ?? 0 }}</dd>
+            <div class="p-3.5 rounded-2xl bg-surface">
+              <dt class="text-[11px] font-medium text-ink-muted">Available</dt>
+              <dd class="font-display text-xl font-bold text-teal mt-0.5">{{ summary.inventory?.available_copies ?? 0 }}</dd>
             </div>
-            <div class="p-3.5 rounded-2xl bg-[#f5f5f5]">
-              <dt class="text-[11px] font-medium text-[#6a6e6e]">Borrowed</dt>
-              <dd class="font-display text-xl font-bold text-[#122020] mt-0.5">{{ summary.inventory?.borrowed_copies ?? 0 }}</dd>
+            <div class="p-3.5 rounded-2xl bg-surface">
+              <dt class="text-[11px] font-medium text-ink-muted">Borrowed</dt>
+              <dd class="font-display text-xl font-bold text-forest mt-0.5">{{ summary.inventory?.borrowed_copies ?? 0 }}</dd>
             </div>
-            <div class="p-3.5 rounded-2xl bg-[#f5f5f5]">
-              <dt class="text-[11px] font-medium text-[#6a6e6e]">Reserved Hold</dt>
-              <dd class="font-display text-xl font-bold text-[#0b0b0c] mt-0.5">{{ summary.inventory?.reserved_hold_copies ?? 0 }}</dd>
+            <div class="p-3.5 rounded-2xl bg-surface">
+              <dt class="text-[11px] font-medium text-ink-muted">Reserved Hold</dt>
+              <dd class="font-display text-xl font-bold text-ink mt-0.5">{{ summary.inventory?.reserved_hold_copies ?? 0 }}</dd>
             </div>
-            <div class="p-3.5 rounded-2xl bg-[#f5f5f5]">
-              <dt class="text-[11px] font-medium text-[#6a6e6e]">Maintenance</dt>
+            <div class="p-3.5 rounded-2xl bg-surface">
+              <dt class="text-[11px] font-medium text-ink-muted">Maintenance</dt>
               <dd class="font-display text-xl font-bold text-amber-700 mt-0.5">{{ summary.inventory?.maintenance_copies ?? 0 }}</dd>
             </div>
-            <div class="p-3.5 rounded-2xl bg-[#f5f5f5]">
-              <dt class="text-[11px] font-medium text-[#6a6e6e]">Lost</dt>
+            <div class="p-3.5 rounded-2xl bg-surface">
+              <dt class="text-[11px] font-medium text-ink-muted">Lost</dt>
               <dd class="font-display text-xl font-bold text-rose-700 mt-0.5">{{ summary.inventory?.lost_copies ?? 0 }}</dd>
             </div>
-            <div class="p-3.5 rounded-2xl bg-[#122020] text-white">
+            <div class="p-3.5 rounded-2xl bg-forest text-white">
               <dt class="text-[11px] font-medium text-[#b7bcbc]">Active Members</dt>
-              <dd class="font-display text-xl font-bold text-[#9efc65] mt-0.5">
+              <dd class="font-display text-xl font-bold text-lime mt-0.5">
                 {{ summary.members?.active_members ?? 0 }} / {{ summary.members?.total_members ?? 0 }}
               </dd>
             </div>
@@ -205,13 +205,13 @@ onMounted(loadSummary);
         </div>
 
         <div class="card-editorial p-6">
-          <h3 class="font-display text-base font-semibold text-[#0b0b0c] mb-4">Quick Operations</h3>
+          <h3 class="font-display text-base font-semibold text-ink mb-4">Quick Operations</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <RouterLink
               to="/admin/circulation"
-              class="rounded-[20px] bg-[#0b0b0c] hover:bg-[#122020] text-white p-4 text-left transition-colors flex items-start gap-3"
+              class="rounded-[20px] bg-ink hover:bg-forest text-white p-4 text-left transition-colors flex items-start gap-3"
             >
-              <div class="w-9 h-9 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center shrink-0">
+              <div class="w-9 h-9 rounded-full bg-lime text-ink flex items-center justify-center shrink-0">
                 <AppIcon name="circulation" size-class="w-4 h-4" />
               </div>
               <div>
@@ -221,38 +221,38 @@ onMounted(loadSummary);
             </RouterLink>
             <RouterLink
               to="/admin/books"
-              class="rounded-[20px] border border-black/[0.08] bg-[#f5f5f5]/70 hover:bg-white hover:border-[#0b0b0c] p-4 text-left transition-all flex items-start gap-3"
+              class="rounded-[20px] border border-black/8 bg-surface/70 hover:bg-white hover:border-ink p-4 text-left transition-all flex items-start gap-3"
             >
-              <div class="w-9 h-9 rounded-full bg-white border border-black/[0.08] text-[#0b0b0c] flex items-center justify-center shrink-0">
+              <div class="w-9 h-9 rounded-full bg-white border border-black/8 text-ink flex items-center justify-center shrink-0">
                 <AppIcon name="book" size-class="w-4 h-4" />
               </div>
               <div>
-                <div class="font-display text-sm font-semibold text-[#0b0b0c]">Catalog Management</div>
-                <div class="text-xs text-[#6a6e6e] mt-0.5">Add books, authors, categories &amp; publishers</div>
+                <div class="font-display text-sm font-semibold text-ink">Catalog Management</div>
+                <div class="text-xs text-ink-muted mt-0.5">Add books, authors, categories &amp; publishers</div>
               </div>
             </RouterLink>
             <RouterLink
               to="/admin/inventory"
-              class="rounded-[20px] border border-black/[0.08] bg-[#f5f5f5]/70 hover:bg-white hover:border-[#0b0b0c] p-4 text-left transition-all flex items-start gap-3"
+              class="rounded-[20px] border border-black/8 bg-surface/70 hover:bg-white hover:border-ink p-4 text-left transition-all flex items-start gap-3"
             >
-              <div class="w-9 h-9 rounded-full bg-[#9efc65]/35 text-[#122020] flex items-center justify-center shrink-0">
+              <div class="w-9 h-9 rounded-full bg-lime/35 text-forest flex items-center justify-center shrink-0">
                 <AppIcon name="inventory" size-class="w-4 h-4" />
               </div>
               <div>
-                <div class="font-display text-sm font-semibold text-[#0b0b0c]">Physical Inventory</div>
-                <div class="text-xs text-[#6a6e6e] mt-0.5">Register accession numbers &amp; barcodes</div>
+                <div class="font-display text-sm font-semibold text-ink">Physical Inventory</div>
+                <div class="text-xs text-ink-muted mt-0.5">Register accession numbers &amp; barcodes</div>
               </div>
             </RouterLink>
             <RouterLink
               to="/admin/fines"
-              class="rounded-[20px] border border-black/[0.08] bg-[#f5f5f5]/70 hover:bg-white hover:border-[#0b0b0c] p-4 text-left transition-all flex items-start gap-3"
+              class="rounded-[20px] border border-black/8 bg-surface/70 hover:bg-white hover:border-ink p-4 text-left transition-all flex items-start gap-3"
             >
-              <div class="w-9 h-9 rounded-full bg-[#ffbcfc]/50 text-[#0b0b0c] flex items-center justify-center shrink-0">
+              <div class="w-9 h-9 rounded-full bg-lilac/50 text-ink flex items-center justify-center shrink-0">
                 <AppIcon name="fines" size-class="w-4 h-4" />
               </div>
               <div>
-                <div class="font-display text-sm font-semibold text-[#0b0b0c]">Fines &amp; Payments</div>
-                <div class="text-xs text-[#6a6e6e] mt-0.5">Record payments or waive fines</div>
+                <div class="font-display text-sm font-semibold text-ink">Fines &amp; Payments</div>
+                <div class="text-xs text-ink-muted mt-0.5">Record payments or waive fines</div>
               </div>
             </RouterLink>
           </div>

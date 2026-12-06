@@ -67,8 +67,8 @@ onMounted(() => fetchNotifications(1));
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Notification Center</h2>
-        <p class="text-xs text-[#6a6e6e] mt-0.5">
+        <h2 class="font-display text-2xl font-semibold text-ink">Notification Center</h2>
+        <p class="text-xs text-ink-muted mt-0.5">
           Circulation alerts, due-soon reminders, reservation pickup holds, and purchase request updates.
         </p>
       </div>
@@ -90,31 +90,31 @@ onMounted(() => fetchNotifications(1));
       </div>
     </div>
 
-    <div class="card-editorial overflow-hidden divide-y divide-black/[0.06]">
-      <div v-if="loading" class="p-10 text-center text-sm text-[#6a6e6e]">Loading notifications...</div>
-      <div v-else-if="!notifications.length" class="p-10 text-center text-sm text-[#6a6e6e]">
+    <div class="card-editorial overflow-hidden divide-y divide-black/6">
+      <div v-if="loading" class="p-10 text-center text-sm text-ink-muted">Loading notifications...</div>
+      <div v-else-if="!notifications.length" class="p-10 text-center text-sm text-ink-muted">
         {{ unreadOnly ? 'No unread notifications right now.' : 'You have no notifications yet.' }}
       </div>
       <div
         v-for="item in notifications"
         :key="item.id"
         class="p-5 sm:px-6 flex items-start justify-between gap-4 transition-colors"
-        :class="item.read_at ? 'bg-white' : 'bg-[#9efc65]/15'"
+        :class="item.read_at ? 'bg-white' : 'bg-lime/15'"
       >
         <div class="flex items-start gap-3 min-w-0">
           <span
             class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0"
-            :class="item.read_at ? 'bg-black/15' : 'bg-[#122020] ring-2 ring-[#9efc65]'"
+            :class="item.read_at ? 'bg-black/15' : 'bg-forest ring-2 ring-lime'"
           />
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-display text-sm font-semibold text-[#0b0b0c]">{{ item.title }}</h3>
-              <span class="rounded-full bg-[#f5f5f5] border border-black/[0.06] text-[#6a6e6e] px-2.5 py-0.5 text-[10px] font-semibold uppercase">
+              <h3 class="font-display text-sm font-semibold text-ink">{{ item.title }}</h3>
+              <span class="rounded-full bg-surface border border-black/6 text-ink-muted px-2.5 py-0.5 text-[10px] font-semibold uppercase">
                 {{ item.category.replace(/_/g, ' ') }}
               </span>
             </div>
-            <p class="text-xs text-[#6a6e6e] mt-1 leading-relaxed">{{ item.message }}</p>
-            <div class="text-[11px] text-[#6a6e6e]/80 mt-1.5">{{ formatDateTime(item.created_at) }}</div>
+            <p class="text-xs text-ink-muted mt-1 leading-relaxed">{{ item.message }}</p>
+            <div class="text-[11px] text-ink-muted/80 mt-1.5">{{ formatDateTime(item.created_at) }}</div>
           </div>
         </div>
 

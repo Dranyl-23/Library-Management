@@ -78,32 +78,32 @@ async function changePassword() {
     <!-- Profile Form -->
     <form class="card-editorial p-6 space-y-4" @submit.prevent="updateProfile">
       <div>
-        <h3 class="font-display text-lg font-semibold text-[#0b0b0c]">My Member Profile</h3>
-        <p class="text-xs text-[#6a6e6e]">Update your personal contact information.</p>
+        <h3 class="font-display text-lg font-semibold text-ink">My Member Profile</h3>
+        <p class="text-xs text-ink-muted">Update your personal contact information.</p>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">First Name</label>
-          <input v-model="profileForm.first_name" type="text" required class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none" />
+          <label class="block text-xs font-semibold text-ink mb-1">First Name</label>
+          <input v-model="profileForm.first_name" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Last Name</label>
-          <input v-model="profileForm.last_name" type="text" required class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none" />
+          <label class="block text-xs font-semibold text-ink mb-1">Last Name</label>
+          <input v-model="profileForm.last_name" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Email Address</label>
-        <input v-model="profileForm.email" type="email" required class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none" />
+        <label class="block text-xs font-semibold text-ink mb-1">Email Address</label>
+        <input v-model="profileForm.email" type="email" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         <p v-if="profileErrors.email" class="text-xs text-rose-600 mt-1">{{ profileErrors.email[0] }}</p>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Contact Number</label>
-        <input v-model="profileForm.contact_number" type="text" required class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none" />
+        <label class="block text-xs font-semibold text-ink mb-1">Contact Number</label>
+        <input v-model="profileForm.contact_number" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         <p v-if="profileErrors.contact_number" class="text-xs text-rose-600 mt-1">{{ profileErrors.contact_number[0] }}</p>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Address</label>
-        <input v-model="profileForm.address" type="text" required class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none" />
+        <label class="block text-xs font-semibold text-ink mb-1">Address</label>
+        <input v-model="profileForm.address" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         <p v-if="profileErrors.address" class="text-xs text-rose-600 mt-1">{{ profileErrors.address[0] }}</p>
       </div>
       <button type="submit" :disabled="savingProfile" class="btn-overtake-dark px-5 py-2.5 text-xs">
@@ -114,17 +114,17 @@ async function changePassword() {
     <!-- Password Form -->
     <form class="card-editorial p-6 space-y-4" @submit.prevent="changePassword">
       <div>
-        <h3 class="font-display text-lg font-semibold text-[#0b0b0c]">Change Account Password</h3>
-        <p class="text-xs text-[#6a6e6e]">Use a strong password of at least 8 characters.</p>
+        <h3 class="font-display text-lg font-semibold text-ink">Change Account Password</h3>
+        <p class="text-xs text-ink-muted">Use a strong password of at least 8 characters.</p>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Current Password</label>
+        <label class="block text-xs font-semibold text-ink mb-1">Current Password</label>
         <div class="relative">
           <input
             v-model="passwordForm.current_password"
             :type="showCurrentPassword ? 'text' : 'password'"
             required
-            class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] pl-3.5 pr-10 py-2 text-sm focus:outline-none"
+            class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink pl-3.5 pr-10 py-2 text-sm focus:outline-none"
           />
           <button
             type="button"

@@ -52,15 +52,15 @@ onMounted(() => loadReservations(1));
 <template>
   <div class="space-y-5">
     <div>
-      <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">My Book Reservations</h2>
-      <p class="text-sm text-[#6a6e6e]">Monitor your queue position and pickup hold windows.</p>
+      <h2 class="font-display text-2xl font-semibold text-ink">My Book Reservations</h2>
+      <p class="text-sm text-ink-muted">Monitor your queue position and pickup hold windows.</p>
     </div>
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Book Title</th>
               <th class="px-4 py-3.5">Queue Position</th>
               <th class="px-4 py-3.5">Reserved / Hold Expiry</th>
@@ -68,22 +68,22 @@ onMounted(() => loadReservations(1));
               <th class="px-4 py-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">Loading your reservations...</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading your reservations...</td>
             </tr>
             <tr v-else-if="!reservations.length">
-              <td colspan="5" class="px-4 py-8 text-center text-[#6a6e6e]">You have no book reservations.</td>
+              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">You have no book reservations.</td>
             </tr>
-            <tr v-for="r in reservations" :key="r.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+            <tr v-for="r in reservations" :key="r.id" class="hover:bg-surface/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-semibold text-[#0b0b0c]">{{ r.book?.title }}</div>
-                <div v-if="r.fulfilled_copy" class="text-xs font-mono text-[#2fa179] font-semibold">
+                <div class="font-semibold text-ink">{{ r.book?.title }}</div>
+                <div v-if="r.fulfilled_copy" class="text-xs font-mono text-teal font-semibold">
                   Held Copy: {{ r.fulfilled_copy.accession_number }}
                 </div>
               </td>
-              <td class="px-4 py-3 font-display font-bold text-[#0b0b0c]">#{{ r.queue_position }}</td>
-              <td class="px-4 py-3 text-xs text-[#6a6e6e]">
+              <td class="px-4 py-3 font-display font-bold text-ink">#{{ r.queue_position }}</td>
+              <td class="px-4 py-3 text-xs text-ink-muted">
                 <div>Reserved: {{ formatDateTime(r.reservation_date) }}</div>
                 <div v-if="r.expires_at" class="text-amber-700 font-semibold">
                   Pick up by: {{ formatDateTime(r.expires_at) }}

@@ -17,8 +17,8 @@ const toastStore = useToastStore();
         toast.type === 'error'
           ? 'bg-rose-600 text-white border-rose-700'
           : toast.type === 'success'
-            ? 'bg-[#122020] text-[#9efc65] border-white/10'
-            : 'bg-[#0b0b0c] text-white border-white/10'
+            ? 'bg-forest text-lime border-white/10'
+            : 'bg-ink text-white border-white/10'
       "
     >
       <span>{{ toast.message }}</span>

@@ -77,8 +77,8 @@ onMounted(() => loadReservations(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Book Reservations Queue</h2>
-        <p class="text-sm text-[#6a6e6e]">Manage title-level reservation queues, pickup expiration holds, and checkout fulfillment.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">Book Reservations Queue</h2>
+        <p class="text-sm text-ink-muted">Manage title-level reservation queues, pickup expiration holds, and checkout fulfillment.</p>
       </div>
       <CustomSelect
         v-model="filters.status"
@@ -86,7 +86,7 @@ onMounted(() => loadReservations(1));
         variant="pill"
         align="right"
         aria-label="Filter reservations by status"
-        min-width="min-w-[170px]"
+        min-width="min-w-42.5"
         class="self-start sm:self-auto"
         @change="loadReservations(1)"
       />
@@ -96,7 +96,7 @@ onMounted(() => loadReservations(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Queue #</th>
               <th class="px-4 py-3.5">Member</th>
               <th class="px-4 py-3.5">Book Title &amp; Held Copy</th>
@@ -105,26 +105,26 @@ onMounted(() => loadReservations(1));
               <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">Loading reservations...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">Loading reservations...</td>
             </tr>
             <tr v-else-if="!reservations.length">
-              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">No reservations found.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">No reservations found.</td>
             </tr>
-            <tr v-for="r in reservations" :key="r.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
-              <td class="px-4 py-3 font-display font-bold text-[#0b0b0c]">#{{ r.queue_position }}</td>
+            <tr v-for="r in reservations" :key="r.id" class="hover:bg-surface/60 transition-colors">
+              <td class="px-4 py-3 font-display font-bold text-ink">#{{ r.queue_position }}</td>
               <td class="px-4 py-3">
-                <div class="font-semibold text-[#0b0b0c]">{{ r.member?.full_name }}</div>
-                <div class="text-xs font-mono text-[#6a6e6e]">{{ r.member?.member_number }}</div>
+                <div class="font-semibold text-ink">{{ r.member?.full_name }}</div>
+                <div class="text-xs font-mono text-ink-muted">{{ r.member?.member_number }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-medium text-[#0b0b0c]">{{ r.book?.title }}</div>
-                <div v-if="r.fulfilled_copy" class="text-xs font-mono text-[#2fa179] font-semibold">
+                <div class="font-medium text-ink">{{ r.book?.title }}</div>
+                <div v-if="r.fulfilled_copy" class="text-xs font-mono text-teal font-semibold">
                   Held Copy: {{ r.fulfilled_copy.accession_number }}
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-[#6a6e6e]">
+              <td class="px-4 py-3 text-xs text-ink-muted">
                 <div>Placed: {{ formatDateTime(r.reservation_date) }}</div>
                 <div v-if="r.expires_at" class="text-amber-700 font-medium">Expires: {{ formatDateTime(r.expires_at) }}</div>
               </td>

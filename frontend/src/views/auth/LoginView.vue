@@ -63,13 +63,13 @@ async function resendVerificationEmail() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col justify-between bg-white text-[#0b0b0c] px-3 sm:px-4 lg:px-5 py-4 sm:py-5">
+  <div class="min-h-screen flex flex-col justify-between bg-white text-ink px-3 sm:px-4 lg:px-5 py-4 sm:py-5">
     <!-- Top Compact Editorial Bar -->
     <header class="w-full flex items-center justify-between gap-4 pb-4 px-1">
       <RouterLink to="/" class="inline-flex items-center gap-2.5 group">
         <BrandMark size-class="w-9 h-9 shadow-xs transition-transform group-hover:scale-105" />
-        <span class="font-display text-lg font-bold tracking-tight text-[#0b0b0c]">
-          Folio<sup class="text-[10px] font-semibold ml-0.5 text-[#6a6e6e]">®</sup>
+        <span class="font-display text-lg font-bold tracking-tight text-ink">
+          Folio<sup class="text-[10px] font-semibold ml-0.5 text-ink-muted">®</sup>
         </span>
       </RouterLink>
 
@@ -87,25 +87,25 @@ async function resendVerificationEmail() {
     <main class="flex-1 flex items-stretch py-1">
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <!-- Left Panel: Deep Forest-Teal Editorial Visual Card -->
-        <div class="lg:col-span-7 relative rounded-[30px] overflow-hidden bg-[#122020] text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between min-h-[420px] lg:min-h-[600px]">
+        <div class="lg:col-span-7 relative rounded-[30px] overflow-hidden bg-forest text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between min-h-105 lg:min-h-150">
           <img
             :src="libraryBg"
             alt="Modern Library with Sunlit Reading Space"
             class="absolute inset-0 w-full h-full object-cover object-center opacity-30 mix-blend-luminosity"
           />
-          <div class="absolute inset-0 bg-gradient-to-br from-[#122020]/95 via-[#122020]/85 to-[#0b0b0c]/80" />
+          <div class="absolute inset-0 bg-linear-to-br from-forest/95 via-forest/85 to-ink/80" />
           <div class="absolute inset-0 bg-editorial-grid-dark pointer-events-none" />
 
           <div class="relative z-10 space-y-6">
             <div class="eyebrow-pill-dark">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+              <span class="w-1.5 h-1.5 rounded-full bg-lime" />
               <span>Library Operating System</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+              <span class="w-1.5 h-1.5 rounded-full bg-lime" />
             </div>
 
             <h1 class="font-display text-4xl sm:text-5xl xl:text-[3.5rem] font-semibold leading-[1.06] tracking-tight max-w-xl">
               Manage. Borrow.
-              <span class="inline-flex items-center rounded-full bg-[#9efc65] text-[#0b0b0c] px-4 py-0.5 mt-1">
+              <span class="inline-flex items-center rounded-full bg-lime text-ink px-4 py-0.5 mt-1">
                 Learn.
               </span>
             </h1>
@@ -117,8 +117,8 @@ async function resendVerificationEmail() {
 
           <!-- Three Editorial Feature Pillars -->
           <div class="relative z-10 pt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="rounded-[20px] bg-white/[0.06] border border-white/10 backdrop-blur-sm p-4 space-y-2">
-              <span class="w-8 h-8 rounded-full bg-[#9efc65]/15 text-[#9efc65] flex items-center justify-center">
+            <div class="rounded-[20px] bg-white/6 border border-white/10 backdrop-blur-sm p-4 space-y-2">
+              <span class="w-8 h-8 rounded-full bg-lime/15 text-lime flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                 </svg>
@@ -127,8 +127,8 @@ async function resendVerificationEmail() {
               <p class="text-[11px] text-[#b7bcbc] leading-snug">Copy-level inventory &amp; barcode labels.</p>
             </div>
 
-            <div class="rounded-[20px] bg-white/[0.06] border border-white/10 backdrop-blur-sm p-4 space-y-2">
-              <span class="w-8 h-8 rounded-full bg-[#ffbcfc]/20 text-[#ffbcfc] flex items-center justify-center">
+            <div class="rounded-[20px] bg-white/6 border border-white/10 backdrop-blur-sm p-4 space-y-2">
+              <span class="w-8 h-8 rounded-full bg-lilac/20 text-lilac flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                 </svg>
@@ -137,8 +137,8 @@ async function resendVerificationEmail() {
               <p class="text-[11px] text-[#b7bcbc] leading-snug">Holds, borrowings &amp; fine receipts.</p>
             </div>
 
-            <div class="rounded-[20px] bg-white/[0.06] border border-white/10 backdrop-blur-sm p-4 space-y-2">
-              <span class="w-8 h-8 rounded-full bg-[#2fa179]/25 text-[#9efc65] flex items-center justify-center">
+            <div class="rounded-[20px] bg-white/6 border border-white/10 backdrop-blur-sm p-4 space-y-2">
+              <span class="w-8 h-8 rounded-full bg-teal/25 text-lime flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
                 </svg>
@@ -150,17 +150,17 @@ async function resendVerificationEmail() {
         </div>
 
         <!-- Right Panel: Clean Architectural Sign-In Surface -->
-        <div class="lg:col-span-5 rounded-[30px] bg-[#f5f5f5] bg-editorial-grid-light border border-black/[0.07] p-7 sm:p-10 flex flex-col justify-center">
+        <div class="lg:col-span-5 rounded-[30px] bg-surface bg-editorial-grid-light border border-black/[0.07] p-7 sm:p-10 flex flex-col justify-center">
           <div class="w-full max-w-md mx-auto">
             <div class="mb-7">
               <div class="eyebrow-pill mb-4">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#2fa179]" />
+                <span class="w-1.5 h-1.5 rounded-full bg-teal" />
                 <span>Portal Access</span>
               </div>
-              <h2 class="font-display text-3xl sm:text-4xl font-semibold text-[#0b0b0c] tracking-tight">
+              <h2 class="font-display text-3xl sm:text-4xl font-semibold text-ink tracking-tight">
                 Welcome back
               </h2>
-              <p class="text-sm text-[#6a6e6e] mt-1.5">
+              <p class="text-sm text-ink-muted mt-1.5">
                 Sign in with your Folio account credentials.
               </p>
             </div>
@@ -168,7 +168,7 @@ async function resendVerificationEmail() {
             <!-- Password Reset Success Notice -->
             <div
               v-if="passwordResetDone && !errorMessage"
-              class="mb-4 rounded-2xl bg-[#9efc65]/30 border border-[#2fa179]/30 px-4 py-3 text-xs font-semibold text-[#122020]"
+              class="mb-4 rounded-2xl bg-lime/30 border border-teal/30 px-4 py-3 text-xs font-semibold text-forest"
               role="status"
             >
               Your password has been reset. Please sign in with your new credentials.
@@ -204,11 +204,11 @@ async function resendVerificationEmail() {
             <!-- Login Form -->
             <form class="space-y-4" @submit.prevent="handleSubmit">
               <div>
-                <label for="email" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">
+                <label for="email" class="block text-xs font-semibold text-ink mb-1.5">
                   Email Address
                 </label>
                 <div class="relative">
-                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#6a6e6e]">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-ink-muted">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                     </svg>
@@ -221,7 +221,7 @@ async function resendVerificationEmail() {
                     autocomplete="email"
                     aria-label="Email Address"
                     placeholder="name@library.edu"
-                    class="w-full rounded-2xl border border-black/10 bg-white pl-11 pr-4 py-3 text-sm text-[#0b0b0c] placeholder:text-[#6a6e6e]/70 focus:border-[#0b0b0c] focus:ring-2 focus:ring-[#9efc65]/70 focus:outline-none transition-colors"
+                    class="w-full rounded-2xl border border-black/10 bg-white pl-11 pr-4 py-3 text-sm text-ink placeholder:text-ink-muted/70 focus:border-ink focus:ring-2 focus:ring-lime/70 focus:outline-none transition-colors"
                   />
                 </div>
                 <p v-if="fieldErrors.email" class="text-xs text-rose-600 mt-1">
@@ -230,11 +230,11 @@ async function resendVerificationEmail() {
               </div>
 
               <div>
-                <label for="password" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">
+                <label for="password" class="block text-xs font-semibold text-ink mb-1.5">
                   Password
                 </label>
                 <div class="relative">
-                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#6a6e6e]">
+                  <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-ink-muted">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                       <path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" clip-rule="evenodd" />
                     </svg>
@@ -247,12 +247,12 @@ async function resendVerificationEmail() {
                     autocomplete="current-password"
                     aria-label="Password"
                     placeholder="Enter your password"
-                    class="w-full rounded-2xl border border-black/10 bg-white pl-11 pr-11 py-3 text-sm text-[#0b0b0c] placeholder:text-[#6a6e6e]/70 focus:border-[#0b0b0c] focus:ring-2 focus:ring-[#9efc65]/70 focus:outline-none transition-colors"
+                    class="w-full rounded-2xl border border-black/10 bg-white pl-11 pr-11 py-3 text-sm text-ink placeholder:text-ink-muted/70 focus:border-ink focus:ring-2 focus:ring-lime/70 focus:outline-none transition-colors"
                   />
                   <button
                     type="button"
                     :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#6a6e6e] hover:text-[#0b0b0c] cursor-pointer"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-ink-muted hover:text-ink cursor-pointer"
                     @click="showPassword = !showPassword"
                   >
                     <svg
@@ -288,13 +288,13 @@ async function resendVerificationEmail() {
               <div class="flex items-center justify-between pt-0.5 text-xs">
                 <RouterLink
                   to="/register"
-                  class="font-semibold text-[#6a6e6e] hover:text-[#0b0b0c] hover:underline"
+                  class="font-semibold text-ink-muted hover:text-ink hover:underline"
                 >
                   Apply for membership
                 </RouterLink>
                 <RouterLink
                   to="/forgot-password"
-                  class="font-semibold text-[#0b0b0c] hover:underline"
+                  class="font-semibold text-ink hover:underline"
                 >
                   Forgot password?
                 </RouterLink>
@@ -308,7 +308,7 @@ async function resendVerificationEmail() {
                 <span class="mx-auto pl-6">
                   <WavyText :text="authStore.loading ? 'Signing in...' : 'Sign In'" />
                 </span>
-                <span class="wavy-arrow w-8 h-8 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="wavy-arrow w-8 h-8 rounded-full bg-lime text-ink flex items-center justify-center shrink-0" aria-hidden="true">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
                   </svg>
@@ -321,12 +321,12 @@ async function resendVerificationEmail() {
     </main>
 
     <!-- Bottom Minimal Editorial Footer -->
-    <footer class="w-full pt-4 px-1 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6a6e6e]">
+    <footer class="w-full pt-4 px-1 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
       <div>© 2026 Folio®. All rights reserved.</div>
       <div class="flex items-center gap-4">
-        <RouterLink to="/" class="hover:text-[#0b0b0c] transition-colors">Public Catalog (OPAC)</RouterLink>
-        <RouterLink to="/policies" class="hover:text-[#0b0b0c] transition-colors">Policies &amp; Hours</RouterLink>
-        <RouterLink to="/register" class="hover:text-[#0b0b0c] transition-colors">Apply for Membership</RouterLink>
+        <RouterLink to="/" class="hover:text-ink transition-colors">Public Catalog (OPAC)</RouterLink>
+        <RouterLink to="/policies" class="hover:text-ink transition-colors">Policies &amp; Hours</RouterLink>
+        <RouterLink to="/register" class="hover:text-ink transition-colors">Apply for Membership</RouterLink>
       </div>
     </footer>
   </div>

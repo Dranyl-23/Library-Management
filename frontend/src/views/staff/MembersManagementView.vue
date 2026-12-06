@@ -184,8 +184,8 @@ onMounted(() => loadMembers(1));
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Member Registration &amp; Management</h2>
-        <p class="text-sm text-[#6a6e6e]">Register library members, update student details, and manage active or suspended membership status.</p>
+        <h2 class="font-display text-2xl font-semibold text-ink">Member Registration &amp; Management</h2>
+        <p class="text-sm text-ink-muted">Register library members, update student details, and manage active or suspended membership status.</p>
       </div>
       <button
         type="button"
@@ -201,14 +201,14 @@ onMounted(() => loadMembers(1));
         v-model="filters.search"
         type="search"
         placeholder="Search member #, student ID, name, or email..."
-        class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
+        class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadMembers(1)"
       />
       <CustomSelect
         v-model="filters.membership_status"
         :options="membershipFilterOptions"
         aria-label="Filter by membership status"
-        min-width="min-w-[175px]"
+        min-width="min-w-43.75"
         @change="loadMembers(1)"
       />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadMembers(1)">
@@ -220,7 +220,7 @@ onMounted(() => loadMembers(1));
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-[#6a6e6e]">
+            <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               <th class="px-4 py-3.5">Member # / Student ID</th>
               <th class="px-4 py-3.5">Name &amp; Email</th>
               <th class="px-4 py-3.5">Course &amp; Year</th>
@@ -229,28 +229,28 @@ onMounted(() => loadMembers(1));
               <th class="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-black/[0.06]">
+          <tbody class="divide-y divide-black/6">
             <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">Loading members...</td>
+              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">Loading members...</td>
             </tr>
             <tr v-else-if="!members.length">
-              <td colspan="6" class="px-4 py-8 text-center text-[#6a6e6e]">No members found.</td>
+              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">No members found.</td>
             </tr>
-            <tr v-for="m in members" :key="m.id" class="hover:bg-[#f5f5f5]/60 transition-colors">
+            <tr v-for="m in members" :key="m.id" class="hover:bg-surface/60 transition-colors">
               <td class="px-4 py-3">
-                <div class="font-mono font-semibold text-[#0b0b0c]">{{ m.member_number }}</div>
-                <div class="text-xs font-mono text-[#6a6e6e]">{{ m.student_id || '—' }}</div>
+                <div class="font-mono font-semibold text-ink">{{ m.member_number }}</div>
+                <div class="text-xs font-mono text-ink-muted">{{ m.student_id || '—' }}</div>
               </td>
               <td class="px-4 py-3">
-                <div class="font-semibold text-[#0b0b0c]">{{ m.full_name }}</div>
-                <div class="text-xs text-[#6a6e6e]">{{ m.user?.email }} • {{ m.contact_number }}</div>
+                <div class="font-semibold text-ink">{{ m.full_name }}</div>
+                <div class="text-xs text-ink-muted">{{ m.user?.email }} • {{ m.contact_number }}</div>
               </td>
-              <td class="px-4 py-3 text-xs text-[#6a6e6e]">{{ m.course || '—' }} ({{ m.year_level || '—' }})</td>
-              <td class="px-4 py-3 font-semibold text-[#0b0b0c]">{{ m.active_borrowings_count ?? 0 }}</td>
+              <td class="px-4 py-3 text-xs text-ink-muted">{{ m.course || '—' }} ({{ m.year_level || '—' }})</td>
+              <td class="px-4 py-3 font-semibold text-ink">{{ m.active_borrowings_count ?? 0 }}</td>
               <td class="px-4 py-3">
                 <StatusBadge :status="m.membership_status" />
                 <div v-if="m.membership_status === 'pending'" class="text-[11px] mt-1">
-                  <span v-if="m.user?.email_verified_at" class="text-[#2fa179] font-semibold">Email verified</span>
+                  <span v-if="m.user?.email_verified_at" class="text-teal font-semibold">Email verified</span>
                   <span v-else class="text-amber-700 font-semibold">Email unverified</span>
                 </div>
               </td>
@@ -274,7 +274,7 @@ onMounted(() => loadMembers(1));
                 <button type="button" class="btn-overtake-outline px-3 py-1 text-xs" @click="openMemberDetails(m)">
                   Details
                 </button>
-                <button type="button" class="rounded-full bg-[#f5f5f5] hover:bg-[#0b0b0c] hover:text-white px-3 py-1 text-xs font-semibold text-[#0b0b0c] transition-colors cursor-pointer" @click="openEdit(m)">
+                <button type="button" class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer" @click="openEdit(m)">
                   Edit
                 </button>
               </td>
@@ -327,7 +327,7 @@ onMounted(() => loadMembers(1));
             <input v-model="form.contact_number" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Membership Status</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Membership Status</label>
             <CustomSelect
               v-model="form.membership_status"
               :options="membershipFormOptions"

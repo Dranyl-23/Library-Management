@@ -29,10 +29,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-white text-[#0b0b0c]">
+  <div class="min-h-screen flex flex-col bg-white text-ink">
     <a
       href="#public-main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#0b0b0c] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#9efc65] focus:shadow-lg"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-lime focus:shadow-lg"
     >
       Skip to main content
     </a>
@@ -44,7 +44,7 @@ onMounted(() => {
         <RouterLink to="/" class="flex items-center gap-2.5 shrink-0 group">
           <BrandMark size-class="w-9 h-9 shadow-xs transition-transform group-hover:scale-105" />
           <div class="leading-none">
-            <span class="font-display text-xl font-bold tracking-tight text-[#0b0b0c]">Folio</span><sup class="text-[10px] font-bold text-[#2fa179] ml-0.5">&reg;</sup>
+            <span class="font-display text-xl font-bold tracking-tight text-ink">Folio</span><sup class="text-[10px] font-bold text-teal ml-0.5">&reg;</sup>
           </div>
         </RouterLink>
 
@@ -57,8 +57,8 @@ onMounted(() => {
             class="px-4 py-2 rounded-full text-sm font-medium transition-colors"
             :class="
               isActive(link.to)
-                ? 'bg-[#f0f0f0] text-[#0b0b0c] font-semibold'
-                : 'text-[#6a6e6e] hover:text-[#0b0b0c] hover:bg-[#f5f5f5]'
+                ? 'bg-[#f0f0f0] text-ink font-semibold'
+                : 'text-ink-muted hover:text-ink hover:bg-surface'
             "
           >
             {{ link.label }}
@@ -73,7 +73,7 @@ onMounted(() => {
               class="btn-overtake-dark pl-5 pr-2 py-2 text-xs"
             >
               <WavyText text="Go to My Portal" />
-              <span class="wavy-arrow w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
+              <span class="wavy-arrow w-7 h-7 rounded-full bg-white text-ink inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
           </template>
           <template v-else>
@@ -88,7 +88,7 @@ onMounted(() => {
               class="btn-overtake-dark pl-5 pr-2 py-2 text-xs"
             >
               <WavyText text="Sign In" />
-              <span class="wavy-arrow w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
+              <span class="wavy-arrow w-7 h-7 rounded-full bg-white text-ink inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
           </template>
         </div>
@@ -96,7 +96,7 @@ onMounted(() => {
         <!-- Mobile Menu Toggle -->
         <button
           type="button"
-          class="md:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3.5 py-2 text-xs font-semibold text-[#0b0b0c]"
+          class="md:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3.5 py-2 text-xs font-semibold text-ink"
           :aria-expanded="mobileMenuOpen"
           @click="mobileMenuOpen = !mobileMenuOpen"
         >
@@ -112,7 +112,7 @@ onMounted(() => {
           :key="link.to"
           :to="link.to"
           class="block px-4 py-2.5 rounded-full text-sm font-medium"
-          :class="isActive(link.to) ? 'bg-[#0b0b0c] text-white' : 'text-[#6a6e6e]'"
+          :class="isActive(link.to) ? 'bg-ink text-white' : 'text-ink-muted'"
           @click="mobileMenuOpen = false"
         >
           {{ link.label }}
@@ -153,13 +153,13 @@ onMounted(() => {
 
     <!-- Overtake-Style Deep Forest-Teal Inset Footer (#122020, 30px radius) -->
     <div class="px-3 sm:px-4 lg:px-5 pb-5 pt-6 bg-white">
-      <footer class="w-full rounded-[30px] bg-[#122020] bg-editorial-grid-dark text-white overflow-hidden">
+      <footer class="w-full rounded-[30px] bg-forest bg-editorial-grid-dark text-white overflow-hidden">
         <!-- Pre-Footer Editorial CTA -->
         <div class="px-6 sm:px-12 pt-14 pb-12 text-center border-b border-white/10">
           <div class="eyebrow-pill-dark mx-auto mb-5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+            <span class="w-1.5 h-1.5 rounded-full bg-lime" />
             <span>Open Public Access Catalog</span>
-            <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
+            <span class="w-1.5 h-1.5 rounded-full bg-lime" />
           </div>
           <h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white max-w-2xl mx-auto leading-[1.1]">
             Ready to explore the library collection?
@@ -170,7 +170,7 @@ onMounted(() => {
               class="btn-overtake-lime pl-6 pr-2.5 py-2.5 text-sm -rotate-2 hover:rotate-0"
             >
               <WavyText text="Browse Full Catalog" />
-              <span class="wavy-arrow w-8 h-8 rounded-full bg-[#0b0b0c] text-[#9efc65] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
+              <span class="wavy-arrow w-8 h-8 rounded-full bg-ink text-lime inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
             <RouterLink
               v-if="!authStore.isAuthenticated"
@@ -192,10 +192,10 @@ onMounted(() => {
               {{ settingsStore.libraryInfo?.tagline || 'Discover academic, technical, and reference titles across our physical collection with real-time shelf tracking.' }}
             </p>
             <div class="pt-2 flex flex-wrap gap-2">
-              <span class="inline-flex items-center rounded-full bg-white/8 border border-white/10 px-3 py-1 text-[11px] font-medium text-[#9efc65]">
+              <span class="inline-flex items-center rounded-full bg-white/8 border border-white/10 px-3 py-1 text-[11px] font-medium text-lime">
                 OPAC v1 Live
               </span>
-              <span class="inline-flex items-center rounded-full bg-white/8 border border-white/10 px-3 py-1 text-[11px] font-medium text-[#ffbcfc]">
+              <span class="inline-flex items-center rounded-full bg-white/8 border border-white/10 px-3 py-1 text-[11px] font-medium text-lilac">
                 WCAG 2.2 AA
               </span>
             </div>
@@ -205,17 +205,17 @@ onMounted(() => {
             <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Explore</div>
             <ul class="space-y-2">
               <li>
-                <RouterLink to="/" :class="isActive('/') ? 'text-[#9efc65] font-semibold' : 'text-white/80 hover:text-[#9efc65]'">
+                <RouterLink to="/" :class="isActive('/') ? 'text-lime font-semibold' : 'text-white/80 hover:text-lime'">
                   Home
                 </RouterLink>
               </li>
               <li>
-                <RouterLink to="/catalog" :class="isActive('/catalog') ? 'text-[#9efc65] font-semibold' : 'text-white/80 hover:text-[#9efc65]'">
+                <RouterLink to="/catalog" :class="isActive('/catalog') ? 'text-lime font-semibold' : 'text-white/80 hover:text-lime'">
                   Public Catalog
                 </RouterLink>
               </li>
               <li>
-                <RouterLink to="/policies" :class="isActive('/policies') ? 'text-[#9efc65] font-semibold' : 'text-white/80 hover:text-[#9efc65]'">
+                <RouterLink to="/policies" :class="isActive('/policies') ? 'text-lime font-semibold' : 'text-white/80 hover:text-lime'">
                   Policies &amp; Hours
                 </RouterLink>
               </li>
@@ -226,13 +226,13 @@ onMounted(() => {
             <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Portals</div>
             <ul class="space-y-2">
               <li>
-                <RouterLink to="/login" class="text-white/80 hover:text-[#9efc65]">Sign In</RouterLink>
+                <RouterLink to="/login" class="text-white/80 hover:text-lime">Sign In</RouterLink>
               </li>
               <li>
-                <RouterLink to="/register" class="text-white/80 hover:text-[#9efc65]">Apply Online</RouterLink>
+                <RouterLink to="/register" class="text-white/80 hover:text-lime">Apply Online</RouterLink>
               </li>
               <li>
-                <RouterLink to="/forgot-password" class="text-white/80 hover:text-[#9efc65]">Reset Password</RouterLink>
+                <RouterLink to="/forgot-password" class="text-white/80 hover:text-lime">Reset Password</RouterLink>
               </li>
             </ul>
           </div>
@@ -241,14 +241,14 @@ onMounted(() => {
             <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Circulation Desk</div>
             <p class="text-white/85 leading-relaxed">{{ settingsStore.libraryInfo?.opening_hours || 'Mon–Fri: 8:00 AM – 7:00 PM' }}</p>
             <p class="text-[#b7bcbc]">{{ settingsStore.libraryInfo?.address || 'Main Academic Library Building' }}</p>
-            <p class="text-[#9efc65] font-medium pt-1">{{ settingsStore.libraryInfo?.contact_email || 'circulation@library.local' }}</p>
+            <p class="text-lime font-medium pt-1">{{ settingsStore.libraryInfo?.contact_email || 'circulation@library.local' }}</p>
           </div>
         </div>
 
         <!-- Oversized Editorial Footer Wordmark -->
         <div class="px-6 sm:px-12 pb-8 pt-2 border-t border-white/10">
           <div class="font-display font-bold tracking-[-0.04em] text-white/95 text-[clamp(2.75rem,9vw,7.5rem)] leading-none select-none">
-            Folio<span class="text-[#9efc65]">&reg;</span>
+            Folio<span class="text-lime">&reg;</span>
           </div>
           <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#b7bcbc]">
             <span>&copy; 2026 Folio. All rights reserved.</span>

@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
         type="text"
         :placeholder="placeholder"
         autocomplete="off"
-        class="w-full rounded-xl border border-black/14 bg-[#f5f5f5]/50 hover:bg-white focus:bg-white pl-3.5 pr-9 py-2 text-sm text-[#0b0b0c] placeholder:text-[#6a6e6e] focus:border-[#0b0b0c] focus:ring-2 focus:ring-[#9efc65]/70 focus:outline-none transition-all"
+        class="w-full rounded-xl border border-black/14 bg-surface/50 hover:bg-white focus:bg-white pl-3.5 pr-9 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:ring-2 focus:ring-lime/70 focus:outline-none transition-all"
         @focus="handleFocus"
         @input="handleInput"
         @keydown.esc="open = false"
@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
         v-if="query || modelValue"
         type="button"
         aria-label="Clear selection"
-        class="absolute inset-y-0 right-1.5 my-auto w-6 h-6 rounded-full hover:bg-black/10 text-[#6a6e6e] hover:text-[#0b0b0c] flex items-center justify-center text-[11px] cursor-pointer"
+        class="absolute inset-y-0 right-1.5 my-auto w-6 h-6 rounded-full hover:bg-black/10 text-ink-muted hover:text-ink flex items-center justify-center text-[11px] cursor-pointer"
         @click="clearSelection"
       >
         ✕
@@ -158,8 +158,8 @@ onBeforeUnmount(() => {
         class="absolute left-0 right-0 mt-1.5 max-h-60 overflow-y-auto rounded-[20px] border border-black/10 bg-white shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] p-1.5 space-y-0.5 z-50 custom-scrollbar"
         role="listbox"
       >
-        <div v-if="loading" class="px-3 py-3 text-center text-xs text-[#6a6e6e]">Searching...</div>
-        <div v-else-if="!options.length" class="px-3 py-3 text-center text-xs text-[#6a6e6e]">{{ emptyText }}</div>
+        <div v-if="loading" class="px-3 py-3 text-center text-xs text-ink-muted">Searching...</div>
+        <div v-else-if="!options.length" class="px-3 py-3 text-center text-xs text-ink-muted">{{ emptyText }}</div>
         <button
           v-for="opt in options"
           :key="opt.value"
@@ -169,8 +169,8 @@ onBeforeUnmount(() => {
           class="w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl transition-colors cursor-pointer"
           :class="
             String(opt.value) === String(modelValue)
-              ? 'bg-[#122020] text-white'
-              : 'text-[#0b0b0c] hover:bg-[#f5f5f5]'
+              ? 'bg-forest text-white'
+              : 'text-ink hover:bg-surface'
           "
           @click="chooseOption(opt)"
         >
@@ -179,14 +179,14 @@ onBeforeUnmount(() => {
             <div
               v-if="opt.sublabel"
               class="text-[11px] truncate mt-0.5"
-              :class="String(opt.value) === String(modelValue) ? 'text-[#b7bcbc]' : 'text-[#6a6e6e]'"
+              :class="String(opt.value) === String(modelValue) ? 'text-[#b7bcbc]' : 'text-ink-muted'"
             >
               {{ opt.sublabel }}
             </div>
           </div>
           <span
             v-if="String(opt.value) === String(modelValue)"
-            class="w-4 h-4 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center shrink-0"
+            class="w-4 h-4 rounded-full bg-lime text-ink flex items-center justify-center shrink-0"
           >
             <svg class="w-2.5 h-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5l3 3 6-6.5" />

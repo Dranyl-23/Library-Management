@@ -111,8 +111,8 @@ onMounted(loadMatrix);
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Roles &amp; Permissions Matrix</h2>
-        <p class="text-sm text-[#6a6e6e]">
+        <h2 class="font-display text-2xl font-semibold text-ink">Roles &amp; Permissions Matrix</h2>
+        <p class="text-sm text-ink-muted">
           Edit server-enforced RBAC module permissions per role or create custom library roles. All updates are audit-logged.
         </p>
       </div>
@@ -125,7 +125,7 @@ onMounted(loadMatrix);
       </button>
     </div>
 
-    <div v-if="loading" class="text-sm text-[#6a6e6e]">Loading roles and permissions matrix...</div>
+    <div v-if="loading" class="text-sm text-ink-muted">Loading roles and permissions matrix...</div>
 
     <div v-else class="space-y-6">
       <div
@@ -133,16 +133,16 @@ onMounted(loadMatrix);
         :key="role.id"
         class="card-editorial p-6 space-y-4"
       >
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/6 pb-4">
           <div>
             <div class="flex items-center gap-2.5">
-              <h3 class="font-display text-lg font-semibold text-[#0b0b0c]">{{ role.name }}</h3>
+              <h3 class="font-display text-lg font-semibold text-ink">{{ role.name }}</h3>
               <StatusBadge :status="role.slug" />
-              <span class="text-xs text-[#6a6e6e] font-medium">
+              <span class="text-xs text-ink-muted font-medium">
                 ({{ (selectedPermIdsByRole[role.id] || []).length }} selected)
               </span>
             </div>
-            <p class="text-xs text-[#6a6e6e] mt-1">{{ role.description || 'Custom RBAC role' }}</p>
+            <p class="text-xs text-ink-muted mt-1">{{ role.description || 'Custom RBAC role' }}</p>
           </div>
           <button
             type="button"
@@ -158,9 +158,9 @@ onMounted(loadMatrix);
           <div
             v-for="(perms, modName) in groupedPermissions"
             :key="`${role.id}-${modName}`"
-            class="rounded-2xl border border-black/[0.06] bg-[#f5f5f5]/80 p-4 space-y-2.5"
+            class="rounded-2xl border border-black/6 bg-surface/80 p-4 space-y-2.5"
           >
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#6a6e6e]">{{ modName }}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">{{ modName }}</div>
             <div
               v-for="perm in perms"
               :key="perm.id"
@@ -171,8 +171,8 @@ onMounted(loadMatrix);
                 @update:model-value="togglePermission(role.id, perm.id)"
               >
                 <span>
-                  <strong class="font-medium text-[#0b0b0c] block leading-tight">{{ perm.name }}</strong>
-                  <span class="font-mono text-[10px] text-[#6a6e6e]">{{ perm.slug }}</span>
+                  <strong class="font-medium text-ink block leading-tight">{{ perm.name }}</strong>
+                  <span class="font-mono text-[10px] text-ink-muted">{{ perm.slug }}</span>
                 </span>
               </CustomCheckbox>
             </div>
@@ -185,16 +185,16 @@ onMounted(loadMatrix);
       <form class="space-y-4" @submit.prevent="createCustomRole">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Role Name *</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Role Name *</label>
             <input v-model="roleForm.name" type="text" required placeholder="e.g. Catalog Assistant" class="w-full rounded-xl border border-black/14 px-3.5 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Slug (optional)</label>
+            <label class="block text-xs font-semibold text-ink mb-1">Slug (optional)</label>
             <input v-model="roleForm.slug" type="text" placeholder="catalog_assistant" class="w-full rounded-xl border border-black/14 px-3.5 py-2 text-sm font-mono" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Description</label>
+          <label class="block text-xs font-semibold text-ink mb-1">Description</label>
           <textarea v-model="roleForm.description" rows="2" class="w-full rounded-xl border border-black/14 px-3.5 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2 pt-2">

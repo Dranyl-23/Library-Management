@@ -41,14 +41,14 @@ async function handleSubmit() {
 
 <template>
   <div class="min-h-screen flex items-center justify-center bg-white px-4 py-10">
-    <div class="w-full max-w-md rounded-[30px] bg-[#f5f5f5] bg-editorial-grid-light border border-black/[0.08] p-8 sm:p-9 space-y-5">
+    <div class="w-full max-w-md rounded-[30px] bg-surface bg-editorial-grid-light border border-black/8 p-8 sm:p-9 space-y-5">
       <div class="text-center space-y-2">
         <RouterLink to="/" class="inline-flex items-center gap-2">
           <BrandMark size-class="w-8 h-8" />
-          <span class="font-display text-lg font-bold tracking-tight text-[#0b0b0c]">Folio®</span>
+          <span class="font-display text-lg font-bold tracking-tight text-ink">Folio®</span>
         </RouterLink>
-        <h1 class="font-display text-2xl font-semibold text-[#0b0b0c] pt-1">Set New Password</h1>
-        <p class="text-xs text-[#6a6e6e] leading-relaxed">
+        <h1 class="font-display text-2xl font-semibold text-ink pt-1">Set New Password</h1>
+        <p class="text-xs text-ink-muted leading-relaxed">
           Choose a strong password of at least 8 characters. All previous sessions will be signed out.
         </p>
       </div>
@@ -63,7 +63,7 @@ async function handleSubmit() {
 
       <form class="space-y-4" @submit.prevent="handleSubmit">
         <div>
-          <label for="reset-account-email" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">
+          <label for="reset-account-email" class="block text-xs font-semibold text-ink mb-1.5">
             Email Address
           </label>
           <input
@@ -71,13 +71,13 @@ async function handleSubmit() {
             v-model="form.email"
             type="email"
             required
-            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm text-[#0b0b0c] focus:border-[#0b0b0c] focus:outline-none"
+            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm text-ink focus:border-ink focus:outline-none"
           />
           <p v-if="fieldErrors.email" class="text-xs text-rose-600 mt-1">{{ fieldErrors.email[0] }}</p>
         </div>
 
         <div>
-          <label for="reset-token" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">
+          <label for="reset-token" class="block text-xs font-semibold text-ink mb-1.5">
             Reset Token
           </label>
           <input
@@ -85,13 +85,13 @@ async function handleSubmit() {
             v-model="form.token"
             type="text"
             required
-            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm font-mono text-[#0b0b0c] focus:border-[#0b0b0c] focus:outline-none"
+            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm font-mono text-ink focus:border-ink focus:outline-none"
           />
           <p v-if="fieldErrors.token" class="text-xs text-rose-600 mt-1">{{ fieldErrors.token[0] }}</p>
         </div>
 
         <div>
-          <label for="new-password" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">
+          <label for="new-password" class="block text-xs font-semibold text-ink mb-1.5">
             New Password
           </label>
           <input
@@ -101,13 +101,13 @@ async function handleSubmit() {
             required
             minlength="8"
             autocomplete="new-password"
-            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm text-[#0b0b0c] focus:border-[#0b0b0c] focus:outline-none"
+            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm text-ink focus:border-ink focus:outline-none"
           />
           <p v-if="fieldErrors.password" class="text-xs text-rose-600 mt-1">{{ fieldErrors.password[0] }}</p>
         </div>
 
         <div>
-          <label for="confirm-password" class="block text-xs font-semibold text-[#0b0b0c] mb-1.5">
+          <label for="confirm-password" class="block text-xs font-semibold text-ink mb-1.5">
             Confirm New Password
           </label>
           <input
@@ -117,7 +117,7 @@ async function handleSubmit() {
             required
             minlength="8"
             autocomplete="new-password"
-            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm text-[#0b0b0c] focus:border-[#0b0b0c] focus:outline-none"
+            class="w-full rounded-2xl border border-black/12 bg-white px-4 py-2.5 text-sm text-ink focus:border-ink focus:outline-none"
           />
         </div>
 
@@ -130,8 +130,8 @@ async function handleSubmit() {
         </button>
       </form>
 
-      <div class="text-center pt-3 border-t border-black/[0.08]">
-        <RouterLink to="/login" class="text-xs font-semibold text-[#0b0b0c] hover:underline">
+      <div class="text-center pt-3 border-t border-black/8">
+        <RouterLink to="/login" class="text-xs font-semibold text-ink hover:underline">
           ← Back to Sign In
         </RouterLink>
       </div>

@@ -32,9 +32,9 @@ function onToggle(event: Event) {
       disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
       pill
         ? modelValue
-          ? 'rounded-full bg-[#122020] text-white px-3.5 py-1.5 text-xs font-semibold border border-[#122020]'
-          : 'rounded-full bg-[#f5f5f5] hover:bg-[#ebebeb] text-[#0b0b0c] px-3.5 py-1.5 text-xs font-medium border border-black/[0.08]'
-        : 'text-xs font-medium text-[#0b0b0c]',
+          ? 'rounded-full bg-forest text-white px-3.5 py-1.5 text-xs font-semibold border border-forest'
+          : 'rounded-full bg-surface hover:bg-[#ebebeb] text-ink px-3.5 py-1.5 text-xs font-medium border border-black/8'
+        : 'text-xs font-medium text-ink',
     ]"
   >
     <input
@@ -45,12 +45,12 @@ function onToggle(event: Event) {
       @change="onToggle"
     />
     <span
-      class="w-4 h-4 rounded-[6px] border flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#9efc65] peer-focus-visible:ring-offset-1"
+      class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-lime peer-focus-visible:ring-offset-1"
       :class="
         modelValue
           ? pill
-            ? 'bg-[#9efc65] border-[#9efc65] text-[#0b0b0c]'
-            : 'bg-[#122020] border-[#122020] text-[#9efc65]'
+            ? 'bg-lime border-lime text-ink'
+            : 'bg-forest border-forest text-lime'
           : 'bg-white border-black/25'
       "
     >
