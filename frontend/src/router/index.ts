@@ -1,9 +1,13 @@
+import { ref } from 'vue';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import PortalLayout from '@/layouts/PortalLayout.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import LoginView from '@/views/auth/LoginView.vue';
 import type { RoleSlug } from '@/types/library';
+
+export const isRouteNavigating = ref(false);
+const CHUNK_RELOAD_KEY = 'folio_chunk_reload_attempted';
 
 declare module 'vue-router' {
     interface RouteMeta {
@@ -339,7 +343,11 @@ const router = createRouter({
     },
 });
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
+    if (to.path !== from.path) {
+        isRouteNavigating.value = true;
+    }
+
     const authStore = useAuthStore();
     if (!authStore.initialized) {
         await authStore.initialize();
@@ -359,6 +367,34 @@ router.beforeEach(async (to) => {
     }
 
     return true;
+});
+
+router.afterEach((to) => {
+    isRouteNavigating.value = false;
+    sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+
+    if (typeof document !== 'undefined') {
+        const pageTitle = to.meta?.title;
+        document.title = pageTitle
+            ? pageTitle.includes('Folio')
+                ? pageTitle
+                : `${pageTitle} — Folio`
+            : 'Folio — Library Management System';
+    }
+});
+
+router.onError((error) => {
+    isRouteNavigating.value = false;
+    const message = error instanceof Error ? error.message : String(error);
+    const isChunkError =
+        message.includes('Failed to fetch dynamically imported module') ||
+        message.includes('Importing a module script failed') ||
+        message.includes('Loading chunk');
+
+    if (isChunkError && typeof window !== 'undefined' && !sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+        window.location.reload();
+    }
 });
 
 export default router;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
@@ -7,12 +7,16 @@ import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const toastStore = useToastStore();
 const users = ref<any[]>([]);
 const roles = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
 
 const roleFilterOptions = computed(() => [
   { value: '', label: 'All Roles' },
@@ -40,6 +44,19 @@ const filters = reactive({
   page: 1,
 });
 
+const hasActiveFilters = computed(() => Boolean(filters.search.trim() || filters.role || filters.status));
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => filters.search,
+  () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadData(1);
+    }, 300);
+  }
+);
+
 const modalOpen = ref(false);
 const editingUser = ref<any>(null);
 const saving = ref(false);
@@ -56,6 +73,7 @@ const form = reactive({
 async function loadData(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const [usersRes, rolesRes] = await Promise.all([
       libraryApi.getUsers(filters),
@@ -65,10 +83,20 @@ async function loadData(page = 1) {
     meta.value = usersRes.meta || null;
     roles.value = rolesRes.data || [];
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load user accounts.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
+}
+
+function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer);
+  filters.search = '';
+  filters.role = '';
+  filters.status = '';
+  loadData(1);
 }
 
 function openCreate() {
@@ -118,6 +146,9 @@ async function saveUser() {
 }
 
 onMounted(() => loadData(1));
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
 </script>
 
 <template>
@@ -141,6 +172,7 @@ onMounted(() => loadData(1));
       <input
         v-model="filters.search"
         type="search"
+        aria-label="Search users by name or email"
         placeholder="Search name or email..."
         class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
@@ -159,6 +191,14 @@ onMounted(() => loadData(1));
         min-width="min-w-37.5"
         @change="loadData(1)"
       />
+      <button
+        v-if="hasActiveFilters"
+        type="button"
+        class="btn-overtake-outline px-4 py-2 text-xs"
+        @click="resetFilters"
+      >
+        Reset
+      </button>
       <button
         type="button"
         class="btn-overtake-dark px-5 py-2 text-xs"
@@ -182,31 +222,51 @@ onMounted(() => loadData(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading users...</td>
+            <TableSkeletonRows v-if="loading" :columns="5" :rows="6" />
+            <tr v-else-if="loadError">
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  variant="error"
+                  compact
+                  title="Failed to load user accounts"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadData(filters.page)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!users.length">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No user accounts found.</td>
-            </tr>
-            <tr v-for="u in users" :key="u.id" class="hover:bg-surface/60 transition-colors">
-              <td class="px-4 py-3 font-medium text-ink">{{ u.name }}</td>
-              <td class="px-4 py-3 text-ink-muted">{{ u.email }}</td>
-              <td class="px-4 py-3">
-                <StatusBadge :status="u.role?.slug" />
-              </td>
-              <td class="px-4 py-3">
-                <StatusBadge :status="u.status" />
-              </td>
-              <td class="px-4 py-3 text-right">
-                <button
-                  type="button"
-                  class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
-                  @click="openEdit(u)"
-                >
-                  Edit
-                </button>
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  compact
+                  title="No user accounts found"
+                  :description="hasActiveFilters ? 'Try clearing your active filters.' : 'Create a new account to grant portal access.'"
+                  :action-label="hasActiveFilters ? 'Clear Filters' : undefined"
+                  @action="resetFilters"
+                />
               </td>
             </tr>
+            <template v-else>
+              <tr v-for="u in users" :key="u.id" class="hover:bg-surface/60 transition-colors">
+                <td class="px-4 py-3 font-medium text-ink">{{ u.name }}</td>
+                <td class="px-4 py-3 text-ink-muted">{{ u.email }}</td>
+                <td class="px-4 py-3">
+                  <StatusBadge :status="u.role?.slug" />
+                </td>
+                <td class="px-4 py-3">
+                  <StatusBadge :status="u.status" />
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                    @click="openEdit(u)"
+                  >
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -220,28 +280,30 @@ onMounted(() => loadData(1));
     >
       <form class="space-y-4" @submit.prevent="saveUser">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <label for="user-full-name" class="block text-xs font-semibold text-ink mb-1">Full Name</label>
           <input
+            id="user-full-name"
             v-model="form.name"
             type="text"
             required
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
           />
           <p v-if="formErrors.name" class="text-xs text-rose-600 mt-1">{{ formErrors.name[0] }}</p>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <label for="user-email" class="block text-xs font-semibold text-ink mb-1">Email Address</label>
           <input
+            id="user-email"
             v-model="form.email"
             type="email"
             required
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
           />
           <p v-if="formErrors.email" class="text-xs text-rose-600 mt-1">{{ formErrors.email[0] }}</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Role</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Role</span>
             <CustomSelect
               v-model="form.role_id"
               :options="roleFormOptions"
@@ -251,7 +313,7 @@ onMounted(() => loadData(1));
             <p v-if="formErrors.role_id" class="text-xs text-rose-600 mt-1">{{ formErrors.role_id[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Status</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Status</span>
             <CustomSelect
               v-model="form.status"
               :options="statusFormOptions"
@@ -262,21 +324,22 @@ onMounted(() => loadData(1));
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">
+          <label for="user-password" class="block text-xs font-semibold text-ink mb-1">
             {{ editingUser ? 'New Password (leave blank to keep current)' : 'Password (min 8 chars)' }}
           </label>
           <div class="relative">
             <input
+              id="user-password"
               v-model="form.password"
               :type="showPassword ? 'text' : 'password'"
               :required="!editingUser"
               minlength="8"
-              class="w-full rounded-lg border border-slate-300 pl-3 pr-10 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink pl-3.5 pr-10 py-2 text-sm focus:outline-none"
             />
             <button
               type="button"
               :aria-label="showPassword ? 'Hide password' : 'Show password'"
-              class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
+              class="absolute inset-y-0 right-0 flex items-center pr-3 text-ink-muted hover:text-ink cursor-pointer"
               @click="showPassword = !showPassword"
             >
               <svg v-if="!showPassword" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
@@ -301,8 +364,9 @@ onMounted(() => loadData(1));
           <button
             type="submit"
             :disabled="saving"
-            class="btn-overtake-dark px-5 py-2 text-xs"
+            class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50"
           >
+            <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Saving...' : 'Save Account' }}
           </button>
         </div>

@@ -69,6 +69,55 @@ describe('Custom Overtake Form Controls', () => {
     focusSpy.mockRestore();
   });
 
+  it('auto right-aligns CustomSelect when opened near the right edge of the viewport', async () => {
+    const origClientWidth = Object.getOwnPropertyDescriptor(document.documentElement, 'clientWidth');
+    Object.defineProperty(document.documentElement, 'clientWidth', {
+      configurable: true,
+      value: 1263,
+    });
+
+    const wrapper = mount(CustomSelect, {
+      props: {
+        modelValue: '',
+        searchable: true,
+        options: [
+          { value: '', label: 'All Publishers' },
+          { value: '1', label: 'Ateneo de Manila University Press' },
+          { value: '2', label: 'Addison-Wesley Professional' },
+        ],
+      },
+      global: {
+        stubs: { Teleport: true },
+      },
+    });
+
+    const triggerEl = wrapper.find('button[role="combobox"]').element as HTMLElement;
+    vi.spyOn(triggerEl, 'getBoundingClientRect').mockReturnValue({
+      left: 1080,
+      right: 1245,
+      top: 160,
+      bottom: 200,
+      width: 165,
+      height: 40,
+      x: 1080,
+      y: 160,
+      toJSON: () => ({}),
+    });
+
+    await wrapper.find('button[role="combobox"]').trigger('click');
+
+    const listboxEl = wrapper.find('[role="listbox"]').element as HTMLElement;
+    expect(listboxEl.style.left).toBe('auto');
+    expect(listboxEl.style.right).toBe('18px');
+
+    if (origClientWidth) {
+      Object.defineProperty(document.documentElement, 'clientWidth', origClientWidth);
+    } else {
+      delete (document.documentElement as any).clientWidth;
+    }
+    vi.restoreAllMocks();
+  });
+
   it('toggles password visibility eye buttons in RegisterView', async () => {
     const wrapper = mount(RegisterView, {
       global: {

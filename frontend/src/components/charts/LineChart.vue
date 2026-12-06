@@ -57,12 +57,12 @@ function polylinePoints(values: number[]): string {
 
 <template>
   <div class="w-full">
-    <div v-if="!labels.length" class="py-10 text-center text-xs text-slate-400">
+    <div v-if="!labels.length" class="py-10 text-center text-xs text-ink-muted">
       {{ emptyText }}
     </div>
     <template v-else>
       <div class="flex flex-wrap items-center gap-4 mb-2">
-        <div v-for="s in series" :key="s.name" class="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+        <div v-for="s in series" :key="s.name" class="flex items-center gap-1.5 text-xs text-ink-muted font-medium">
           <span class="w-2.5 h-2.5 rounded-full inline-block" :style="{ backgroundColor: s.color }" />
           <span>{{ s.name }}</span>
         </div>
@@ -87,7 +87,7 @@ function polylinePoints(values: number[]): string {
             :x="padLeft - 8"
             :y="yPos(tick) + 4"
             text-anchor="end"
-            class="fill-slate-400 text-[10px]"
+            class="fill-ink-muted text-[10px]"
           >
             {{ tick }}
           </text>
@@ -124,7 +124,7 @@ function polylinePoints(values: number[]): string {
           :x="xPos(idx)"
           :y="height - 10"
           text-anchor="middle"
-          class="fill-slate-500 text-[10px] font-medium"
+          class="fill-ink-muted text-[10px] font-medium"
         >
           {{ label }}
         </text>

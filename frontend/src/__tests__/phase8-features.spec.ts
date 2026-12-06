@@ -106,6 +106,11 @@ describe('Phase 8 Frontend Stores, SVG Charts & Shared Components', () => {
                 fetcher,
                 placeholder: 'Find member',
             },
+            global: {
+                stubs: {
+                    Teleport: true,
+                },
+            },
         });
 
         await wrapper.find('input').trigger('focus');

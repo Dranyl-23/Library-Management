@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
@@ -8,6 +8,9 @@ import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { MemberSummary } from '@/types/library';
 
 const toastStore = useToastStore();
@@ -15,6 +18,8 @@ const { formatCurrency, formatDateTime } = useFormatters();
 const members = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
+const approvingId = ref<number | null>(null);
 
 const membershipFilterOptions = [
   { value: '', label: 'All Statuses' },
@@ -37,6 +42,19 @@ const filters = reactive({
   membership_status: '',
   page: 1,
 });
+
+const hasActiveFilters = computed(() => Boolean(filters.search.trim() || filters.membership_status));
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => filters.search,
+  () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadMembers(1);
+    }, 300);
+  }
+);
 
 const modalOpen = ref(false);
 const editingMember = ref<any>(null);
@@ -65,15 +83,25 @@ const form = reactive({
 async function loadMembers(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const res = await libraryApi.getMembers(filters);
     members.value = res.data || [];
     meta.value = res.meta || null;
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load members.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
+}
+
+function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer);
+  filters.search = '';
+  filters.membership_status = '';
+  loadMembers(1);
 }
 
 function openCreate() {
@@ -150,12 +178,15 @@ async function openMemberDetails(member: any) {
 }
 
 async function handleApprove(member: any) {
+  approvingId.value = member.id;
   try {
     await libraryApi.approveMember(member.id);
     toastStore.success(`Approved membership for ${member.full_name}.`);
     await loadMembers(filters.page);
   } catch (err: any) {
     toastStore.error(err.message || 'Unable to approve member.');
+  } finally {
+    approvingId.value = null;
   }
 }
 
@@ -181,6 +212,9 @@ async function submitReject() {
 }
 
 onMounted(() => loadMembers(1));
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
 </script>
 
 <template>
@@ -203,6 +237,7 @@ onMounted(() => loadMembers(1));
       <input
         v-model="filters.search"
         type="search"
+        aria-label="Search members by number, student ID, name, or email"
         placeholder="Search member #, student ID, name, or email..."
         class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadMembers(1)"
@@ -214,6 +249,14 @@ onMounted(() => loadMembers(1));
         min-width="min-w-43.75"
         @change="loadMembers(1)"
       />
+      <button
+        v-if="hasActiveFilters"
+        type="button"
+        class="btn-overtake-outline px-4 py-2 text-xs"
+        @click="resetFilters"
+      >
+        Reset
+      </button>
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadMembers(1)">
         Search
       </button>
@@ -233,55 +276,77 @@ onMounted(() => loadMembers(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">Loading members...</td>
+            <TableSkeletonRows v-if="loading" :columns="6" :rows="6" />
+            <tr v-else-if="loadError">
+              <td colspan="6" class="p-4">
+                <EmptyState
+                  variant="error"
+                  compact
+                  title="Failed to load members"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadMembers(filters.page)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!members.length">
-              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">No members found.</td>
-            </tr>
-            <tr v-for="m in members" :key="m.id" class="hover:bg-surface/60 transition-colors">
-              <td class="px-4 py-3">
-                <div class="font-mono font-semibold text-ink">{{ m.member_number }}</div>
-                <div class="text-xs font-mono text-ink-muted">{{ m.student_id || '—' }}</div>
-              </td>
-              <td class="px-4 py-3">
-                <div class="font-semibold text-ink">{{ m.full_name }}</div>
-                <div class="text-xs text-ink-muted">{{ m.user?.email }} • {{ m.contact_number }}</div>
-              </td>
-              <td class="px-4 py-3 text-xs text-ink-muted">{{ m.course || '—' }} ({{ m.year_level || '—' }})</td>
-              <td class="px-4 py-3 font-semibold text-ink">{{ m.active_borrowings_count ?? 0 }}</td>
-              <td class="px-4 py-3">
-                <StatusBadge :status="m.membership_status" />
-                <div v-if="m.membership_status === 'pending'" class="text-[11px] mt-1">
-                  <span v-if="m.user?.email_verified_at" class="text-teal font-semibold">Email verified</span>
-                  <span v-else class="text-amber-700 font-semibold">Email unverified</span>
-                </div>
-              </td>
-              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                <button
-                  v-if="m.membership_status === 'pending'"
-                  type="button"
-                  class="btn-overtake-lime px-3 py-1 text-xs"
-                  @click="handleApprove(m)"
-                >
-                  Approve
-                </button>
-                <button
-                  v-if="m.membership_status === 'pending'"
-                  type="button"
-                  class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
-                  @click="openRejectModal(m)"
-                >
-                  Reject
-                </button>
-                <button type="button" class="btn-overtake-outline px-3 py-1 text-xs" @click="openMemberDetails(m)">
-                  Details
-                </button>
-                <button type="button" class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer" @click="openEdit(m)">
-                  Edit
-                </button>
+              <td colspan="6" class="p-4">
+                <EmptyState
+                  compact
+                  title="No members found"
+                  :description="hasActiveFilters ? 'Try clearing your search or status filters.' : 'Register a new library member to begin circulation.'"
+                  :action-label="hasActiveFilters ? 'Clear Filters' : undefined"
+                  @action="resetFilters"
+                />
               </td>
             </tr>
+            <template v-else>
+              <tr v-for="m in members" :key="m.id" class="hover:bg-surface/60 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-mono font-semibold text-ink">{{ m.member_number }}</div>
+                  <div class="text-xs font-mono text-ink-muted">{{ m.student_id || '—' }}</div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="font-semibold text-ink">{{ m.full_name }}</div>
+                  <div class="text-xs text-ink-muted">{{ m.user?.email }} &middot; {{ m.contact_number }}</div>
+                </td>
+                <td class="px-4 py-3 text-xs text-ink-muted">{{ m.course || '—' }} ({{ m.year_level || '—' }})</td>
+                <td class="px-4 py-3 font-semibold text-ink">{{ m.active_borrowings_count ?? 0 }}</td>
+                <td class="px-4 py-3">
+                  <StatusBadge :status="m.membership_status" />
+                  <div v-if="m.membership_status === 'pending'" class="text-[11px] mt-1">
+                    <span v-if="m.user?.email_verified_at" class="text-teal-dark font-semibold">Email verified</span>
+                    <span v-else class="text-amber-700 font-semibold">Email unverified</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <button
+                    v-if="m.membership_status === 'pending'"
+                    type="button"
+                    :disabled="approvingId === m.id"
+                    class="btn-overtake-lime inline-flex items-center gap-1 px-3 py-1 text-xs disabled:opacity-50"
+                    @click="handleApprove(m)"
+                  >
+                    <LoadingSpinner v-if="approvingId === m.id" size="xs" />
+                    {{ approvingId === m.id ? 'Approving...' : 'Approve' }}
+                  </button>
+                  <button
+                    v-if="m.membership_status === 'pending'"
+                    type="button"
+                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
+                    @click="openRejectModal(m)"
+                  >
+                    Reject
+                  </button>
+                  <button type="button" class="btn-overtake-outline px-3 py-1 text-xs" @click="openMemberDetails(m)">
+                    Details
+                  </button>
+                  <button type="button" class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer" @click="openEdit(m)">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -297,37 +362,38 @@ onMounted(() => loadMembers(1));
       <form class="space-y-4" @submit.prevent="saveMember">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">First Name</label>
-            <input v-model="form.first_name" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-first-name" class="block text-xs font-semibold text-ink mb-1">First Name</label>
+            <input id="member-first-name" v-model="form.first_name" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Last Name</label>
-            <input v-model="form.last_name" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-last-name" class="block text-xs font-semibold text-ink mb-1">Last Name</label>
+            <input id="member-last-name" v-model="form.last_name" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-            <input v-model="form.email" type="email" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-email" class="block text-xs font-semibold text-ink mb-1">Email Address</label>
+            <input id="member-email" v-model="form.email" type="email" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
             <p v-if="formErrors.email" class="text-xs text-rose-600 mt-1">{{ formErrors.email[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Student / Faculty ID</label>
-            <input v-model="form.student_id" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-student-id" class="block text-xs font-semibold text-ink mb-1">Student / Faculty ID</label>
+            <input id="member-student-id" v-model="form.student_id" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
             <p v-if="formErrors.student_id" class="text-xs text-rose-600 mt-1">{{ formErrors.student_id[0] }}</p>
           </div>
           <div v-if="!editingMember" class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Account Password (optional)</label>
+            <label for="member-password" class="block text-xs font-semibold text-ink mb-1">Initial Account Password (optional)</label>
             <div class="relative">
               <input
+                id="member-password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
                 minlength="8"
                 placeholder="Leave blank to auto-generate a secure password"
-                class="w-full rounded-lg border border-slate-300 pl-3 pr-10 py-2 text-sm"
+                class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink pl-3.5 pr-10 py-2 text-sm focus:outline-none"
               />
               <button
                 type="button"
                 :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                class="absolute inset-y-0 right-0 flex items-center pr-3 text-ink-muted hover:text-ink transition-colors cursor-pointer"
                 @click="showPassword = !showPassword"
               >
                 <svg
@@ -358,11 +424,11 @@ onMounted(() => loadMembers(1));
             <p v-if="formErrors.password" class="text-xs text-rose-600 mt-1">{{ formErrors.password[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number</label>
-            <input v-model="form.contact_number" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-contact" class="block text-xs font-semibold text-ink mb-1">Contact Number</label>
+            <input id="member-contact" v-model="form.contact_number" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Membership Status</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Membership Status</span>
             <CustomSelect
               v-model="form.membership_status"
               :options="membershipFormOptions"
@@ -371,23 +437,24 @@ onMounted(() => loadMembers(1));
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Course / Department</label>
-            <input v-model="form.course" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-course" class="block text-xs font-semibold text-ink mb-1">Course / Department</label>
+            <input id="member-course" v-model="form.course" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Year Level</label>
-            <input v-model="form.year_level" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-year" class="block text-xs font-semibold text-ink mb-1">Year Level</label>
+            <input id="member-year" v-model="form.year_level" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
-            <input v-model="form.address" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="member-address" class="block text-xs font-semibold text-ink mb-1">Address</label>
+            <input id="member-address" v-model="form.address" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="btn-overtake-dark px-5 py-2 text-xs">
+          <button type="submit" :disabled="saving" class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Saving...' : 'Save Member' }}
           </button>
         </div>
@@ -397,18 +464,19 @@ onMounted(() => loadMembers(1));
     <!-- Reject Pending Application Modal -->
     <BaseModal :open="rejectOpen" title="Decline Membership Application" @close="rejectOpen = false">
       <form class="space-y-4" @submit.prevent="submitReject">
-        <p v-if="rejectingMember" class="text-xs text-slate-600">
-          Declining <strong>{{ rejectingMember.full_name }}</strong> ({{ rejectingMember.user?.email }}). An update email will be sent to the applicant.
+        <p v-if="rejectingMember" class="text-xs text-ink-muted">
+          Declining <strong class="text-ink">{{ rejectingMember.full_name }}</strong> ({{ rejectingMember.user?.email }}). An update email will be sent to the applicant.
         </p>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Optional Reason / Notes</label>
-          <textarea v-model="rejectReason" rows="3" placeholder="e.g. Unverifiable student ID or incomplete address." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="member-reject-reason" class="block text-xs font-semibold text-ink mb-1">Optional Reason / Notes</label>
+          <textarea id="member-reject-reason" v-model="rejectReason" rows="3" placeholder="e.g. Unverifiable student ID or incomplete address." class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="rejectOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold cursor-pointer">
+          <button type="submit" :disabled="saving" class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer">
+            <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Declining...' : 'Confirm Decline' }}
           </button>
         </div>
@@ -422,46 +490,60 @@ onMounted(() => loadMembers(1));
       max-width="max-w-3xl"
       @close="detailOpen = false"
     >
-      <div v-if="detailLoading" class="py-10 text-center text-sm text-slate-400">Loading member summary...</div>
+      <div v-if="detailLoading" class="space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div v-for="n in 4" :key="n" class="rounded-2xl bg-surface border border-black/8 p-3.5 space-y-2">
+            <div class="h-2.5 w-16 rounded-full skeleton-shimmer" />
+            <div class="h-5 w-24 rounded-full skeleton-shimmer" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div v-for="n in 2" :key="n" class="rounded-2xl border border-black/8 p-4 space-y-3">
+            <div class="h-3 w-28 rounded-full skeleton-shimmer" />
+            <div class="h-10 w-full rounded-xl skeleton-shimmer" />
+            <div class="h-10 w-full rounded-xl skeleton-shimmer" />
+          </div>
+        </div>
+      </div>
       <div v-else-if="memberDetail" class="space-y-5 text-xs">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
-            <div class="text-slate-400 uppercase text-[10px] font-bold">Member #</div>
-            <div class="font-mono font-bold text-slate-900 mt-0.5">{{ memberDetail.member.member_number }}</div>
+          <div class="rounded-2xl bg-surface border border-black/8 p-3.5">
+            <div class="text-ink-muted uppercase text-[10px] font-bold">Member #</div>
+            <div class="font-mono font-bold text-ink mt-0.5">{{ memberDetail.member.member_number }}</div>
           </div>
-          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
-            <div class="text-slate-400 uppercase text-[10px] font-bold">Status</div>
+          <div class="rounded-2xl bg-surface border border-black/8 p-3.5">
+            <div class="text-ink-muted uppercase text-[10px] font-bold">Status</div>
             <div class="mt-0.5"><StatusBadge :status="memberDetail.member.membership_status" /></div>
           </div>
-          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
-            <div class="text-slate-400 uppercase text-[10px] font-bold">Active Loans</div>
-            <div class="text-base font-extrabold text-slate-900 mt-0.5">{{ memberDetail.active_borrowings.length }}</div>
+          <div class="rounded-2xl bg-surface border border-black/8 p-3.5">
+            <div class="text-ink-muted uppercase text-[10px] font-bold">Active Loans</div>
+            <div class="text-base font-extrabold text-ink mt-0.5">{{ memberDetail.active_borrowings.length }}</div>
           </div>
-          <div class="rounded-lg bg-rose-50 border border-rose-200 p-3">
-            <div class="text-rose-500 uppercase text-[10px] font-bold">Unpaid Fines</div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5">
+            <div class="text-rose-700 uppercase text-[10px] font-bold">Unpaid Fines</div>
             <div class="text-base font-extrabold text-rose-700 mt-0.5">{{ formatCurrency(memberDetail.unpaid_fines_total) }}</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-lg border border-slate-200 p-3.5 space-y-2">
-            <h4 class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Active Loans</h4>
-            <div v-if="!memberDetail.active_borrowings.length" class="text-slate-400">No open borrowings.</div>
-            <div v-for="loan in memberDetail.active_borrowings" :key="loan.id" class="border-t border-slate-100 pt-2 first:border-t-0 first:pt-0">
-              <div class="font-semibold text-slate-900">{{ loan.copy?.book?.title }}</div>
-              <div class="text-slate-500 flex items-center justify-between mt-0.5">
+          <div class="rounded-2xl border border-black/8 p-4 space-y-2">
+            <h4 class="font-bold uppercase tracking-wider text-ink-muted text-[11px]">Active Loans</h4>
+            <div v-if="!memberDetail.active_borrowings.length" class="text-ink-muted">No open borrowings.</div>
+            <div v-for="loan in memberDetail.active_borrowings" :key="loan.id" class="border-t border-black/6 pt-2 first:border-t-0 first:pt-0">
+              <div class="font-semibold text-ink">{{ loan.copy?.book?.title }}</div>
+              <div class="text-ink-muted flex items-center justify-between mt-0.5">
                 <span>Due: {{ formatDateTime(loan.due_date) }}</span>
                 <StatusBadge :status="loan.status" />
               </div>
             </div>
           </div>
 
-          <div class="rounded-lg border border-slate-200 p-3.5 space-y-2">
-            <h4 class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Reservations</h4>
-            <div v-if="!memberDetail.reservations.length" class="text-slate-400">No reservation records.</div>
-            <div v-for="res in memberDetail.reservations" :key="res.id" class="border-t border-slate-100 pt-2 first:border-t-0 first:pt-0">
-              <div class="font-semibold text-slate-900">{{ res.book?.title }}</div>
-              <div class="text-slate-500 flex items-center justify-between mt-0.5">
+          <div class="rounded-2xl border border-black/8 p-4 space-y-2">
+            <h4 class="font-bold uppercase tracking-wider text-ink-muted text-[11px]">Reservations</h4>
+            <div v-if="!memberDetail.reservations.length" class="text-ink-muted">No reservation records.</div>
+            <div v-for="res in memberDetail.reservations" :key="res.id" class="border-t border-black/6 pt-2 first:border-t-0 first:pt-0">
+              <div class="font-semibold text-ink">{{ res.book?.title }}</div>
+              <div class="text-ink-muted flex items-center justify-between mt-0.5">
                 <span>Queue #{{ res.queue_position }}</span>
                 <StatusBadge :status="res.status" />
               </div>
@@ -469,16 +551,16 @@ onMounted(() => loadMembers(1));
           </div>
         </div>
 
-        <div class="rounded-lg border border-slate-200 p-3.5 space-y-2">
-          <h4 class="font-bold uppercase tracking-wider text-slate-500 text-[11px]">Fines Ledger ({{ memberDetail.fines.length }})</h4>
-          <div v-if="!memberDetail.fines.length" class="text-slate-400">No fines on record.</div>
-          <div v-for="fine in memberDetail.fines" :key="fine.id" class="flex items-center justify-between border-t border-slate-100 pt-2 first:border-t-0 first:pt-0">
+        <div class="rounded-2xl border border-black/8 p-4 space-y-2">
+          <h4 class="font-bold uppercase tracking-wider text-ink-muted text-[11px]">Fines Ledger ({{ memberDetail.fines.length }})</h4>
+          <div v-if="!memberDetail.fines.length" class="text-ink-muted">No fines on record.</div>
+          <div v-for="fine in memberDetail.fines" :key="fine.id" class="flex items-center justify-between border-t border-black/6 pt-2 first:border-t-0 first:pt-0">
             <div>
-              <span class="font-semibold capitalize text-slate-900">{{ fine.reason }} Fine</span>
-              <span class="text-slate-500"> &middot; {{ fine.borrowing?.copy?.book?.title || 'Loan #' + fine.borrowing_id }}</span>
+              <span class="font-semibold capitalize text-ink">{{ fine.reason }} Fine</span>
+              <span class="text-ink-muted"> &middot; {{ fine.borrowing?.copy?.book?.title || 'Loan #' + fine.borrowing_id }}</span>
             </div>
             <div class="flex items-center gap-3">
-              <span class="font-bold text-slate-900">Due: {{ formatCurrency(fine.remaining_balance) }}</span>
+              <span class="font-bold text-ink">Due: {{ formatCurrency(fine.remaining_balance) }}</span>
               <StatusBadge :status="fine.status" />
             </div>
           </div>

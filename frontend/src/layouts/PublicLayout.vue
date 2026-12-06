@@ -44,7 +44,7 @@ onMounted(() => {
         <RouterLink to="/" class="flex items-center gap-2.5 shrink-0 group">
           <BrandMark size-class="w-9 h-9 shadow-xs transition-transform group-hover:scale-105" />
           <div class="leading-none">
-            <span class="font-display text-xl font-bold tracking-tight text-ink">Folio</span><sup class="text-[10px] font-bold text-teal ml-0.5">&reg;</sup>
+            <span class="font-display text-xl font-bold tracking-tight text-ink">Folio</span><sup class="text-[10px] font-bold text-teal-dark ml-0.5">&reg;</sup>
           </div>
         </RouterLink>
 
@@ -96,8 +96,9 @@ onMounted(() => {
         <!-- Mobile Menu Toggle -->
         <button
           type="button"
-          class="md:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3.5 py-2 text-xs font-semibold text-ink"
+          class="md:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3.5 py-2 text-xs font-semibold text-ink cursor-pointer"
           :aria-expanded="mobileMenuOpen"
+          aria-controls="public-mobile-nav"
           @click="mobileMenuOpen = !mobileMenuOpen"
         >
           <AppIcon name="menu" size-class="w-4 h-4" />
@@ -106,49 +107,68 @@ onMounted(() => {
       </div>
 
       <!-- Mobile Dropdown -->
-      <nav v-if="mobileMenuOpen" class="md:hidden border-t border-black/8 bg-white px-4 py-4 space-y-1.5 shadow-lg">
-        <RouterLink
-          v-for="link in navLinks"
-          :key="link.to"
-          :to="link.to"
-          class="block px-4 py-2.5 rounded-full text-sm font-medium"
-          :class="isActive(link.to) ? 'bg-ink text-white' : 'text-ink-muted'"
-          @click="mobileMenuOpen = false"
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-2"
+      >
+        <nav
+          v-if="mobileMenuOpen"
+          id="public-mobile-nav"
+          aria-label="Mobile Navigation"
+          class="md:hidden border-t border-black/8 bg-white px-4 py-4 space-y-1.5 shadow-lg"
+          @keydown.esc="mobileMenuOpen = false"
         >
-          {{ link.label }}
-        </RouterLink>
-        <div class="pt-3 border-t border-black/8 flex flex-col gap-2">
           <RouterLink
-            v-if="authStore.isAuthenticated"
-            :to="authStore.portalHomeRoute"
-            class="btn-overtake-dark py-2.5 text-xs text-center"
+            v-for="link in navLinks"
+            :key="link.to"
+            :to="link.to"
+            class="block px-4 py-2.5 rounded-full text-sm font-medium"
+            :class="isActive(link.to) ? 'bg-ink text-white' : 'text-ink-muted'"
             @click="mobileMenuOpen = false"
           >
-            Go to My Portal
+            {{ link.label }}
           </RouterLink>
-          <template v-else>
+          <div class="pt-3 border-t border-black/8 flex flex-col gap-2">
             <RouterLink
-              to="/register"
-              class="btn-overtake-outline py-2.5 text-xs text-center"
-              @click="mobileMenuOpen = false"
-            >
-              Apply for Membership
-            </RouterLink>
-            <RouterLink
-              to="/login"
+              v-if="authStore.isAuthenticated"
+              :to="authStore.portalHomeRoute"
               class="btn-overtake-dark py-2.5 text-xs text-center"
               @click="mobileMenuOpen = false"
             >
-              Sign In
+              Go to My Portal
             </RouterLink>
-          </template>
-        </div>
-      </nav>
+            <template v-else>
+              <RouterLink
+                to="/register"
+                class="btn-overtake-outline py-2.5 text-xs text-center"
+                @click="mobileMenuOpen = false"
+              >
+                Apply for Membership
+              </RouterLink>
+              <RouterLink
+                to="/login"
+                class="btn-overtake-dark py-2.5 text-xs text-center"
+                @click="mobileMenuOpen = false"
+              >
+                Sign In
+              </RouterLink>
+            </template>
+          </div>
+        </nav>
+      </Transition>
     </header>
 
     <!-- Main View -->
     <main id="public-main" tabindex="-1" class="flex-1 focus:outline-none">
-      <RouterView />
+      <RouterView v-slot="{ Component, route: currentRoute }">
+        <Transition name="page-fade" mode="out-in">
+          <component :is="Component" :key="currentRoute.path" />
+        </Transition>
+      </RouterView>
     </main>
 
     <!-- Overtake-Style Deep Forest-Teal Inset Footer (#122020, 30px radius) -->

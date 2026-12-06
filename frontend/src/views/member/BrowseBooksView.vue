@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
@@ -7,6 +7,9 @@ import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import BookCoverImage from '@/components/ui/BookCoverImage.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const toastStore = useToastStore();
 const books = ref<any[]>([]);
@@ -27,6 +30,7 @@ const sortOptions = [
 ];
 const meta = ref<any>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
 
 const filters = reactive({
   search: '',
@@ -38,13 +42,30 @@ const filters = reactive({
   page: 1,
 });
 
+const hasActiveFilters = computed(
+  () => Boolean(filters.search.trim() || filters.category_id || filters.author_id || filters.available_only)
+);
+
 const detailModalOpen = ref(false);
 const selectedBook = ref<any>(null);
-const reserving = ref(false);
+const loadingCopiesId = ref<number | null>(null);
+const reservingBookId = ref<number | null>(null);
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => filters.search,
+  () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadBooks(1);
+    }, 300);
+  }
+);
 
 async function loadBooks(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const [booksRes, catRes, authRes] = await Promise.all([
       libraryApi.getBooks({
@@ -59,24 +80,39 @@ async function loadBooks(page = 1) {
     categories.value = catRes.data || [];
     authors.value = authRes.data || [];
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load catalog books.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
 }
 
+function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer);
+  filters.search = '';
+  filters.category_id = '';
+  filters.author_id = '';
+  filters.available_only = false;
+  filters.sort_by = 'title';
+  loadBooks(1);
+}
+
 async function openDetails(book: any) {
+  loadingCopiesId.value = book.id;
   try {
     const res = await libraryApi.getBook(book.id);
     selectedBook.value = res.data || res;
     detailModalOpen.value = true;
   } catch (err: any) {
     toastStore.error(err.message);
+  } finally {
+    loadingCopiesId.value = null;
   }
 }
 
 async function handleReserve(book: any) {
-  reserving.value = true;
+  reservingBookId.value = book.id;
   try {
     await libraryApi.createReservation({ book_id: book.id });
     toastStore.success(`Reservation placed for "${book.title}".`);
@@ -85,11 +121,14 @@ async function handleReserve(book: any) {
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
-    reserving.value = false;
+    reservingBookId.value = null;
   }
 }
 
 onMounted(() => loadBooks(1));
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
 </script>
 
 <template>
@@ -103,6 +142,7 @@ onMounted(() => loadBooks(1));
       <input
         v-model="filters.search"
         type="search"
+        aria-label="Search books by title, ISBN, or author"
         placeholder="Search by title, ISBN, or author..."
         class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadBooks(1)"
@@ -134,18 +174,56 @@ onMounted(() => loadBooks(1));
         pill
         @change="loadBooks(1)"
       />
+      <button
+        v-if="hasActiveFilters"
+        type="button"
+        class="btn-overtake-outline px-4 py-2 text-xs"
+        @click="resetFilters"
+      >
+        Reset
+      </button>
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadBooks(1)">
         Search
       </button>
     </div>
 
     <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      <div v-for="n in 8" :key="n" class="h-48 rounded-3xl bg-black/6 animate-pulse" />
+      <div v-for="n in 8" :key="n" class="card-editorial p-5 space-y-4">
+        <div class="flex gap-3.5">
+          <div class="w-16 h-22 rounded-xl skeleton-shimmer shrink-0" />
+          <div class="flex-1 space-y-2 pt-1">
+            <div class="h-3 w-20 rounded-full skeleton-shimmer" />
+            <div class="h-4 w-full rounded-full skeleton-shimmer" />
+            <div class="h-3 w-3/4 rounded-full skeleton-shimmer" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="h-3 w-full rounded-full skeleton-shimmer" />
+          <div class="h-3 w-5/6 rounded-full skeleton-shimmer" />
+        </div>
+        <div class="pt-3 border-t border-black/6 flex items-center justify-between">
+          <div class="h-3 w-20 rounded-full skeleton-shimmer" />
+          <div class="h-7 w-28 rounded-full skeleton-shimmer" />
+        </div>
+      </div>
     </div>
 
-    <div v-else-if="!books.length" class="card-editorial p-10 text-center text-sm text-ink-muted">
-      No books matched your search criteria.
-    </div>
+    <EmptyState
+      v-else-if="loadError"
+      variant="error"
+      title="Could not load catalog"
+      :description="loadError"
+      action-label="Retry"
+      @action="loadBooks(filters.page)"
+    />
+
+    <EmptyState
+      v-else-if="!books.length"
+      title="No matching books found"
+      :description="hasActiveFilters ? 'Try broadening your search or clearing active filters.' : 'No active catalog titles are currently available.'"
+      :action-label="hasActiveFilters ? 'Clear Filters' : undefined"
+      @action="resetFilters"
+    />
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <div
@@ -155,13 +233,12 @@ onMounted(() => loadBooks(1));
       >
         <div>
           <div class="flex gap-3.5">
-            <div class="w-16 h-22 rounded-xl bg-forest shrink-0 overflow-hidden flex items-center justify-center border border-black/8">
-              <img v-if="b.cover_image_url" :src="b.cover_image_url" :alt="b.title" class="w-full h-full object-cover" />
-              <span v-else class="text-[10px] font-bold text-lime px-1 text-center leading-tight">{{ b.title.slice(0, 14) }}</span>
+            <div class="w-16 h-22 rounded-xl shrink-0 overflow-hidden border border-black/8">
+              <BookCoverImage :src="b.cover_image_url" :title="b.title" compact />
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
-                <span class="text-[11px] font-semibold text-teal truncate">{{ b.category?.name }}</span>
+                <span class="text-[11px] font-semibold text-teal-dark truncate">{{ b.category?.name }}</span>
                 <span
                   class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0"
                   :class="b.available_copies_count > 0 ? 'bg-lime/35 text-forest' : 'bg-amber-50 text-amber-800'"
@@ -183,18 +260,21 @@ onMounted(() => loadBooks(1));
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="btn-overtake-outline px-3 py-1.5 text-xs"
+              :disabled="loadingCopiesId === b.id"
+              class="btn-overtake-outline inline-flex items-center gap-1.5 px-3 py-1.5 text-xs disabled:opacity-50"
               @click="openDetails(b)"
             >
-              View Copies
+              <LoadingSpinner v-if="loadingCopiesId === b.id" size="xs" />
+              {{ loadingCopiesId === b.id ? 'Loading...' : 'View Copies' }}
             </button>
             <button
               type="button"
-              :disabled="reserving"
-              class="btn-overtake-dark px-3.5 py-1.5 text-xs"
+              :disabled="reservingBookId === b.id"
+              class="btn-overtake-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs disabled:opacity-50"
               @click="handleReserve(b)"
             >
-              Reserve
+              <LoadingSpinner v-if="reservingBookId === b.id" size="xs" />
+              {{ reservingBookId === b.id ? 'Reserving...' : 'Reserve' }}
             </button>
           </div>
         </div>
@@ -212,7 +292,7 @@ onMounted(() => loadBooks(1));
     >
       <div v-if="selectedBook" class="space-y-4 text-sm">
         <p class="text-ink-muted">{{ selectedBook.description }}</p>
-        <div class="grid grid-cols-2 gap-2.5 text-xs bg-surface p-3.5 rounded-2xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-surface p-3.5 rounded-2xl">
           <div><span class="font-semibold text-ink">ISBN:</span> {{ selectedBook.isbn || 'N/A' }}</div>
           <div><span class="font-semibold text-ink">Edition:</span> {{ selectedBook.edition || '—' }}</div>
           <div><span class="font-semibold text-ink">Publisher:</span> {{ selectedBook.publisher?.name || '—' }}</div>
@@ -245,11 +325,12 @@ onMounted(() => loadBooks(1));
           </button>
           <button
             type="button"
-            :disabled="reserving"
-            class="btn-overtake-dark px-5 py-2 text-xs"
+            :disabled="reservingBookId === selectedBook.id"
+            class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50"
             @click="handleReserve(selectedBook)"
           >
-            Place Reservation
+            <LoadingSpinner v-if="reservingBookId === selectedBook.id" size="xs" />
+            {{ reservingBookId === selectedBook.id ? 'Placing...' : 'Place Reservation' }}
           </button>
         </div>
       </div>

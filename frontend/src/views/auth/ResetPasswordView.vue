@@ -5,6 +5,8 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import BrandMark from '@/components/ui/BrandMark.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
+import PasswordStrengthMeter from '@/components/ui/PasswordStrengthMeter.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -138,6 +140,10 @@ async function handleSubmit() {
             </button>
           </div>
           <p v-if="fieldErrors.password" class="text-xs text-rose-600 mt-1">{{ fieldErrors.password[0] }}</p>
+          <PasswordStrengthMeter
+            :password="form.password"
+            :confirm-password="form.password_confirmation"
+          />
         </div>
 
         <div>
@@ -190,8 +196,9 @@ async function handleSubmit() {
         <button
           type="submit"
           :disabled="submitting"
-          class="btn-overtake-dark w-full py-3 text-sm"
+          class="btn-overtake-dark w-full py-3 text-sm disabled:opacity-50"
         >
+          <LoadingSpinner v-if="submitting" size="sm" />
           <WavyText :text="submitting ? 'Resetting Password...' : 'Reset Password'" />
         </button>
       </form>

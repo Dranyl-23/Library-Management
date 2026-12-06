@@ -216,28 +216,50 @@ async function confirmLogout() {
       </header>
 
       <!-- Mobile Navigation Drawer -->
-      <nav
-        v-if="mobileMenuOpen"
-        id="mobile-portal-nav"
-        aria-label="Mobile Navigation"
-        class="lg:hidden bg-forest text-white px-4 py-3 space-y-1"
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-2"
       >
-        <RouterLink
-          v-for="item in navigationItems"
-          :key="item.to"
-          :to="item.to"
-          class="flex items-center gap-3 px-3.5 py-2 rounded-full text-sm font-medium"
-          :class="route.path.startsWith(item.to) ? 'bg-lime text-ink font-semibold' : 'text-[#b7bcbc]'"
-          @click="mobileMenuOpen = false"
+        <nav
+          v-if="mobileMenuOpen"
+          id="mobile-portal-nav"
+          aria-label="Mobile Navigation"
+          class="lg:hidden bg-forest text-white px-4 py-3 space-y-1 border-b border-white/10"
+          @keydown.esc="mobileMenuOpen = false"
         >
-          <AppIcon :name="item.icon" size-class="w-4 h-4" />
-          <span>{{ item.label }}</span>
-        </RouterLink>
-      </nav>
+          <RouterLink
+            v-for="item in navigationItems"
+            :key="item.to"
+            :to="item.to"
+            class="flex items-center gap-3 px-3.5 py-2 rounded-full text-sm font-medium transition-colors"
+            :class="route.path.startsWith(item.to) ? 'bg-lime text-ink font-semibold' : 'text-[#b7bcbc] hover:text-white'"
+            @click="mobileMenuOpen = false"
+          >
+            <AppIcon :name="item.icon" size-class="w-4 h-4" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+          <RouterLink
+            to="/catalog"
+            class="flex items-center gap-3 px-3.5 py-2 rounded-full text-sm font-medium text-lime/90 hover:text-lime border-t border-white/10 mt-2 pt-3"
+            @click="mobileMenuOpen = false"
+          >
+            <AppIcon name="globe" size-class="w-4 h-4" />
+            <span>Public OPAC</span>
+          </RouterLink>
+        </nav>
+      </Transition>
 
       <!-- Page View -->
       <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-5 lg:p-6 w-full focus:outline-none">
-        <RouterView />
+        <RouterView v-slot="{ Component, route: currentRoute }">
+          <Transition name="page-fade" mode="out-in">
+            <component :is="Component" :key="currentRoute.path" />
+          </Transition>
+        </RouterView>
       </main>
 
       <!-- Minimal Editorial Portal Footer -->

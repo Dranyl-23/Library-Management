@@ -11,11 +11,13 @@ const props = withDefaults(
     modelValue: Array<number | string>;
     options: MultiSelectOption[];
     placeholder?: string;
+    searchPlaceholder?: string;
     ariaLabel?: string;
     emptyText?: string;
   }>(),
   {
     placeholder: 'Select items...',
+    searchPlaceholder: 'Filter options...',
     ariaLabel: undefined,
     emptyText: 'No options available.',
   }
@@ -64,14 +66,22 @@ function updatePosition() {
   if (!triggerRef.value) return;
   const rect = triggerRef.value.getBoundingClientRect();
   const viewportHeight = window.innerHeight;
-  const spaceBelow = viewportHeight - rect.bottom - 12;
-  const spaceAbove = rect.top - 12;
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const edgePad = 12;
+  const spaceBelow = viewportHeight - rect.bottom - edgePad;
+  const spaceAbove = rect.top - edgePad;
   const openUpward = spaceBelow < 240 && spaceAbove > spaceBelow;
+  const width = Math.min(Math.max(rect.width, 200), Math.max(200, viewportWidth - edgePad * 2));
+  let left = rect.left;
+  if (left + width > viewportWidth - edgePad) {
+    left = Math.max(edgePad, Math.min(rect.right - width, viewportWidth - width - edgePad));
+  }
+  if (left < edgePad) left = edgePad;
 
   menuStyle.value = {
     position: 'fixed',
-    left: `${rect.left}px`,
-    width: `${rect.width}px`,
+    left: `${left}px`,
+    width: `${width}px`,
     top: openUpward ? 'auto' : `${rect.bottom + 6}px`,
     bottom: openUpward ? `${viewportHeight - rect.top + 6}px` : 'auto',
     maxHeight: `${Math.max(160, Math.min(280, openUpward ? spaceAbove - 8 : spaceBelow - 8))}px`,
@@ -189,7 +199,7 @@ onBeforeUnmount(() => {
             <input
               v-model="search"
               type="text"
-              placeholder="Search authors..."
+              :placeholder="searchPlaceholder"
               class="flex-1 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs text-ink focus:border-ink focus:outline-none"
               @keydown.esc="open = false"
             />

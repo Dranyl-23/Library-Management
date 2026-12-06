@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import BookCoverImage from '@/components/ui/BookCoverImage.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 import type { Author, Category, PaginationMeta, PublicBook, Publisher } from '@/types/library';
 
 const route = useRoute();
 const router = useRouter();
 
 const loading = ref(true);
+const loadError = ref('');
 const books = ref<PublicBook[]>([]);
+let searchDebounce: number | null = null;
 const meta = ref<PaginationMeta | undefined>();
 const categories = ref<Category[]>([]);
 const authors = ref<Author[]>([]);
@@ -51,14 +55,31 @@ const filters = reactive({
   page: 1,
 });
 
-async function fetchBooks(page = 1) {
+function syncQueryParams() {
+  const query: Record<string, string> = {};
+  if (filters.search.trim()) query.search = filters.search.trim();
+  if (filters.category_id) query.category_id = filters.category_id;
+  if (filters.author_id) query.author_id = filters.author_id;
+  if (filters.publisher_id) query.publisher_id = filters.publisher_id;
+  if (filters.available_only) query.available_only = '1';
+  if (filters.sort_by !== 'title') query.sort_by = filters.sort_by;
+  if (filters.sort_dir !== 'asc') query.sort_dir = filters.sort_dir;
+  if (filters.page > 1) query.page = String(filters.page);
+  router.replace({ path: '/catalog', query });
+}
+
+async function fetchBooks(page = 1, syncUrl = true) {
   loading.value = true;
+  loadError.value = '';
   filters.page = page;
+  if (syncUrl) {
+    syncQueryParams();
+  }
   try {
     const res = await libraryApi.getPublicBooks({
       page,
       per_page: 12,
-      search: filters.search || undefined,
+      search: filters.search.trim() || undefined,
       category_id: filters.category_id || undefined,
       author_id: filters.author_id || undefined,
       publisher_id: filters.publisher_id || undefined,
@@ -68,10 +89,27 @@ async function fetchBooks(page = 1) {
     });
     books.value = res.data || [];
     meta.value = res.meta;
+  } catch (err: any) {
+    books.value = [];
+    loadError.value = err?.message || 'Unable to load the public catalog right now.';
   } finally {
     loading.value = false;
   }
 }
+
+watch(
+  () => filters.search,
+  () => {
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+    searchDebounce = window.setTimeout(() => {
+      fetchBooks(1);
+    }, 300);
+  }
+);
+
+onBeforeUnmount(() => {
+  if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+});
 
 function resetFilters() {
   filters.search = '';
@@ -104,7 +142,7 @@ onMounted(async () => {
   categories.value = catRes.data || [];
   authors.value = authRes.data || [];
   publishers.value = pubRes.data || [];
-  await fetchBooks(1);
+  await fetchBooks(Number(route.query.page) || 1, false);
 });
 </script>
 
@@ -218,12 +256,39 @@ onMounted(async () => {
     </form>
 
     <!-- Results Grid -->
-    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      <div v-for="n in 8" :key="n" class="h-44 rounded-3xl bg-surface animate-pulse" />
+    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" aria-hidden="true">
+      <div
+        v-for="n in 8"
+        :key="`cat-book-sk-${n}`"
+        class="rounded-3xl bg-white border border-black/8 p-4 flex gap-4"
+      >
+        <div class="w-22 h-30 rounded-2xl shrink-0 skeleton-shimmer" />
+        <div class="flex-1 flex flex-col justify-between py-1">
+          <div class="space-y-2">
+            <div class="h-4 w-20 rounded-full skeleton-shimmer" />
+            <div class="h-4 w-5/6 rounded-full skeleton-shimmer" />
+            <div class="h-3 w-2/3 rounded-full skeleton-shimmer" />
+          </div>
+          <div class="h-5 w-24 rounded-full skeleton-shimmer" />
+        </div>
+      </div>
     </div>
-    <div v-else-if="!books.length" class="rounded-[26px] bg-surface border border-black/6 p-14 text-center space-y-2">
-      <div class="font-display text-base font-semibold text-ink">No matching books found</div>
-      <p class="text-xs text-ink-muted">Try clearing your filters or searching with different keywords.</p>
+    <div v-else-if="loadError" class="rounded-[26px] bg-surface border border-black/6">
+      <EmptyState
+        variant="error"
+        title="Unable to load books"
+        :description="loadError"
+        action-label="Retry"
+        @action="fetchBooks(filters.page, false)"
+      />
+    </div>
+    <div v-else-if="!books.length" class="rounded-[26px] bg-surface border border-black/6">
+      <EmptyState
+        title="No matching books found"
+        description="Try clearing your filters or searching with different keywords."
+        action-label="Reset Filters"
+        @action="resetFilters"
+      />
     </div>
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <RouterLink
@@ -232,16 +297,14 @@ onMounted(async () => {
         :to="`/catalog/${book.id}`"
         class="group rounded-3xl bg-white border border-black/8 hover:border-ink p-4 shadow-[0_2px_10px_rgba(11,11,12,0.025)] hover:shadow-[0_14px_34px_rgba(11,11,12,0.08)] flex gap-4 transition-all duration-300"
       >
-        <div class="w-22 h-30 rounded-2xl bg-forest shrink-0 overflow-hidden flex items-center justify-center border border-black/8">
-          <img
-            v-if="book.cover_image_url"
+        <div class="w-22 h-30 rounded-2xl bg-forest shrink-0 overflow-hidden border border-black/8">
+          <BookCoverImage
             :src="book.cover_image_url"
             :alt="book.title"
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            :title="book.title"
+            compact
+            img-class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
-          <span v-else class="text-[11px] font-display font-bold text-lime text-center px-2 leading-tight">
-            {{ book.title.slice(0, 18) }}
-          </span>
         </div>
 
         <div class="min-w-0 flex-1 flex flex-col justify-between py-0.5">
@@ -255,7 +318,7 @@ onMounted(async () => {
             <p class="text-xs text-ink-muted mt-1 truncate">
               {{ (book.authors || []).map((a) => a.name).join(', ') || 'Unknown Author' }}
             </p>
-            <p class="text-[11px] text-neutral-400 mt-0.5 truncate">
+            <p class="text-[11px] text-ink-muted mt-0.5 truncate">
               {{ book.publisher?.name || '' }}
               <span v-if="book.publication_year"> &middot; {{ book.publication_year }}</span>
               <span v-if="book.edition"> &middot; {{ book.edition }}</span>

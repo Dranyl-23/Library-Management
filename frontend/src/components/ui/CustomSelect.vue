@@ -92,24 +92,58 @@ function updatePosition() {
   if (!triggerRef.value) return;
   const rect = triggerRef.value.getBoundingClientRect();
   const viewportHeight = window.innerHeight;
-  const viewportWidth = window.innerWidth;
-  const estimatedMenuHeight = Math.min(320, Math.max(120, filteredOptions.value.length * 40 + (showSearch.value ? 56 : 16)));
-  const spaceBelow = viewportHeight - rect.bottom - 12;
-  const spaceAbove = rect.top - 12;
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const edgePad = 12;
+  const estimatedMenuHeight = Math.min(
+    320,
+    Math.max(120, filteredOptions.value.length * 40 + (showSearch.value ? 56 : 16))
+  );
+  const spaceBelow = viewportHeight - rect.bottom - edgePad;
+  const spaceAbove = rect.top - edgePad;
   const openUpward = spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow;
 
-  const width = Math.max(rect.width, 200);
-  let left = props.align === 'right' ? rect.right - width : rect.left;
-  if (left + width > viewportWidth - 12) left = Math.max(12, viewportWidth - width - 12);
-  if (left < 12) left = 12;
+  const maxViewportWidth = Math.max(180, viewportWidth - edgePad * 2);
+  const minMenuWidth = Math.min(Math.max(rect.width, 200), maxViewportWidth);
+  const estimatedWidth = menuRef.value
+    ? Math.max(minMenuWidth, menuRef.value.offsetWidth)
+    : Math.min(Math.max(minMenuWidth, showSearch.value ? 280 : 240), maxViewportWidth);
+
+  const wouldOverflowRight = rect.left + estimatedWidth > viewportWidth - edgePad;
+  const canAlignRight = rect.right - minMenuWidth >= edgePad;
+  const useRightAlign = (props.align === 'right' || wouldOverflowRight) && canAlignRight;
 
   const maxHeight = Math.max(140, Math.min(300, openUpward ? spaceAbove - 8 : spaceBelow - 8));
 
+  if (useRightAlign) {
+    const rightOffset = Math.max(edgePad, viewportWidth - rect.right);
+    const maxWidth = Math.max(minMenuWidth, Math.min(360, viewportWidth - rightOffset - edgePad));
+    menuStyle.value = {
+      position: 'fixed',
+      left: 'auto',
+      right: `${rightOffset}px`,
+      minWidth: `${Math.min(minMenuWidth, maxWidth)}px`,
+      maxWidth: `${maxWidth}px`,
+      top: openUpward ? 'auto' : `${rect.bottom + 6}px`,
+      bottom: openUpward ? `${viewportHeight - rect.top + 6}px` : 'auto',
+      maxHeight: `${maxHeight}px`,
+      zIndex: '9999',
+    };
+    return;
+  }
+
+  let leftOffset = rect.left;
+  if (leftOffset + estimatedWidth > viewportWidth - edgePad) {
+    leftOffset = Math.max(edgePad, viewportWidth - estimatedWidth - edgePad);
+  }
+  if (leftOffset < edgePad) leftOffset = edgePad;
+  const maxWidth = Math.max(minMenuWidth, Math.min(360, viewportWidth - leftOffset - edgePad));
+
   menuStyle.value = {
     position: 'fixed',
-    left: `${left}px`,
-    minWidth: `${width}px`,
-    maxWidth: `${Math.min(420, viewportWidth - 24)}px`,
+    left: `${leftOffset}px`,
+    right: 'auto',
+    minWidth: `${Math.min(minMenuWidth, maxWidth)}px`,
+    maxWidth: `${maxWidth}px`,
     top: openUpward ? 'auto' : `${rect.bottom + 6}px`,
     bottom: openUpward ? `${viewportHeight - rect.top + 6}px` : 'auto',
     maxHeight: `${maxHeight}px`,

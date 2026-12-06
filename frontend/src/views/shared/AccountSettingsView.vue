@@ -4,6 +4,8 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { libraryApi } from '@/services/api/library.api';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
+import PasswordStrengthMeter from '@/components/ui/PasswordStrengthMeter.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
@@ -167,6 +169,10 @@ async function handlePasswordUpdate() {
             </button>
           </div>
           <p v-if="fieldErrors.password" class="text-xs text-rose-600 mt-1">{{ fieldErrors.password[0] }}</p>
+          <PasswordStrengthMeter
+            :password="form.password"
+            :confirm-password="form.password_confirmation"
+          />
         </div>
 
         <div>
@@ -217,8 +223,9 @@ async function handlePasswordUpdate() {
         <button
           type="submit"
           :disabled="saving"
-          class="btn-overtake-dark px-6 py-2.5 text-xs"
+          class="btn-overtake-dark inline-flex items-center gap-1.5 px-6 py-2.5 text-xs disabled:opacity-50"
         >
+          <LoadingSpinner v-if="saving" size="xs" />
           {{ saving ? 'Updating Password...' : 'Update Password' }}
         </button>
       </form>

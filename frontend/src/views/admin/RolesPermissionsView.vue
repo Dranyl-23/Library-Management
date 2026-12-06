@@ -6,12 +6,15 @@ import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { Permission, Role } from '@/types/library';
 
 const toastStore = useToastStore();
 const roles = ref<Role[]>([]);
 const allPermissions = ref<Permission[]>([]);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
 const savingRoleId = ref<number | null>(null);
 const selectedPermIdsByRole = reactive<Record<number, number[]>>({});
 
@@ -44,6 +47,7 @@ function syncRoleMap(roleList: Role[]) {
 
 async function loadMatrix() {
   loading.value = true;
+  loadError.value = null;
   try {
     const [rolesRes, permsRes] = await Promise.all([
       libraryApi.getRoles(),
@@ -53,7 +57,9 @@ async function loadMatrix() {
     allPermissions.value = permsRes.data || [];
     syncRoleMap(roles.value);
   } catch (err: any) {
-    toastStore.error(err.message || 'Unable to load roles and permissions.');
+    const message = err.message || 'Unable to load roles and permissions.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
@@ -125,7 +131,33 @@ onMounted(loadMatrix);
       </button>
     </div>
 
-    <div v-if="loading" class="text-sm text-ink-muted">Loading roles and permissions matrix...</div>
+    <div v-if="loading" class="space-y-6">
+      <div v-for="n in 3" :key="n" class="card-editorial p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-black/6 pb-4">
+          <div class="space-y-2">
+            <div class="h-5 w-44 rounded-full skeleton-shimmer" />
+            <div class="h-3 w-64 rounded-full skeleton-shimmer" />
+          </div>
+          <div class="h-9 w-36 rounded-full skeleton-shimmer" />
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div v-for="m in 6" :key="m" class="rounded-2xl border border-black/6 bg-surface/60 p-4 space-y-2.5">
+            <div class="h-3 w-24 rounded-full skeleton-shimmer" />
+            <div class="h-4 w-40 rounded-full skeleton-shimmer" />
+            <div class="h-4 w-36 rounded-full skeleton-shimmer" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <EmptyState
+      v-else-if="loadError"
+      variant="error"
+      title="Failed to load roles matrix"
+      :description="loadError"
+      action-label="Retry"
+      @action="loadMatrix"
+    />
 
     <div v-else class="space-y-6">
       <div
@@ -147,9 +179,10 @@ onMounted(loadMatrix);
           <button
             type="button"
             :disabled="savingRoleId === role.id"
-            class="btn-overtake-dark px-5 py-2 text-xs shrink-0"
+            class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs shrink-0 disabled:opacity-50"
             @click="saveRolePermissions(role)"
           >
+            <LoadingSpinner v-if="savingRoleId === role.id" size="xs" />
             {{ savingRoleId === role.id ? 'Saving...' : 'Save Permissions' }}
           </button>
         </div>
@@ -183,25 +216,26 @@ onMounted(loadMatrix);
 
     <BaseModal :open="createModalOpen" title="Create Custom Role" max-width="max-w-lg" @close="createModalOpen = false">
       <form class="space-y-4" @submit.prevent="createCustomRole">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Role Name *</label>
-            <input v-model="roleForm.name" type="text" required placeholder="e.g. Catalog Assistant" class="w-full rounded-xl border border-black/14 px-3.5 py-2 text-sm" />
+            <label for="custom-role-name" class="block text-xs font-semibold text-ink mb-1">Role Name *</label>
+            <input id="custom-role-name" v-model="roleForm.name" type="text" required placeholder="e.g. Catalog Assistant" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Slug (optional)</label>
-            <input v-model="roleForm.slug" type="text" placeholder="catalog_assistant" class="w-full rounded-xl border border-black/14 px-3.5 py-2 text-sm font-mono" />
+            <label for="custom-role-slug" class="block text-xs font-semibold text-ink mb-1">Slug (optional)</label>
+            <input id="custom-role-slug" v-model="roleForm.slug" type="text" placeholder="catalog_assistant" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm font-mono focus:outline-none" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">Description</label>
-          <textarea v-model="roleForm.description" rows="2" class="w-full rounded-xl border border-black/14 px-3.5 py-2 text-sm" />
+          <label for="custom-role-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
+          <textarea id="custom-role-desc" v-model="roleForm.description" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="createModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="creatingRole" class="btn-overtake-dark px-5 py-2 text-xs">
+          <button type="submit" :disabled="creatingRole" class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="creatingRole" size="xs" />
             {{ creatingRole ? 'Creating...' : 'Create Role' }}
           </button>
         </div>

@@ -64,8 +64,8 @@ const segments = computed(() => {
         </circle>
       </svg>
       <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-        <span class="text-xl font-extrabold text-slate-900">{{ total }}</span>
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{{ centerLabel }}</span>
+        <span class="text-xl font-extrabold text-ink">{{ total }}</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{{ centerLabel }}</span>
       </div>
     </div>
 
@@ -73,11 +73,11 @@ const segments = computed(() => {
       <div v-for="slice in slices" :key="slice.label" class="flex items-center justify-between text-xs">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="{ backgroundColor: slice.color }" />
-          <span class="text-slate-700 font-medium truncate">{{ slice.label }}</span>
+          <span class="text-ink font-medium truncate">{{ slice.label }}</span>
         </div>
-        <span class="font-bold text-slate-900 ml-2">
+        <span class="font-bold text-ink ml-2">
           {{ slice.value }}
-          <span v-if="total > 0" class="text-slate-400 font-normal">
+          <span v-if="total > 0" class="text-ink-muted font-normal">
             ({{ Math.round((slice.value / total) * 100) }}%)
           </span>
         </span>

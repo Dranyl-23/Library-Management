@@ -6,6 +6,8 @@ import AppIcon from '@/components/ui/AppIcon.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import DonutChart from '@/components/charts/DonutChart.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 import type { AnalyticsSummary } from '@/types/library';
 
 const { formatCurrency } = useFormatters();
@@ -68,20 +70,37 @@ onMounted(loadSummary);
       </div>
       <button
         type="button"
-        class="btn-overtake-outline px-4 py-2 text-xs self-start sm:self-auto"
+        :disabled="loading"
+        class="btn-overtake-outline px-4 py-2 text-xs self-start sm:self-auto disabled:opacity-50"
         @click="loadSummary"
       >
-        <AppIcon name="dashboard" size-class="w-4 h-4 text-forest" />
-        <WavyText text="Refresh Metrics" />
+        <LoadingSpinner v-if="loading" size-class="w-3.5 h-3.5 text-forest" />
+        <AppIcon v-else name="refresh" size-class="w-4 h-4 text-forest" />
+        <WavyText :text="loading ? 'Refreshing...' : 'Refresh Metrics'" />
       </button>
     </div>
 
-    <div v-if="error" class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700">
+    <div v-if="error && !summary" class="card-editorial">
+      <EmptyState
+        variant="error"
+        title="Unable to load operational metrics"
+        :description="error"
+        action-label="Retry"
+        @action="loadSummary"
+      />
+    </div>
+    <div v-else-if="error" class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700" role="alert">
       {{ error }}
     </div>
 
-    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div v-for="n in 4" :key="n" class="h-32 rounded-3xl bg-black/6 animate-pulse" />
+    <div v-if="loading && !summary" class="space-y-6" aria-hidden="true">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div v-for="n in 4" :key="`kpi-${n}`" class="h-32 rounded-3xl skeleton-shimmer" />
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 h-72 rounded-3xl skeleton-shimmer" />
+        <div class="h-72 rounded-3xl skeleton-shimmer" />
+      </div>
     </div>
 
     <div v-else-if="summary" class="space-y-6">
@@ -105,7 +124,7 @@ onMounted(loadSummary);
               {{ summary.inventory?.available_copies ?? 0 }}
               <span class="text-xs font-sans font-medium text-ink-muted">/ {{ summary.inventory?.total_copies ?? 0 }} avail</span>
             </div>
-            <div class="text-xs text-teal font-medium mt-1">
+            <div class="text-xs text-teal-dark font-medium mt-1">
               {{ summary.inventory?.borrowed_copies ?? 0 }} borrowed • {{ summary.inventory?.reserved_hold_copies ?? 0 }} held
             </div>
           </div>
@@ -133,7 +152,7 @@ onMounted(loadSummary);
             <div class="font-display text-3xl font-bold text-ink mt-2">
               {{ formatCurrency(summary.finance?.outstanding_fines_amount ?? 0) }}
             </div>
-            <div class="text-xs text-teal font-semibold mt-1">
+            <div class="text-xs text-teal-dark font-semibold mt-1">
               Collected: {{ formatCurrency(summary.finance?.total_collected_payments ?? 0) }}
             </div>
           </div>
@@ -177,7 +196,7 @@ onMounted(loadSummary);
           <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
             <div class="p-3.5 rounded-2xl bg-surface">
               <dt class="text-[11px] font-medium text-ink-muted">Available</dt>
-              <dd class="font-display text-xl font-bold text-teal mt-0.5">{{ summary.inventory?.available_copies ?? 0 }}</dd>
+              <dd class="font-display text-xl font-bold text-teal-dark mt-0.5">{{ summary.inventory?.available_copies ?? 0 }}</dd>
             </div>
             <div class="p-3.5 rounded-2xl bg-surface">
               <dt class="text-[11px] font-medium text-ink-muted">Borrowed</dt>

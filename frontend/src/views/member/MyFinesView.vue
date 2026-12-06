@@ -6,6 +6,9 @@ import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 import type { Fine, PaginationMeta, Payment, PaymentIntent } from '@/types/library';
 
 const toastStore = useToastStore();
@@ -13,26 +16,35 @@ const { formatCurrency, formatDateTime } = useFormatters();
 const fines = ref<Fine[]>([]);
 const meta = ref<PaginationMeta | null>(null);
 const loading = ref(true);
+const loadError = ref('');
+const currentPage = ref(1);
 
 const checkoutModalOpen = ref(false);
 const activeIntent = ref<PaymentIntent | null>(null);
 const activeFine = ref<Fine | null>(null);
-const processingOnline = ref(false);
+const processingFineId = ref<number | null>(null);
+const confirmingSandbox = ref(false);
+const downloadingPaymentId = ref<number | null>(null);
 
 async function loadFines(page = 1) {
+  currentPage.value = page;
   loading.value = true;
+  loadError.value = '';
   try {
     const res = await libraryApi.getFines({ page });
     fines.value = res.data || [];
     meta.value = res.meta || null;
   } catch (err: any) {
-    toastStore.error(err.message);
+    loadError.value = err?.message || 'Unable to load your fines.';
+    toastStore.error(loadError.value);
   } finally {
     loading.value = false;
   }
 }
 
 async function downloadReceipt(payment: Payment) {
+  if (downloadingPaymentId.value === payment.id) return;
+  downloadingPaymentId.value = payment.id;
   try {
     const blob = await libraryApi.downloadPaymentReceipt(payment.id);
     const url = URL.createObjectURL(blob);
@@ -45,11 +57,14 @@ async function downloadReceipt(payment: Payment) {
     URL.revokeObjectURL(url);
   } catch (err: any) {
     toastStore.error(err.message || 'Unable to download receipt PDF.');
+  } finally {
+    downloadingPaymentId.value = null;
   }
 }
 
 async function startOnlinePayment(fine: Fine) {
-  processingOnline.value = true;
+  if (processingFineId.value !== null) return;
+  processingFineId.value = fine.id;
   activeFine.value = fine;
   try {
     const res = await libraryApi.initiateOnlinePayment(fine.id);
@@ -58,13 +73,13 @@ async function startOnlinePayment(fine: Fine) {
   } catch (err: any) {
     toastStore.error(err.message || 'Unable to initiate online checkout.');
   } finally {
-    processingOnline.value = false;
+    processingFineId.value = null;
   }
 }
 
 async function completeSandboxCheckout() {
-  if (!activeIntent.value) return;
-  processingOnline.value = true;
+  if (!activeIntent.value || confirmingSandbox.value) return;
+  confirmingSandbox.value = true;
   try {
     await libraryApi.simulateSandboxPayment(activeIntent.value.id);
     toastStore.success('Online payment settled! Your official PDF receipt is now ready.');
@@ -74,7 +89,7 @@ async function completeSandboxCheckout() {
   } catch (err: any) {
     toastStore.error(err.message || 'Sandbox payment confirmation failed.');
   } finally {
-    processingOnline.value = false;
+    confirmingSandbox.value = false;
   }
 }
 
@@ -105,48 +120,67 @@ onMounted(() => loadFines(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="7" class="px-4 py-8 text-center text-ink-muted">Loading your fines...</td>
+            <TableSkeletonRows v-if="loading" :columns="7" :rows="4" />
+            <tr v-else-if="loadError">
+              <td colspan="7">
+                <EmptyState
+                  variant="error"
+                  title="Unable to load fines"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadFines(currentPage)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!fines.length">
-              <td colspan="7" class="px-4 py-8 text-center text-ink-muted">You have no fines on your account.</td>
-            </tr>
-            <tr v-for="f in fines" :key="f.id" class="hover:bg-surface/60 transition-colors">
-              <td class="px-4 py-3">
-                <div class="font-semibold capitalize text-ink">{{ f.reason }} Fine</div>
-                <div class="text-xs text-ink-muted">{{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }}</div>
+              <td colspan="7">
+                <EmptyState
+                  title="No fines on your account"
+                  description="You're all clear! Any overdue or damage fines and receipts will appear here."
+                />
               </td>
-              <td class="px-4 py-3 text-xs text-ink-muted">{{ formatDateTime(f.assessed_at) }}</td>
-              <td class="px-4 py-3 font-medium text-ink">{{ formatCurrency(f.amount) }}</td>
-              <td class="px-4 py-3">
-                <div class="text-teal font-semibold">{{ formatCurrency(f.paid_amount) }}</div>
-                <div v-for="p in f.payments || []" :key="p.id" class="flex items-center gap-2 text-[11px] font-mono text-ink-muted mt-0.5">
-                  <span :class="p.status === 'voided' ? 'line-through opacity-60' : ''">
-                    {{ p.reference_number || 'Receipt #' + p.id }} &middot; {{ formatCurrency(p.amount) }} ({{ p.method }})
-                  </span>
+            </tr>
+            <template v-else>
+              <tr v-for="f in fines" :key="f.id" class="hover:bg-surface/60 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-semibold capitalize text-ink">{{ f.reason }} Fine</div>
+                  <div class="text-xs text-ink-muted">{{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }}</div>
+                </td>
+                <td class="px-4 py-3 text-xs text-ink-muted">{{ formatDateTime(f.assessed_at) }}</td>
+                <td class="px-4 py-3 font-medium text-ink">{{ formatCurrency(f.amount) }}</td>
+                <td class="px-4 py-3">
+                  <div class="text-teal-dark font-semibold">{{ formatCurrency(f.paid_amount) }}</div>
+                  <div v-for="p in f.payments || []" :key="p.id" class="flex items-center gap-2 text-[11px] font-mono text-ink-muted mt-0.5">
+                    <span :class="p.status === 'voided' ? 'line-through opacity-60' : ''">
+                      {{ p.reference_number || 'Receipt #' + p.id }} &middot; {{ formatCurrency(p.amount) }} ({{ p.method }})
+                    </span>
+                    <button
+                      type="button"
+                      :disabled="downloadingPaymentId === p.id"
+                      class="inline-flex items-center gap-1 font-sans font-semibold text-ink hover:underline disabled:opacity-50 cursor-pointer"
+                      @click="downloadReceipt(p)"
+                    >
+                      <LoadingSpinner v-if="downloadingPaymentId === p.id" size-class="w-3 h-3" />
+                      <span>{{ downloadingPaymentId === p.id ? 'Downloading...' : 'PDF Receipt' }}</span>
+                    </button>
+                  </div>
+                </td>
+                <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
+                <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
+                <td class="px-4 py-3 text-right">
                   <button
+                    v-if="f.status === 'unpaid' || f.status === 'partially_paid'"
                     type="button"
-                    class="font-sans font-semibold text-ink hover:underline cursor-pointer"
-                    @click="downloadReceipt(p)"
+                    :disabled="processingFineId === f.id"
+                    class="btn-overtake-dark px-3.5 py-1.5 text-xs"
+                    @click="startOnlinePayment(f)"
                   >
-                    PDF Receipt
+                    <LoadingSpinner v-if="processingFineId === f.id" size-class="w-3 h-3 text-lime" />
+                    <span>{{ processingFineId === f.id ? 'Starting...' : 'Pay Online' }}</span>
                   </button>
-                </div>
-              </td>
-              <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
-              <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
-              <td class="px-4 py-3 text-right">
-                <button
-                  v-if="f.status === 'unpaid' || f.status === 'partially_paid'"
-                  type="button"
-                  :disabled="processingOnline"
-                  class="btn-overtake-dark px-3.5 py-1.5 text-xs"
-                  @click="startOnlinePayment(f)"
-                >
-                  Pay Online
-                </button>
-              </td>
-            </tr>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -189,11 +223,12 @@ onMounted(() => loadFines(1));
           <button
             v-if="activeIntent.simulator_enabled"
             type="button"
-            :disabled="processingOnline"
+            :disabled="confirmingSandbox"
             class="btn-overtake-lime px-5 py-2 text-xs"
             @click="completeSandboxCheckout"
           >
-            {{ processingOnline ? 'Confirming Webhook...' : 'Confirm Sandbox Online Payment' }}
+            <LoadingSpinner v-if="confirmingSandbox" size-class="w-3.5 h-3.5" />
+            <span>{{ confirmingSandbox ? 'Confirming Webhook...' : 'Confirm Sandbox Online Payment' }}</span>
           </button>
         </div>
       </div>

@@ -4,9 +4,10 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { libraryApi } from '@/services/api/library.api';
-import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
+import libraryBg from '@/assets/library-sunlit-reading-space.webp';
 import BrandMark from '@/components/ui/BrandMark.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
@@ -39,7 +40,13 @@ async function handleSubmit() {
     });
     toastStore.success(`Welcome back to Folio, ${authStore.user?.name || 'User'}!`);
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '';
-    const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : authStore.portalHomeRoute;
+    const isSafePath =
+      redirect.startsWith('/') &&
+      !redirect.startsWith('//') &&
+      !redirect.startsWith('/\\') &&
+      !redirect.startsWith('/login') &&
+      !redirect.startsWith('/register');
+    const safeRedirect = isSafePath ? redirect : authStore.portalHomeRoute;
     router.push(safeRedirect);
   } catch (err: any) {
     errorMessage.value = err.message || 'Invalid login credentials.';
@@ -256,7 +263,7 @@ async function resendVerificationEmail() {
                     @click="showPassword = !showPassword"
                   >
                     <svg
-                      v-if="showPassword"
+                      v-if="!showPassword"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
@@ -305,7 +312,8 @@ async function resendVerificationEmail() {
                 :disabled="authStore.loading"
                 class="btn-overtake-dark w-full py-3 pl-6 pr-2.5 text-sm justify-between"
               >
-                <span class="mx-auto pl-6">
+                <span class="mx-auto pl-6 inline-flex items-center gap-2">
+                  <LoadingSpinner v-if="authStore.loading" size-class="w-4 h-4 text-lime" />
                   <WavyText :text="authStore.loading ? 'Signing in...' : 'Sign In'" />
                 </span>
                 <span class="wavy-arrow w-8 h-8 rounded-full bg-lime text-ink flex items-center justify-center shrink-0" aria-hidden="true">

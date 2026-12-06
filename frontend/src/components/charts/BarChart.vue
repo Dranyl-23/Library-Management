@@ -40,7 +40,7 @@ function truncate(text: string, max = 22): string {
 
 <template>
   <div class="w-full">
-    <div v-if="!items.length" class="py-10 text-center text-xs text-slate-400">
+    <div v-if="!items.length" class="py-10 text-center text-xs text-ink-muted">
       {{ emptyText }}
     </div>
     <svg
@@ -59,7 +59,7 @@ function truncate(text: string, max = 22): string {
           :x="leftPad - 10"
           :y="barHeight / 2 + 4"
           text-anchor="end"
-          class="fill-slate-600 text-[11px] font-medium"
+          class="fill-ink-muted text-[11px] font-medium"
         >
           {{ truncate(item.label) }}
         </text>
@@ -69,7 +69,7 @@ function truncate(text: string, max = 22): string {
           :width="plotWidth"
           :height="barHeight"
           rx="6"
-          class="fill-slate-100"
+          class="fill-surface"
         />
         <rect
           :x="leftPad"
@@ -78,13 +78,14 @@ function truncate(text: string, max = 22): string {
           :height="barHeight"
           rx="6"
           :fill="item.color || color"
+          class="transition-opacity duration-200 hover:opacity-85"
         >
           <title>{{ item.label }}: {{ item.value }}{{ valueSuffix }}</title>
         </rect>
         <text
           :x="leftPad + plotWidth + 8"
           :y="barHeight / 2 + 4"
-          class="fill-slate-800 text-[11px] font-bold"
+          class="fill-ink text-[11px] font-bold"
         >
           {{ item.value }}{{ valueSuffix }}
         </text>

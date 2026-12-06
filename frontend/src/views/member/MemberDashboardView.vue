@@ -4,20 +4,28 @@ import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useFormatters } from '@/composables/useFormatters';
 import AppIcon from '@/components/ui/AppIcon.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 
 const authStore = useAuthStore();
 const { formatCurrency } = useFormatters();
 const loading = ref(true);
+const loadError = ref('');
 const summary = ref<any>(null);
 
-onMounted(async () => {
+async function loadSummary() {
+  loading.value = true;
+  loadError.value = '';
   try {
     const res = await libraryApi.getDashboardSummary();
     summary.value = res.data || res;
+  } catch (err: any) {
+    loadError.value = err?.message || 'Unable to load your library dashboard right now.';
   } finally {
     loading.value = false;
   }
-});
+}
+
+onMounted(loadSummary);
 </script>
 
 <template>
@@ -34,8 +42,18 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div v-for="n in 4" :key="n" class="h-28 rounded-3xl bg-black/6 animate-pulse" />
+    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-hidden="true">
+      <div v-for="n in 4" :key="`mem-kpi-${n}`" class="h-28 rounded-3xl skeleton-shimmer" />
+    </div>
+
+    <div v-else-if="loadError" class="card-editorial">
+      <EmptyState
+        variant="error"
+        title="Unable to load your dashboard"
+        :description="loadError"
+        action-label="Retry"
+        @action="loadSummary"
+      />
     </div>
 
     <div v-else-if="summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -54,7 +72,7 @@ onMounted(async () => {
         <div>
           <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Active Reservations</div>
           <div class="font-display text-3xl font-bold text-ink mt-2">{{ summary.active_reservations_count ?? 0 }}</div>
-          <div class="text-xs text-teal font-semibold mt-1">
+          <div class="text-xs text-teal-dark font-semibold mt-1">
             {{ summary.ready_for_pickup_count ?? 0 }} ready for pickup
           </div>
         </div>

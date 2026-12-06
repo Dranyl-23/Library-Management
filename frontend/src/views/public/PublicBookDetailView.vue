@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import BookCoverImage from '@/components/ui/BookCoverImage.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { PublicBook } from '@/types/library';
 
 const route = useRoute();
@@ -24,6 +26,9 @@ async function fetchBook() {
   try {
     const res = await libraryApi.getPublicBook(String(route.params.id));
     book.value = res.data;
+    if (typeof document !== 'undefined' && res.data?.title) {
+      document.title = `${res.data.title} — Folio`;
+    }
   } catch {
     notFound.value = true;
     book.value = null;
@@ -47,8 +52,17 @@ async function handleMemberReserve() {
 }
 
 function goSignInToReserve() {
-  router.push({ path: '/login', query: { redirect: '/member/books' } });
+  router.push({ path: '/login', query: { redirect: route.fullPath } });
 }
+
+watch(
+  () => route.params.id,
+  (nextId, prevId) => {
+    if (nextId && nextId !== prevId) {
+      fetchBook();
+    }
+  }
+);
 
 onMounted(fetchBook);
 </script>
@@ -59,8 +73,27 @@ onMounted(fetchBook);
       &larr; Back to Public Catalog
     </RouterLink>
 
-    <div v-if="loading" class="rounded-[30px] bg-surface p-14 text-center text-sm text-ink-muted">
-      Loading title details...
+    <div v-if="loading" class="rounded-[30px] bg-surface border border-black/[0.07] p-6 sm:p-10" aria-hidden="true">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-4">
+          <div class="aspect-3/4 w-full max-w-67.5 mx-auto rounded-3xl skeleton-shimmer" />
+        </div>
+        <div class="md:col-span-8 space-y-5">
+          <div class="h-6 w-36 rounded-full skeleton-shimmer" />
+          <div class="h-9 w-3/4 rounded-2xl skeleton-shimmer" />
+          <div class="h-4 w-1/3 rounded-full skeleton-shimmer" />
+          <div class="space-y-2 pt-2">
+            <div class="h-3.5 w-full rounded-full skeleton-shimmer" />
+            <div class="h-3.5 w-5/6 rounded-full skeleton-shimmer" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 rounded-[22px] bg-white border border-black/6 p-5">
+            <div v-for="i in 6" :key="i" class="space-y-2">
+              <div class="h-2.5 w-16 rounded-full skeleton-shimmer" />
+              <div class="h-4 w-24 rounded-full skeleton-shimmer" />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div v-else-if="notFound || !book" class="rounded-[30px] bg-surface border border-black/6 p-14 text-center space-y-4">
@@ -75,19 +108,14 @@ onMounted(fetchBook);
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <!-- Cover Panel -->
         <div class="md:col-span-4">
-          <div class="aspect-3/4 w-full max-w-67.5 mx-auto rounded-3xl bg-forest overflow-hidden border border-black/10 shadow-[0_20px_50px_rgba(11,11,12,0.16)] flex items-center justify-center">
-            <img
-              v-if="book.cover_image_url"
+          <div class="aspect-3/4 w-full max-w-67.5 mx-auto rounded-3xl bg-forest overflow-hidden border border-black/10 shadow-[0_20px_50px_rgba(11,11,12,0.16)]">
+            <BookCoverImage
               :src="book.cover_image_url"
               :alt="book.title"
-              class="w-full h-full object-cover"
+              :title="book.title"
+              :subtitle="(book.authors || []).map((a) => a.name).join(', ')"
+              eager
             />
-            <div v-else class="p-6 text-center space-y-3">
-              <span class="inline-block rounded-full bg-lime text-ink px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                Folio
-              </span>
-              <div class="font-display text-lg font-semibold text-white leading-snug">{{ book.title }}</div>
-            </div>
           </div>
         </div>
 
@@ -169,6 +197,7 @@ onMounted(fetchBook);
               class="btn-overtake-dark pl-6 pr-2.5 py-2.5 text-sm"
               @click="handleMemberReserve"
             >
+              <LoadingSpinner v-if="reserving" size-class="w-4 h-4 text-lime" />
               <WavyText :text="reserving ? 'Placing Reservation...' : 'Reserve This Title'" />
               <span class="wavy-arrow w-7 h-7 rounded-full bg-lime text-ink inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </button>

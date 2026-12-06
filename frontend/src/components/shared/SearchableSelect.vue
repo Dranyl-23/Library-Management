@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 export interface SelectOption {
   value: string | number;
@@ -33,8 +34,11 @@ const query = ref(props.selectedLabel || '');
 const open = ref(false);
 const loading = ref(false);
 const options = ref<SelectOption[]>([]);
+const highlightedIndex = ref(-1);
 const containerRef = ref<HTMLElement | null>(null);
 const dropdownRef = ref<HTMLElement | null>(null);
+const menuStyle = ref<Record<string, string>>({});
+const listboxId = `searchable-listbox-${useId()}`;
 let debounceTimer: number | null = null;
 
 watch(
@@ -53,19 +57,52 @@ watch(
   }
 );
 
+function updatePosition() {
+  if (!containerRef.value) return;
+  const rect = containerRef.value.getBoundingClientRect();
+  const viewportHeight = window.innerHeight;
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const edgePad = 12;
+  const spaceBelow = viewportHeight - rect.bottom - edgePad;
+  const spaceAbove = rect.top - edgePad;
+  const openUpward = spaceBelow < 220 && spaceAbove > spaceBelow;
+  const maxHeight = Math.max(140, Math.min(260, openUpward ? spaceAbove - 8 : spaceBelow - 8));
+  const width = Math.min(rect.width, Math.max(200, viewportWidth - edgePad * 2));
+  const left = Math.max(edgePad, Math.min(rect.left, viewportWidth - width - edgePad));
+
+  menuStyle.value = {
+    position: 'fixed',
+    left: `${left}px`,
+    width: `${width}px`,
+    top: openUpward ? 'auto' : `${rect.bottom + 6}px`,
+    bottom: openUpward ? `${viewportHeight - rect.top + 6}px` : 'auto',
+    maxHeight: `${maxHeight}px`,
+    zIndex: '9999',
+  };
+}
+
 async function runFetch(term: string) {
   loading.value = true;
   try {
     options.value = await props.fetcher(term);
+    highlightedIndex.value = options.value.length ? 0 : -1;
   } catch {
     options.value = [];
+    highlightedIndex.value = -1;
   } finally {
     loading.value = false;
   }
 }
 
-function handleInput() {
+async function openDropdown() {
+  updatePosition();
   open.value = true;
+  await nextTick();
+  updatePosition();
+}
+
+function handleInput() {
+  openDropdown();
   if (props.modelValue) {
     emit('update:modelValue', '');
     emit('select', null);
@@ -77,9 +114,35 @@ function handleInput() {
 }
 
 function handleFocus() {
-  open.value = true;
+  openDropdown();
   if (!options.value.length) {
     runFetch(query.value.trim());
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    open.value = false;
+    return;
+  }
+  if (!open.value && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    event.preventDefault();
+    openDropdown();
+    return;
+  }
+  if (!options.value.length) return;
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    highlightedIndex.value = (highlightedIndex.value + 1) % options.value.length;
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    highlightedIndex.value =
+      highlightedIndex.value <= 0 ? options.value.length - 1 : highlightedIndex.value - 1;
+  } else if (event.key === 'Enter' && open.value && highlightedIndex.value >= 0) {
+    event.preventDefault();
+    const chosen = options.value[highlightedIndex.value];
+    if (chosen) chooseOption(chosen);
   }
 }
 
@@ -109,12 +172,29 @@ function handleOutsideClick(event: MouseEvent) {
   }
 }
 
+function handleViewportScroll(event: Event) {
+  if (!open.value) return;
+  if (dropdownRef.value && event.target instanceof Node && dropdownRef.value.contains(event.target)) {
+    return;
+  }
+  updatePosition();
+}
+
+function handleViewportResize() {
+  if (!open.value) return;
+  updatePosition();
+}
+
 onMounted(() => {
   document.addEventListener('mousedown', handleOutsideClick);
+  window.addEventListener('scroll', handleViewportScroll, true);
+  window.addEventListener('resize', handleViewportResize);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('mousedown', handleOutsideClick);
+  window.removeEventListener('scroll', handleViewportScroll, true);
+  window.removeEventListener('resize', handleViewportResize);
   if (debounceTimer !== null) window.clearTimeout(debounceTimer);
 });
 </script>
@@ -126,12 +206,19 @@ onBeforeUnmount(() => {
         :id="inputId"
         v-model="query"
         type="text"
+        role="combobox"
+        :aria-expanded="open"
+        :aria-controls="listboxId"
+        aria-autocomplete="list"
+        :aria-activedescendant="
+          open && highlightedIndex >= 0 ? `${listboxId}-opt-${highlightedIndex}` : undefined
+        "
         :placeholder="placeholder"
         autocomplete="off"
         class="w-full rounded-xl border border-black/14 bg-surface/50 hover:bg-white focus:bg-white pl-3.5 pr-9 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:ring-2 focus:ring-lime/70 focus:outline-none transition-all"
         @focus="handleFocus"
         @input="handleInput"
-        @keydown.esc="open = false"
+        @keydown="handleKeydown"
       />
       <button
         v-if="query || modelValue"
@@ -144,56 +231,62 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <Transition
-      enter-active-class="transition duration-150 ease-out"
-      enter-from-class="opacity-0 scale-95 -translate-y-1"
-      enter-to-class="opacity-100 scale-100 translate-y-0"
-      leave-active-class="transition duration-100 ease-in"
-      leave-from-class="opacity-100 scale-100 translate-y-0"
-      leave-to-class="opacity-0 scale-95 -translate-y-1"
-    >
-      <div
-        v-if="open"
-        ref="dropdownRef"
-        class="absolute left-0 right-0 mt-1.5 max-h-60 overflow-y-auto rounded-[20px] border border-black/10 bg-white shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] p-1.5 space-y-0.5 z-50 custom-scrollbar"
-        role="listbox"
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition duration-150 ease-out"
+        enter-from-class="opacity-0 scale-95 -translate-y-1"
+        enter-to-class="opacity-100 scale-100 translate-y-0"
+        leave-active-class="transition duration-100 ease-in"
+        leave-from-class="opacity-100 scale-100 translate-y-0"
+        leave-to-class="opacity-0 scale-95 -translate-y-1"
       >
-        <div v-if="loading" class="px-3 py-3 text-center text-xs text-ink-muted">Searching...</div>
-        <div v-else-if="!options.length" class="px-3 py-3 text-center text-xs text-ink-muted">{{ emptyText }}</div>
-        <button
-          v-for="opt in options"
-          :key="opt.value"
-          type="button"
-          role="option"
-          :aria-selected="String(opt.value) === String(modelValue)"
-          class="w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl transition-colors cursor-pointer"
-          :class="
-            String(opt.value) === String(modelValue)
-              ? 'bg-forest text-white'
-              : 'text-ink hover:bg-surface'
-          "
-          @click="chooseOption(opt)"
+        <div
+          v-if="open"
+          :id="listboxId"
+          ref="dropdownRef"
+          :style="menuStyle"
+          class="fixed overflow-y-auto rounded-[20px] border border-black/10 bg-white shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] p-1.5 space-y-0.5 custom-scrollbar"
+          role="listbox"
         >
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold truncate">{{ opt.label }}</div>
-            <div
-              v-if="opt.sublabel"
-              class="text-[11px] truncate mt-0.5"
-              :class="String(opt.value) === String(modelValue) ? 'text-[#b7bcbc]' : 'text-ink-muted'"
-            >
-              {{ opt.sublabel }}
-            </div>
+          <div v-if="loading" class="px-3 py-3 flex items-center justify-center gap-2 text-xs text-ink-muted">
+            <LoadingSpinner size-class="w-3.5 h-3.5" />
+            <span>Searching...</span>
           </div>
-          <span
-            v-if="String(opt.value) === String(modelValue)"
-            class="w-4 h-4 rounded-full bg-lime text-ink flex items-center justify-center shrink-0"
+          <div v-else-if="!options.length" class="px-3 py-3 text-center text-xs text-ink-muted">
+            {{ emptyText }}
+          </div>
+          <button
+            v-for="(opt, idx) in options"
+            v-else
+            :id="`${listboxId}-opt-${idx}`"
+            :key="opt.value"
+            type="button"
+            role="option"
+            :aria-selected="String(opt.value) === String(modelValue)"
+            class="w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl transition-colors cursor-pointer"
+            :class="
+              String(opt.value) === String(modelValue)
+                ? 'bg-forest text-white'
+                : idx === highlightedIndex
+                  ? 'bg-surface text-ink'
+                  : 'text-ink hover:bg-surface'
+            "
+            @mouseenter="highlightedIndex = idx"
+            @click="chooseOption(opt)"
           >
-            <svg class="w-2.5 h-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5l3 3 6-6.5" />
-            </svg>
-          </span>
-        </button>
-      </div>
-    </Transition>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold truncate">{{ opt.label }}</div>
+              <div
+                v-if="opt.sublabel"
+                class="text-[11px] truncate"
+                :class="String(opt.value) === String(modelValue) ? 'text-[#b7bcbc]' : 'text-ink-muted'"
+              >
+                {{ opt.sublabel }}
+              </div>
+            </div>
+          </button>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>

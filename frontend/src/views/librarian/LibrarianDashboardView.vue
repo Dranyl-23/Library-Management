@@ -5,10 +5,12 @@ import { useFormatters } from '@/composables/useFormatters';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import BarChart from '@/components/charts/BarChart.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 import type { AnalyticsSummary } from '@/types/library';
 
 const { formatCurrency } = useFormatters();
 const loading = ref(true);
+const loadError = ref('');
 const summary = ref<any>(null);
 const analytics = ref<AnalyticsSummary | null>(null);
 
@@ -23,6 +25,7 @@ const topBookBars = computed(() =>
 
 async function loadSummary() {
   loading.value = true;
+  loadError.value = '';
   try {
     const [res, analyticsRes] = await Promise.all([
       libraryApi.getDashboardSummary(),
@@ -30,6 +33,8 @@ async function loadSummary() {
     ]);
     summary.value = res.data || res;
     analytics.value = analyticsRes.data;
+  } catch (err: any) {
+    loadError.value = err?.message || 'Unable to load desk metrics right now.';
   } finally {
     loading.value = false;
   }
@@ -45,8 +50,24 @@ onMounted(loadSummary);
       <p class="text-sm text-ink-muted mt-0.5">Daily circulation overview, member registration, and inventory desk actions.</p>
     </div>
 
-    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div v-for="n in 4" :key="n" class="h-28 rounded-3xl bg-black/6 animate-pulse" />
+    <div v-if="loading" class="space-y-6" aria-hidden="true">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div v-for="n in 4" :key="`lib-kpi-${n}`" class="h-28 rounded-3xl skeleton-shimmer" />
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="h-64 rounded-3xl skeleton-shimmer" />
+        <div class="h-64 rounded-3xl skeleton-shimmer" />
+      </div>
+    </div>
+
+    <div v-else-if="loadError" class="card-editorial">
+      <EmptyState
+        variant="error"
+        title="Unable to load circulation desk overview"
+        :description="loadError"
+        action-label="Retry"
+        @action="loadSummary"
+      />
     </div>
 
     <div v-else-if="summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

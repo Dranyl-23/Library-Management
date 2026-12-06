@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
@@ -9,6 +9,9 @@ import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { Category, PaginationMeta, PurchaseRequest } from '@/types/library';
 
 const toastStore = useToastStore();
@@ -29,12 +32,26 @@ const categoryOptions = computed(() =>
 );
 const meta = ref<PaginationMeta | null>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
 
 const filters = reactive({
   status: '',
   search: '',
   page: 1,
 });
+
+const hasActiveFilters = computed(() => Boolean(filters.search.trim() || filters.status));
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => filters.search,
+  () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadData(1);
+    }, 300);
+  }
+);
 
 const createOpen = ref(false);
 const reviewOpen = ref(false);
@@ -62,6 +79,7 @@ const reviewForm = reactive({
 async function loadData(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const [reqRes, catRes] = await Promise.all([
       libraryApi.getPurchaseRequests({
@@ -75,10 +93,19 @@ async function loadData(page = 1) {
     meta.value = reqRes.meta || null;
     categories.value = catRes.data || [];
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load purchase requests.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
+}
+
+function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer);
+  filters.search = '';
+  filters.status = '';
+  loadData(1);
 }
 
 function openCreate() {
@@ -165,6 +192,9 @@ async function submitReview() {
 }
 
 onMounted(() => loadData(1));
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
 </script>
 
 <template>
@@ -189,6 +219,7 @@ onMounted(() => loadData(1));
       <input
         v-model="filters.search"
         type="search"
+        aria-label="Search purchase requests by title, author, or ISBN"
         placeholder="Search title, author, or ISBN..."
         class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
@@ -200,6 +231,14 @@ onMounted(() => loadData(1));
         min-width="min-w-40"
         @change="loadData(1)"
       />
+      <button
+        v-if="hasActiveFilters"
+        type="button"
+        class="btn-overtake-outline px-4 py-2 text-xs"
+        @click="resetFilters"
+      >
+        Reset
+      </button>
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadData(1)">
         Filter
       </button>
@@ -218,73 +257,93 @@ onMounted(() => loadData(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading purchase requests...</td>
+            <TableSkeletonRows v-if="loading" :columns="5" :rows="6" />
+            <tr v-else-if="loadError">
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  variant="error"
+                  compact
+                  title="Failed to load acquisition requests"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadData(filters.page)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!requests.length">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No purchase requests found.</td>
-            </tr>
-            <tr v-for="req in requests" :key="req.id" class="hover:bg-surface/60 transition-colors">
-              <td class="px-4 py-3">
-                <div class="font-semibold text-ink">{{ req.title }}</div>
-                <div class="text-xs text-ink-muted">
-                  {{ req.author || 'Unknown Author' }}
-                  <span v-if="req.isbn"> &middot; ISBN: {{ req.isbn }}</span>
-                  <span v-if="req.publication_year"> &middot; {{ req.publication_year }}</span>
-                </div>
-                <div v-if="req.justification" class="text-xs text-ink-muted mt-1 line-clamp-2">{{ req.justification }}</div>
-                <div v-if="req.created_book" class="text-[11px] font-semibold text-teal mt-1">
-                  Added to Catalog (#{{ req.created_book.id }})
-                </div>
-              </td>
-              <td class="px-4 py-3 text-xs text-ink">
-                <div class="font-semibold">{{ req.requester?.name || 'User #' + req.requested_by_user_id }}</div>
-                <div class="text-ink-muted">{{ formatDate(req.created_at) }}</div>
-              </td>
-              <td class="px-4 py-3 text-xs font-semibold text-ink">
-                {{ req.estimated_price ? formatCurrency(req.estimated_price) : '—' }}
-              </td>
-              <td class="px-4 py-3">
-                <StatusBadge :status="req.status" />
-                <div v-if="req.review_notes" class="text-[11px] text-ink-muted mt-1 max-w-45 truncate" :title="req.review_notes">
-                  {{ req.review_notes }}
-                </div>
-              </td>
-              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                <button
-                  v-if="req.status === 'pending'"
-                  type="button"
-                  class="rounded-full bg-forest hover:bg-ink text-white px-3 py-1 text-xs font-semibold cursor-pointer"
-                  @click="openReview(req, 'approve')"
-                >
-                  Approve
-                </button>
-                <button
-                  v-if="req.status === 'pending' || req.status === 'approved'"
-                  type="button"
-                  class="rounded-full bg-surface hover:bg-ink hover:text-white border border-black/10 text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
-                  @click="openReview(req, 'order')"
-                >
-                  Order
-                </button>
-                <button
-                  v-if="req.status === 'approved' || req.status === 'ordered'"
-                  type="button"
-                  class="btn-overtake-lime px-3 py-1 text-xs"
-                  @click="openReview(req, 'receive')"
-                >
-                  Mark Received
-                </button>
-                <button
-                  v-if="req.status === 'pending' || req.status === 'approved'"
-                  type="button"
-                  class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
-                  @click="openReview(req, 'reject')"
-                >
-                  Reject
-                </button>
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  compact
+                  title="No purchase requests found"
+                  :description="hasActiveFilters ? 'Try clearing your active search or status filters.' : 'Create a new acquisition request or wait for member suggestions.'"
+                  :action-label="hasActiveFilters ? 'Clear Filters' : undefined"
+                  @action="resetFilters"
+                />
               </td>
             </tr>
+            <template v-else>
+              <tr v-for="req in requests" :key="req.id" class="hover:bg-surface/60 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-semibold text-ink">{{ req.title }}</div>
+                  <div class="text-xs text-ink-muted">
+                    {{ req.author || 'Unknown Author' }}
+                    <span v-if="req.isbn"> &middot; ISBN: {{ req.isbn }}</span>
+                    <span v-if="req.publication_year"> &middot; {{ req.publication_year }}</span>
+                  </div>
+                  <div v-if="req.justification" class="text-xs text-ink-muted mt-1 line-clamp-2">{{ req.justification }}</div>
+                  <div v-if="req.created_book" class="text-[11px] font-semibold text-teal-dark mt-1">
+                    Added to Catalog (#{{ req.created_book.id }})
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-xs text-ink">
+                  <div class="font-semibold">{{ req.requester?.name || 'User #' + req.requested_by_user_id }}</div>
+                  <div class="text-ink-muted">{{ formatDate(req.created_at) }}</div>
+                </td>
+                <td class="px-4 py-3 text-xs font-semibold text-ink">
+                  {{ req.estimated_price ? formatCurrency(req.estimated_price) : '—' }}
+                </td>
+                <td class="px-4 py-3">
+                  <StatusBadge :status="req.status" />
+                  <div v-if="req.review_notes" class="text-[11px] text-ink-muted mt-1 max-w-45 truncate" :title="req.review_notes">
+                    {{ req.review_notes }}
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <button
+                    v-if="req.status === 'pending'"
+                    type="button"
+                    class="rounded-full bg-forest hover:bg-ink text-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                    @click="openReview(req, 'approve')"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    v-if="req.status === 'pending' || req.status === 'approved'"
+                    type="button"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white border border-black/10 text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                    @click="openReview(req, 'order')"
+                  >
+                    Order
+                  </button>
+                  <button
+                    v-if="req.status === 'approved' || req.status === 'ordered'"
+                    type="button"
+                    class="btn-overtake-lime px-3 py-1 text-xs"
+                    @click="openReview(req, 'receive')"
+                  >
+                    Mark Received
+                  </button>
+                  <button
+                    v-if="req.status === 'pending' || req.status === 'approved'"
+                    type="button"
+                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
+                    @click="openReview(req, 'reject')"
+                  >
+                    Reject
+                  </button>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -295,36 +354,37 @@ onMounted(() => loadData(1));
     <BaseModal :open="createOpen" title="Create Acquisition Purchase Request" @close="createOpen = false">
       <form class="space-y-3" @submit.prevent="submitCreate">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Book Title *</label>
-          <input v-model="createForm.title" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="acq-title-input" class="block text-xs font-semibold text-ink mb-1">Book Title *</label>
+          <input id="acq-title-input" v-model="createForm.title" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Author</label>
-            <input v-model="createForm.author" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="acq-author-input" class="block text-xs font-semibold text-ink mb-1">Author</label>
+            <input id="acq-author-input" v-model="createForm.author" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ISBN</label>
-            <input v-model="createForm.isbn" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="acq-isbn-input" class="block text-xs font-semibold text-ink mb-1">ISBN</label>
+            <input id="acq-isbn-input" v-model="createForm.isbn" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Publisher</label>
-            <input v-model="createForm.publisher" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="acq-publisher-input" class="block text-xs font-semibold text-ink mb-1">Publisher</label>
+            <input id="acq-publisher-input" v-model="createForm.publisher" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Est. Unit Price</label>
-            <input v-model="createForm.estimated_price" type="number" step="0.01" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="acq-price-input" class="block text-xs font-semibold text-ink mb-1">Est. Unit Price</label>
+            <input id="acq-price-input" v-model="createForm.estimated_price" type="number" step="0.01" min="0" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Acquisition Justification</label>
-          <textarea v-model="createForm.justification" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="acq-justification-input" class="block text-xs font-semibold text-ink mb-1">Acquisition Justification</label>
+          <textarea id="acq-justification-input" v-model="createForm.justification" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="createOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="btn-overtake-dark px-5 py-2 text-xs">
+          <button type="submit" :disabled="saving" class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Submitting...' : 'Submit Request' }}
           </button>
         </div>
@@ -338,14 +398,14 @@ onMounted(() => loadData(1));
       @close="reviewOpen = false"
     >
       <form v-if="selectedReq" class="space-y-4" @submit.prevent="submitReview">
-        <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-          <div class="font-bold text-slate-900">{{ selectedReq.title }}</div>
+        <div class="rounded-2xl bg-surface border border-black/8 p-3.5 text-xs text-ink-muted space-y-0.5">
+          <div class="font-bold text-ink">{{ selectedReq.title }}</div>
           <div>{{ selectedReq.author || 'Unknown Author' }} &middot; Requested by {{ selectedReq.requester?.name }}</div>
         </div>
 
         <div v-if="reviewAction !== 'reject'">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Estimated / Final Price</label>
-          <input v-model="reviewForm.estimated_price" type="number" step="0.01" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="review-price-input" class="block text-xs font-semibold text-ink mb-1">Estimated / Final Price</label>
+          <input id="review-price-input" v-model="reviewForm.estimated_price" type="number" step="0.01" min="0" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
 
         <div v-if="reviewAction === 'receive' && !selectedReq.created_book_id" class="space-y-3 rounded-2xl border border-teal/30 bg-lime/20 p-3.5">
@@ -354,7 +414,7 @@ onMounted(() => loadData(1));
             label="Automatically add this title to the active Book Catalog"
           />
           <div v-if="reviewForm.create_catalog_book">
-            <label class="block text-xs font-semibold text-ink mb-1">Target Catalog Category *</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Target Catalog Category *</span>
             <CustomSelect
               v-model="reviewForm.category_id"
               :options="categoryOptions"
@@ -365,8 +425,8 @@ onMounted(() => loadData(1));
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Review Notes</label>
-          <textarea v-model="reviewForm.review_notes" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="review-notes-input" class="block text-xs font-semibold text-ink mb-1">Review Notes</label>
+          <textarea id="review-notes-input" v-model="reviewForm.review_notes" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
 
         <div class="flex justify-end gap-2">
@@ -376,9 +436,10 @@ onMounted(() => loadData(1));
           <button
             type="submit"
             :disabled="saving"
-            class="rounded-full px-5 py-2 text-xs font-semibold text-white cursor-pointer"
+            class="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
             :class="reviewAction === 'reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-ink hover:bg-forest'"
           >
+            <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Updating...' : 'Confirm' }}
           </button>
         </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
@@ -10,6 +10,10 @@ import CustomMultiSelect from '@/components/ui/CustomMultiSelect.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
+import BookCoverImage from '@/components/ui/BookCoverImage.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
@@ -20,6 +24,7 @@ const authors = ref<any[]>([]);
 const publishers = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
 
 const filters = reactive({
   search: '',
@@ -32,6 +37,28 @@ const filters = reactive({
   sort_dir: 'asc',
   page: 1,
 });
+
+const hasActiveFilters = computed(() =>
+  Boolean(
+    filters.search.trim() ||
+      filters.category_id ||
+      filters.author_id ||
+      filters.publisher_id ||
+      filters.available_only ||
+      filters.include_archived
+  )
+);
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => filters.search,
+  () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadCatalog(1);
+    }, 300);
+  }
+);
 
 const bookModalOpen = ref(false);
 const refModalOpen = ref(false);
@@ -120,6 +147,7 @@ const sortDirOptions = [
 async function loadCatalog(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const [booksRes, catRes, authRes, pubRes] = await Promise.all([
       libraryApi.getBooks({
@@ -149,10 +177,25 @@ async function loadCatalog(page = 1) {
       }
     }
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load catalog titles.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
+}
+
+function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer);
+  filters.search = '';
+  filters.category_id = '';
+  filters.author_id = '';
+  filters.publisher_id = '';
+  filters.available_only = false;
+  filters.include_archived = false;
+  filters.sort_by = 'title';
+  filters.sort_dir = 'asc';
+  loadCatalog(1);
 }
 
 function openCreateBook() {
@@ -374,6 +417,9 @@ async function runConfirmedAction() {
 }
 
 onMounted(() => loadCatalog(1));
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
 </script>
 
 <template>
@@ -407,6 +453,7 @@ onMounted(() => loadCatalog(1));
         <input
           v-model="filters.search"
           type="search"
+          aria-label="Search catalog by title, ISBN, or author"
           placeholder="Search by title, ISBN, or author..."
           class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
           @keyup.enter="loadCatalog(1)"
@@ -465,13 +512,23 @@ onMounted(() => loadCatalog(1));
             />
           </div>
         </div>
-        <button
-          type="button"
-          class="btn-overtake-dark px-5 py-1.5 text-xs"
-          @click="loadCatalog(1)"
-        >
-          Search
-        </button>
+        <div class="flex items-center gap-2">
+          <button
+            v-if="hasActiveFilters"
+            type="button"
+            class="btn-overtake-outline px-4 py-1.5 text-xs"
+            @click="resetFilters"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            class="btn-overtake-dark px-5 py-1.5 text-xs"
+            @click="loadCatalog(1)"
+          >
+            Search
+          </button>
+        </div>
       </div>
     </div>
 
@@ -489,74 +546,93 @@ onMounted(() => loadCatalog(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading catalog...</td>
+            <TableSkeletonRows v-if="loading" :columns="5" :rows="6" />
+            <tr v-else-if="loadError">
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  variant="error"
+                  compact
+                  title="Failed to load catalog"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadCatalog(filters.page)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!books.length">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No catalog titles match your filter.</td>
-            </tr>
-            <tr v-for="b in books" :key="b.id" class="hover:bg-surface/60 transition-colors" :class="b.archived_at ? 'bg-surface/80 opacity-80' : ''">
-              <td class="px-4 py-3">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-14 rounded-lg bg-forest shrink-0 overflow-hidden flex items-center justify-center border border-black/8">
-                    <img v-if="b.cover_image_url" :src="b.cover_image_url" :alt="b.title" class="w-full h-full object-cover" />
-                    <span v-else class="text-[9px] font-bold text-lime px-1 text-center leading-tight">BOOK</span>
-                  </div>
-                  <div>
-                    <div class="font-semibold text-ink flex items-center gap-2">
-                      <span>{{ b.title }}</span>
-                      <span v-if="b.archived_at" class="rounded-full bg-black/10 text-ink px-2 py-0.5 text-[10px] font-bold uppercase">
-                        Archived
-                      </span>
-                    </div>
-                    <div class="text-xs text-ink-muted">
-                      ISBN: {{ b.isbn || 'N/A' }} &middot; {{ b.edition || 'Standard' }} &middot; {{ b.language || 'English' }} ({{ b.publication_year || '—' }})
-                    </div>
-                  </div>
-                </div>
-              </td>
-              <td class="px-4 py-3 text-ink-muted text-xs">
-                {{ (b.authors || []).map((a: any) => a.name).join(', ') || '—' }}
-              </td>
-              <td class="px-4 py-3 text-xs text-ink">{{ b.category?.name || '—' }}</td>
-              <td class="px-4 py-3">
-                <span
-                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                  :class="
-                    b.available_copies_count > 0
-                      ? 'bg-lime/35 text-forest'
-                      : 'bg-rose-50 text-rose-700'
-                  "
-                >
-                  {{ b.available_copies_count ?? 0 }} / {{ b.total_copies_count ?? 0 }} Available
-                </span>
-              </td>
-              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                <button
-                  type="button"
-                  class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
-                  @click="openEditBook(b)"
-                >
-                  Edit
-                </button>
-                <button
-                  v-if="authStore.isAdmin && !b.archived_at"
-                  type="button"
-                  class="rounded-full border border-rose-200 hover:bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600 cursor-pointer"
-                  @click="requestArchive(b)"
-                >
-                  Archive
-                </button>
-                <button
-                  v-if="authStore.isAdmin && b.archived_at"
-                  type="button"
-                  class="rounded-full bg-lime/35 hover:bg-lime px-3 py-1 text-xs font-semibold text-forest cursor-pointer"
-                  @click="requestRestore(b)"
-                >
-                  Restore
-                </button>
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  compact
+                  title="No catalog titles matched"
+                  :description="hasActiveFilters ? 'Try clearing or widening your catalog filters.' : 'Add your first book title to start building the library catalog.'"
+                  :action-label="hasActiveFilters ? 'Clear Filters' : undefined"
+                  @action="resetFilters"
+                />
               </td>
             </tr>
+            <template v-else>
+              <tr v-for="b in books" :key="b.id" class="hover:bg-surface/60 transition-colors" :class="b.archived_at ? 'bg-surface/80 opacity-80' : ''">
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-14 rounded-lg shrink-0 overflow-hidden border border-black/8">
+                      <BookCoverImage :src="b.cover_image_url" :title="b.title" compact />
+                    </div>
+                    <div>
+                      <div class="font-semibold text-ink flex items-center gap-2">
+                        <span>{{ b.title }}</span>
+                        <span v-if="b.archived_at" class="rounded-full bg-black/10 text-ink px-2 py-0.5 text-[10px] font-bold uppercase">
+                          Archived
+                        </span>
+                      </div>
+                      <div class="text-xs text-ink-muted">
+                        ISBN: {{ b.isbn || 'N/A' }} &middot; {{ b.edition || 'Standard' }} &middot; {{ b.language || 'English' }} ({{ b.publication_year || '—' }})
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-ink-muted text-xs">
+                  {{ (b.authors || []).map((a: any) => a.name).join(', ') || '—' }}
+                </td>
+                <td class="px-4 py-3 text-xs text-ink">{{ b.category?.name || '—' }}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                    :class="
+                      b.available_copies_count > 0
+                        ? 'bg-lime/35 text-forest'
+                        : 'bg-rose-50 text-rose-700'
+                    "
+                  >
+                    {{ b.available_copies_count ?? 0 }} / {{ b.total_copies_count ?? 0 }} Available
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                  <button
+                    type="button"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                    @click="openEditBook(b)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    v-if="authStore.isAdmin && !b.archived_at"
+                    type="button"
+                    class="rounded-full border border-rose-200 hover:bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600 cursor-pointer"
+                    @click="requestArchive(b)"
+                  >
+                    Archive
+                  </button>
+                  <button
+                    v-if="authStore.isAdmin && b.archived_at"
+                    type="button"
+                    class="rounded-full bg-lime/35 hover:bg-lime px-3 py-1 text-xs font-semibold text-forest cursor-pointer"
+                    @click="requestRestore(b)"
+                  >
+                    Restore
+                  </button>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -573,27 +649,29 @@ onMounted(() => loadCatalog(1));
       <form class="space-y-4" @submit.prevent="saveBook">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Book Title</label>
+            <label for="book-title-input" class="block text-xs font-semibold text-ink mb-1">Book Title</label>
             <input
+              id="book-title-input"
               v-model="bookForm.title"
               type="text"
               required
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
             <p v-if="bookErrors.title" class="text-xs text-rose-600 mt-1">{{ bookErrors.title[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ISBN</label>
+            <label for="book-isbn-input" class="block text-xs font-semibold text-ink mb-1">ISBN</label>
             <input
+              id="book-isbn-input"
               v-model="bookForm.isbn"
               type="text"
               placeholder="9780132350884"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
             <p v-if="bookErrors.isbn" class="text-xs text-rose-600 mt-1">{{ bookErrors.isbn[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Category</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Category</span>
             <CustomSelect
               v-model="bookForm.category_id"
               :options="categoryFormOptions"
@@ -603,7 +681,7 @@ onMounted(() => loadCatalog(1));
             <p v-if="bookErrors.category_id" class="text-xs text-rose-600 mt-1">{{ bookErrors.category_id[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Publisher</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Publisher</span>
             <CustomSelect
               v-model="bookForm.publisher_id"
               :options="publisherFormOptions"
@@ -612,40 +690,42 @@ onMounted(() => loadCatalog(1));
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Publication Year</label>
+            <label for="book-year-input" class="block text-xs font-semibold text-ink mb-1">Publication Year</label>
             <input
+              id="book-year-input"
               v-model.number="bookForm.publication_year"
               type="number"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
             <p v-if="bookErrors.publication_year" class="text-xs text-rose-600 mt-1">{{ bookErrors.publication_year[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Edition</label>
+            <label for="book-edition-input" class="block text-xs font-semibold text-ink mb-1">Edition</label>
             <input
+              id="book-edition-input"
               v-model="bookForm.edition"
               type="text"
               placeholder="e.g. 2nd Edition"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
             <p v-if="bookErrors.edition" class="text-xs text-rose-600 mt-1">{{ bookErrors.edition[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Language</label>
+            <label for="book-language-input" class="block text-xs font-semibold text-ink mb-1">Language</label>
             <input
+              id="book-language-input"
               v-model="bookForm.language"
               type="text"
               placeholder="e.g. English"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
             <p v-if="bookErrors.language" class="text-xs text-rose-600 mt-1">{{ bookErrors.language[0] }}</p>
           </div>
           <div v-if="editingBook" class="sm:col-span-2 rounded-2xl border border-black/8 bg-surface p-3.5">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-16 rounded-lg bg-forest overflow-hidden border border-black/8 flex items-center justify-center shrink-0">
-                  <img v-if="editingBook.cover_image_url" :src="editingBook.cover_image_url" alt="Cover preview" class="w-full h-full object-cover" />
-                  <span v-else class="text-[9px] font-bold text-lime">NO COVER</span>
+                <div class="w-12 h-16 rounded-lg overflow-hidden border border-black/8 shrink-0">
+                  <BookCoverImage :src="editingBook.cover_image_url" :title="editingBook.title" compact />
                 </div>
                 <div>
                   <div class="text-xs font-bold text-ink">Book Cover Image</div>
@@ -653,7 +733,8 @@ onMounted(() => loadCatalog(1));
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <label class="btn-overtake-outline px-3 py-1.5 text-xs">
+                <label class="btn-overtake-outline inline-flex items-center gap-1.5 px-3 py-1.5 text-xs">
+                  <LoadingSpinner v-if="uploadingCover" size="xs" />
                   <span>{{ uploadingCover ? 'Uploading...' : 'Upload Cover' }}</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="uploadingCover" @change="handleCoverUpload" />
                 </label>
@@ -661,7 +742,7 @@ onMounted(() => loadCatalog(1));
                   v-if="editingBook.cover_image_url"
                   type="button"
                   :disabled="uploadingCover"
-                  class="rounded-full border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                  class="rounded-full border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
                   @click="handleRemoveCover"
                 >
                   Remove
@@ -670,20 +751,22 @@ onMounted(() => loadCatalog(1));
             </div>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-ink mb-1">Authors</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Authors</span>
             <CustomMultiSelect
               v-model="bookForm.author_ids"
               :options="authorMultiOptions"
               placeholder="Select one or more authors..."
+              search-placeholder="Filter authors..."
               aria-label="Book authors"
             />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <label for="book-desc-input" class="block text-xs font-semibold text-ink mb-1">Description</label>
             <textarea
+              id="book-desc-input"
               v-model="bookForm.description"
               rows="2"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
           </div>
         </div>
@@ -698,8 +781,9 @@ onMounted(() => loadCatalog(1));
           <button
             type="submit"
             :disabled="saving || (!editingBook && loading && !categories.length)"
-            class="btn-overtake-dark px-5 py-2 text-xs"
+            class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50"
           >
+            <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Saving...' : 'Save Title' }}
           </button>
         </div>
@@ -755,44 +839,46 @@ onMounted(() => loadCatalog(1));
         </div>
 
         <!-- Create / Edit Form -->
-        <form class="space-y-3 border-t border-slate-200 pt-4" @submit.prevent="saveReference">
+        <form class="space-y-3 border-t border-black/8 pt-4" @submit.prevent="saveReference">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase text-slate-500">
+            <h4 class="text-xs font-bold uppercase text-ink-muted">
               {{ editingRef ? `Editing ${activeRefTab}: ${editingRef.name}` : `Add New ${activeRefTab}` }}
             </h4>
-            <button v-if="editingRef" type="button" class="text-xs text-slate-500 hover:underline" @click="resetRefForm">
+            <button v-if="editingRef" type="button" class="text-xs text-ink-muted hover:text-ink hover:underline cursor-pointer" @click="resetRefForm">
               Cancel edit
             </button>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Name</label>
+            <label for="ref-name-input" class="block text-xs font-semibold text-ink mb-1">Name</label>
             <input
+              id="ref-name-input"
               v-model="refForm.name"
               type="text"
               required
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
             <p v-if="refErrors.name" class="text-xs text-rose-600 mt-1">{{ refErrors.name[0] }}</p>
           </div>
-          <div v-if="activeRefTab === 'publisher'" class="grid grid-cols-2 gap-3">
+          <div v-if="activeRefTab === 'publisher'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number</label>
-              <input v-model="refForm.contact_number" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label for="ref-contact-input" class="block text-xs font-semibold text-ink mb-1">Contact Number</label>
+              <input id="ref-contact-input" v-model="refForm.contact_number" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
-              <input v-model="refForm.email" type="email" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label for="ref-email-input" class="block text-xs font-semibold text-ink mb-1">Email</label>
+              <input id="ref-email-input" v-model="refForm.email" type="email" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
               <p v-if="refErrors.email" class="text-xs text-rose-600 mt-1">{{ refErrors.email[0] }}</p>
             </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">
+            <label for="ref-desc-input" class="block text-xs font-semibold text-ink mb-1">
               {{ activeRefTab === 'category' ? 'Description' : activeRefTab === 'author' ? 'Biography' : 'Address' }}
             </label>
             <textarea
+              id="ref-desc-input"
               v-model="refForm.description"
               rows="2"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
           </div>
           <div class="flex justify-end gap-2">
@@ -806,8 +892,9 @@ onMounted(() => loadCatalog(1));
             <button
               type="submit"
               :disabled="saving"
-              class="btn-overtake-dark px-5 py-2 text-xs"
+              class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50"
             >
+              <LoadingSpinner v-if="saving" size="xs" />
               {{ saving ? 'Saving...' : editingRef ? 'Update' : 'Add Record' }}
             </button>
           </div>

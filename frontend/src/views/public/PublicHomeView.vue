@@ -5,11 +5,13 @@ import { libraryApi } from '@/services/api/library.api';
 import { useSettingsStore } from '@/stores/settings.store';
 import { useAuthStore } from '@/stores/auth.store';
 import { useFormatters } from '@/composables/useFormatters';
-import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
-import libraryQuietStudy from '@/assets/library-quiet-study.jpg';
-import libraryMezzanine from '@/assets/library-mezzanine-stacks.jpg';
-import libraryReadingLounge from '@/assets/library-reading-lounge.jpg';
+import libraryBg from '@/assets/library-sunlit-reading-space.webp';
+import libraryQuietStudy from '@/assets/library-quiet-study.webp';
+import libraryMezzanine from '@/assets/library-mezzanine-stacks.webp';
+import libraryReadingLounge from '@/assets/library-reading-lounge.webp';
 import WavyText from '@/components/ui/WavyText.vue';
+import BookCoverImage from '@/components/ui/BookCoverImage.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
 import type { Category, PublicBook } from '@/types/library';
 
 const router = useRouter();
@@ -42,6 +44,8 @@ const heroSlides = [
 
 const currentSlideIndex = ref(0);
 const slideshowPaused = ref(false);
+const slideshowUserPaused = ref(false);
+const prefersReducedMotion = ref(false);
 let slideshowTimer: ReturnType<typeof setInterval> | null = null;
 
 const activeSlide = computed(() => heroSlides[currentSlideIndex.value] ?? heroSlides[0]);
@@ -51,13 +55,18 @@ function goToSlide(index: number) {
   restartSlideshowTimer();
 }
 
+function toggleSlideshowPause() {
+  slideshowUserPaused.value = !slideshowUserPaused.value;
+}
+
 function restartSlideshowTimer() {
   if (slideshowTimer) {
     clearInterval(slideshowTimer);
     slideshowTimer = null;
   }
+  if (prefersReducedMotion.value) return;
   slideshowTimer = setInterval(() => {
-    if (!slideshowPaused.value) {
+    if (!slideshowPaused.value && !slideshowUserPaused.value) {
       currentSlideIndex.value = (currentSlideIndex.value + 1) % heroSlides.length;
     }
   }, 4800);
@@ -76,6 +85,13 @@ function handleHeroSearch() {
 }
 
 onMounted(async () => {
+  prefersReducedMotion.value =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion.value) {
+    slideshowUserPaused.value = true;
+  }
   restartSlideshowTimer();
   loading.value = true;
   try {
@@ -172,29 +188,37 @@ onBeforeUnmount(() => {
               :key="slide.alt"
               :src="slide.src"
               :alt="slide.alt"
+              :loading="index === 0 ? 'eager' : 'lazy'"
+              decoding="async"
               class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out"
               :class="index === currentSlideIndex ? 'opacity-100 scale-100 z-0' : 'opacity-0 scale-105 pointer-events-none z-0'"
               :aria-hidden="index !== currentSlideIndex"
             />
             <div class="absolute inset-0 z-10 bg-linear-to-t from-ink/75 via-ink/15 to-transparent pointer-events-none" />
 
-            <!-- Minimal Slideshow Progress Dots (Top-Right) -->
-            <div
-              class="absolute top-4 right-4 z-20 flex items-center gap-1.5 rounded-full bg-ink/35 backdrop-blur-md border border-white/15 px-2.5 py-1.5"
-              role="tablist"
-              aria-label="Select library photo"
-            >
+            <!-- Minimal Slideshow Controls (Top-Right: Dots + Pause/Play for WCAG 2.2.2) -->
+            <div class="absolute top-4 right-4 z-20 flex items-center gap-1.5 rounded-full bg-ink/45 backdrop-blur-md border border-white/15 px-2.5 py-1.5">
+              <div class="flex items-center gap-1.5" role="tablist" aria-label="Select library photo">
+                <button
+                  v-for="(slide, index) in heroSlides"
+                  :key="slide.caption"
+                  type="button"
+                  role="tab"
+                  :aria-selected="index === currentSlideIndex"
+                  :aria-label="`Show slide ${index + 1}: ${slide.caption}`"
+                  class="h-1.5 rounded-full transition-all duration-500 cursor-pointer"
+                  :class="index === currentSlideIndex ? 'w-6 bg-lime' : 'w-1.5 bg-white/55 hover:bg-white/85'"
+                  @click="goToSlide(index)"
+                />
+              </div>
               <button
-                v-for="(slide, index) in heroSlides"
-                :key="slide.caption"
                 type="button"
-                role="tab"
-                :aria-selected="index === currentSlideIndex"
-                :aria-label="`Show slide ${index + 1}: ${slide.caption}`"
-                class="h-1.5 rounded-full transition-all duration-500 cursor-pointer"
-                :class="index === currentSlideIndex ? 'w-6 bg-lime' : 'w-1.5 bg-white/50 hover:bg-white/80'"
-                @click="goToSlide(index)"
-              />
+                class="ml-1 pl-1.5 border-l border-white/20 text-[10px] font-bold text-white/90 hover:text-lime transition-colors cursor-pointer"
+                :aria-label="slideshowUserPaused ? 'Play slideshow' : 'Pause slideshow'"
+                @click="toggleSlideshowPause"
+              >
+                {{ slideshowUserPaused ? '▶' : '❚❚' }}
+              </button>
             </div>
 
             <div class="absolute bottom-5 left-5 right-5 z-20 flex flex-wrap items-end justify-between gap-3 text-white">
@@ -283,7 +307,24 @@ onBeforeUnmount(() => {
         </RouterLink>
       </div>
 
-      <div v-if="categories.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div v-if="loading && !categories.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-hidden="true">
+        <div
+          v-for="n in 6"
+          :key="`cat-sk-${n}`"
+          class="rounded-[22px] border border-black/6 bg-surface p-6 min-h-37.5 flex flex-col justify-between"
+        >
+          <div class="flex items-center justify-between">
+            <div class="h-6 w-20 rounded-full skeleton-shimmer" />
+            <div class="h-8 w-8 rounded-full skeleton-shimmer" />
+          </div>
+          <div class="space-y-2 mt-4">
+            <div class="h-5 w-2/3 rounded-full skeleton-shimmer" />
+            <div class="h-3 w-full rounded-full skeleton-shimmer" />
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="categories.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <RouterLink
           v-for="cat in categories"
           :key="cat.id"
@@ -327,11 +368,28 @@ onBeforeUnmount(() => {
         </RouterLink>
       </div>
 
-      <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div v-for="n in 3" :key="n" class="h-44 rounded-3xl bg-surface animate-pulse" />
+      <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
+        <div
+          v-for="n in 6"
+          :key="`book-sk-${n}`"
+          class="flex gap-4 rounded-3xl border border-black/8 bg-white p-4"
+        >
+          <div class="w-22 h-30 rounded-2xl shrink-0 skeleton-shimmer" />
+          <div class="flex-1 flex flex-col justify-between py-1">
+            <div class="space-y-2">
+              <div class="h-4 w-20 rounded-full skeleton-shimmer" />
+              <div class="h-4 w-5/6 rounded-full skeleton-shimmer" />
+              <div class="h-3 w-2/3 rounded-full skeleton-shimmer" />
+            </div>
+            <div class="h-5 w-28 rounded-full skeleton-shimmer" />
+          </div>
+        </div>
       </div>
-      <div v-else-if="!newArrivals.length" class="rounded-3xl bg-surface p-10 text-center text-sm text-ink-muted">
-        No catalog titles available yet.
+      <div v-else-if="!newArrivals.length" class="rounded-3xl bg-surface border border-black/6">
+        <EmptyState
+          title="No catalog titles available yet"
+          description="Check back soon as librarians publish new books to the public collection."
+        />
       </div>
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <RouterLink
@@ -340,16 +398,14 @@ onBeforeUnmount(() => {
           :to="`/catalog/${book.id}`"
           class="group flex gap-4 rounded-3xl border border-black/8 bg-white hover:border-ink p-4 shadow-[0_2px_10px_rgba(11,11,12,0.03)] hover:shadow-[0_12px_30px_rgba(11,11,12,0.08)] transition-all duration-300"
         >
-          <div class="w-22 h-30 rounded-2xl bg-forest shrink-0 overflow-hidden flex items-center justify-center border border-black/8">
-            <img
-              v-if="book.cover_image_url"
+          <div class="w-22 h-30 rounded-2xl bg-forest shrink-0 overflow-hidden border border-black/8">
+            <BookCoverImage
               :src="book.cover_image_url"
               :alt="book.title"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              :title="book.title"
+              compact
+              img-class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
-            <span v-else class="text-[11px] font-display font-bold text-lime text-center px-2 leading-tight">
-              {{ book.title.slice(0, 20) }}
-            </span>
           </div>
           <div class="min-w-0 flex-1 flex flex-col justify-between py-0.5">
             <div>

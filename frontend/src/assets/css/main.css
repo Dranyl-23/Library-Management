@@ -17,6 +17,7 @@
   --color-lime-hover: #89f34b;
   --color-lilac: #ffbcfc;
   --color-teal: #2fa179;
+  --color-teal-dark: #1d7556;
 }
 
 @layer base {
@@ -325,6 +326,51 @@
 :is(a, button):hover:not(:disabled) .wavy-arrow,
 :is(a, button):focus-visible:not(:disabled) .wavy-arrow {
   transform: translate(2px, -2px) scale(1.06);
+}
+
+/* Smooth Shimmer Skeletons & Route Progress Bar */
+@keyframes folio-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #efefef 25%, #f8f8f8 50%, #efefef 75%);
+  background-size: 200% 100%;
+  animation: folio-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes folio-route-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+.route-progress-bar {
+  animation: folio-route-progress 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Subtle GPU-Composited Route Page Transitions */
+.page-fade-enter-active,
+.page-fade-leave-active {
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.page-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount } from 'vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import type { BookCopy } from '@/types/library';
 
@@ -106,15 +106,26 @@ const qrCells = computed(() => {
   return cells;
 });
 
+function cleanupPrintClass() {
+  document.body.classList.remove('printing-copy-label');
+}
+
 function handlePrint() {
+  document.body.classList.add('printing-copy-label');
+  window.addEventListener('afterprint', cleanupPrintClass, { once: true });
   window.print();
 }
+
+onBeforeUnmount(() => {
+  cleanupPrintClass();
+  window.removeEventListener('afterprint', cleanupPrintClass);
+});
 </script>
 
 <template>
   <BaseModal :open="open" title="Print Book Copy Shelf Label" @close="emit('close')">
     <div v-if="copy" class="space-y-4">
-      <p class="text-xs text-slate-600 print:hidden">
+      <p class="text-xs text-ink-muted print:hidden">
         Preview the spine &amp; circulation barcode label below, then print directly to your label or desktop printer.
       </p>
 
@@ -144,7 +155,7 @@ function handlePrint() {
           </div>
 
           <!-- 2D QR / Matrix Tag -->
-          <div class="shrink-0 p-1.5 border border-slate-200 rounded-lg bg-white">
+          <div class="shrink-0 p-1.5 border border-black/10 rounded-xl bg-white">
             <svg
               viewBox="0 0 21 21"
               class="w-16 h-16"
@@ -167,7 +178,7 @@ function handlePrint() {
         </div>
 
         <!-- Code 39 Scannable Barcode -->
-        <div class="pt-3 border-t border-slate-200 flex flex-col items-center">
+        <div class="pt-3 border-t border-black/10 flex flex-col items-center">
           <svg
             :viewBox="`0 0 ${barcodeBars.totalWidth} 52`"
             class="w-full max-w-xs h-14"
@@ -183,10 +194,10 @@ function handlePrint() {
               y="4"
               :width="bar.w"
               height="44"
-              fill="#0f172a"
+              fill="#0b0b0c"
             />
           </svg>
-          <div class="font-mono text-xs font-bold tracking-[0.22em] text-slate-800 mt-1">
+          <div class="font-mono text-xs font-bold tracking-[0.22em] text-ink mt-1">
             *{{ barcodeValue }}*
           </div>
         </div>
@@ -214,19 +225,19 @@ function handlePrint() {
 
 <style>
 @media print {
-  body * {
+  body.printing-copy-label * {
     visibility: hidden;
   }
-  #printable-copy-label,
-  #printable-copy-label * {
+  body.printing-copy-label #printable-copy-label,
+  body.printing-copy-label #printable-copy-label * {
     visibility: visible;
   }
-  #printable-copy-label {
+  body.printing-copy-label #printable-copy-label {
     position: fixed;
     left: 12mm;
     top: 12mm;
     width: 90mm;
-    border: 1px solid #0f172a !important;
+    border: 1px solid #0b0b0c !important;
   }
 }
 </style>

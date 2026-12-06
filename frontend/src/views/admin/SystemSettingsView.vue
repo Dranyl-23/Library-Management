@@ -3,16 +3,20 @@ import { onMounted, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useSettingsStore } from '@/stores/settings.store';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const toastStore = useToastStore();
 const settingsStore = useSettingsStore();
 const settings = ref<Array<{ setting_key: string; description?: string | null; value: string | number }>>([]);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
 const saving = ref(false);
 const formErrors = ref<Record<string, string[]>>({});
 
 async function loadSettings() {
   loading.value = true;
+  loadError.value = null;
   try {
     const res = await libraryApi.getSettings();
     settings.value = (res.data || []).map((s) => ({
@@ -21,7 +25,9 @@ async function loadSettings() {
       value: s.setting_value?.value ?? '',
     }));
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load system settings.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
@@ -57,7 +63,28 @@ onMounted(loadSettings);
       <p class="text-sm text-ink-muted mt-0.5">Configure borrowing limits, loan durations, renewal rules, overdue fine rates, and reservation hold durations.</p>
     </div>
 
-    <div v-if="loading" class="text-sm text-ink-muted">Loading settings...</div>
+    <div v-if="loading" class="card-editorial p-6 space-y-5">
+      <div
+        v-for="n in 6"
+        :key="n"
+        class="pb-4 border-b border-black/6 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div class="space-y-2 flex-1">
+          <div class="h-4 w-48 rounded-full skeleton-shimmer" />
+          <div class="h-3 w-72 max-w-full rounded-full skeleton-shimmer" />
+        </div>
+        <div class="h-9 w-full sm:w-48 rounded-xl skeleton-shimmer" />
+      </div>
+    </div>
+
+    <EmptyState
+      v-else-if="loadError"
+      variant="error"
+      title="Unable to load system settings"
+      :description="loadError"
+      action-label="Retry"
+      @action="loadSettings"
+    />
 
     <form v-else class="card-editorial p-6 space-y-4" @submit.prevent="saveSettings">
       <div
@@ -88,8 +115,9 @@ onMounted(loadSettings);
         <button
           type="submit"
           :disabled="saving"
-          class="btn-overtake-dark px-6 py-2.5 text-xs"
+          class="btn-overtake-dark inline-flex items-center gap-1.5 px-6 py-2.5 text-xs disabled:opacity-50"
         >
+          <LoadingSpinner v-if="saving" size="xs" />
           {{ saving ? 'Saving Policies...' : 'Save Policy Settings' }}
         </button>
       </div>

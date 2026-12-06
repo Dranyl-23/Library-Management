@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import BrandMark from '@/components/ui/BrandMark.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const email = ref('');
 const submitting = ref(false);
@@ -78,8 +79,9 @@ async function handleSubmit() {
         <button
           type="submit"
           :disabled="submitting"
-          class="btn-overtake-dark w-full py-3 text-sm"
+          class="btn-overtake-dark w-full py-3 text-sm disabled:opacity-50"
         >
+          <LoadingSpinner v-if="submitting" size="sm" />
           <WavyText :text="submitting ? 'Sending Reset Link...' : 'Send Password Reset Link'" />
         </button>
       </form>

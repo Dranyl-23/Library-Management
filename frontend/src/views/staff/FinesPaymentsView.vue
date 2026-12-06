@@ -10,6 +10,9 @@ import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
@@ -45,6 +48,9 @@ const paymentMethodOptions = [
 ];
 const meta = ref<any>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
+const openingAssessModal = ref(false);
+const downloadingPaymentId = ref<number | null>(null);
 const filters = reactive({ status: '', page: 1 });
 
 const paymentModalOpen = ref(false);
@@ -79,18 +85,22 @@ const assessForm = reactive({
 async function loadFines(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const res = await libraryApi.getFines(filters);
     fines.value = res.data || [];
     meta.value = res.meta || null;
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load fine records.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
 }
 
 async function openAssessModal() {
+  openingAssessModal.value = true;
   formErrors.value = {};
   assessForm.reason = 'damaged';
   assessForm.amount = '';
@@ -101,6 +111,8 @@ async function openAssessModal() {
     assessModalOpen.value = true;
   } catch (err: any) {
     toastStore.error(err.message);
+  } finally {
+    openingAssessModal.value = false;
   }
 }
 
@@ -199,6 +211,7 @@ async function submitVoidPayment() {
 }
 
 async function downloadReceipt(payment: any) {
+  downloadingPaymentId.value = payment.id;
   try {
     const blob = await libraryApi.downloadPaymentReceipt(payment.id);
     const url = URL.createObjectURL(blob);
@@ -211,6 +224,8 @@ async function downloadReceipt(payment: any) {
     URL.revokeObjectURL(url);
   } catch (err: any) {
     toastStore.error(err.message || 'Unable to download receipt PDF.');
+  } finally {
+    downloadingPaymentId.value = null;
   }
 }
 
@@ -236,10 +251,13 @@ onMounted(() => loadFines(1));
         <button
           v-if="authStore.hasPermission('fines.assess')"
           type="button"
-          class="btn-overtake-dark px-5 py-2 text-xs"
+          :disabled="openingAssessModal"
+          class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50"
           @click="openAssessModal"
         >
-          <WavyText text="+ Assess Manual Fine" />
+          <LoadingSpinner v-if="openingAssessModal" size="xs" />
+          <WavyText v-else text="+ Assess Manual Fine" />
+          <span v-if="openingAssessModal">Loading Loans...</span>
         </button>
       </div>
     </div>
@@ -258,72 +276,94 @@ onMounted(() => loadFines(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">Loading fines...</td>
+            <TableSkeletonRows v-if="loading" :columns="6" :rows="6" />
+            <tr v-else-if="loadError">
+              <td colspan="6" class="p-4">
+                <EmptyState
+                  variant="error"
+                  compact
+                  title="Failed to load fines ledger"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadFines(filters.page)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!fines.length">
-              <td colspan="6" class="px-4 py-8 text-center text-ink-muted">No fine records found.</td>
-            </tr>
-            <tr v-for="f in fines" :key="f.id" class="hover:bg-surface/60 transition-colors">
-              <td class="px-4 py-3">
-                <div class="font-semibold text-ink">{{ f.member?.full_name }}</div>
-                <div class="text-xs font-mono text-ink-muted">{{ f.member?.member_number }}</div>
+              <td colspan="6" class="p-4">
+                <EmptyState
+                  compact
+                  title="No fine records found"
+                  :description="filters.status ? 'Try switching to All Fine Statuses.' : 'Policy-calculated overdue or manual fines will appear here.'"
+                  :action-label="filters.status ? 'Show All Statuses' : undefined"
+                  @action="filters.status = ''; loadFines(1)"
+                />
               </td>
-              <td class="px-4 py-3">
-                <div class="font-medium capitalize text-ink">{{ f.reason }} Fine</div>
-                <div class="text-xs text-ink-muted">
-                  {{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }} • {{ formatDateTime(f.assessed_at) }}
-                </div>
-                <div v-if="f.payments?.length" class="mt-1.5 space-y-1">
-                  <div
-                    v-for="p in f.payments"
-                    :key="p.id"
-                    class="flex items-center gap-2 text-[11px] font-mono"
-                    :class="p.status === 'voided' ? 'text-ink-muted/60 line-through' : 'text-ink-muted'"
-                  >
-                    <span>{{ p.reference_number || 'PAY-' + p.id }} • {{ formatCurrency(p.amount) }} ({{ p.method }})</span>
-                    <button
-                      type="button"
-                      class="font-sans font-semibold text-ink hover:underline no-underline cursor-pointer"
-                      @click="downloadReceipt(p)"
-                    >
-                      PDF Receipt
-                    </button>
-                    <span v-if="p.status === 'voided'" class="no-underline text-rose-600 font-sans font-semibold">[Voided]</span>
-                    <button
-                      v-else-if="authStore.isAdmin && f.status !== 'waived'"
-                      type="button"
-                      class="font-sans font-semibold text-rose-600 hover:underline cursor-pointer"
-                      @click="openVoidPayment(p)"
-                    >
-                      Void
-                    </button>
+            </tr>
+            <template v-else>
+              <tr v-for="f in fines" :key="f.id" class="hover:bg-surface/60 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-semibold text-ink">{{ f.member?.full_name }}</div>
+                  <div class="text-xs font-mono text-ink-muted">{{ f.member?.member_number }}</div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="font-medium capitalize text-ink">{{ f.reason }} Fine</div>
+                  <div class="text-xs text-ink-muted">
+                    {{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }} &middot; {{ formatDateTime(f.assessed_at) }}
                   </div>
-                </div>
-              </td>
-              <td class="px-4 py-3 font-semibold text-ink">{{ formatCurrency(f.amount) }}</td>
-              <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
-              <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
-              <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                <template v-if="f.status === 'unpaid' || f.status === 'partially_paid'">
-                  <button
-                    type="button"
-                    class="btn-overtake-lime px-3.5 py-1 text-xs"
-                    @click="openPayment(f)"
-                  >
-                    Record Payment
-                  </button>
-                  <button
-                    v-if="authStore.isAdmin"
-                    type="button"
-                    class="rounded-full bg-lilac/50 hover:bg-lilac text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
-                    @click="openWaive(f)"
-                  >
-                    Waive
-                  </button>
-                </template>
-              </td>
-            </tr>
+                  <div v-if="f.payments?.length" class="mt-1.5 space-y-1">
+                    <div
+                      v-for="p in f.payments"
+                      :key="p.id"
+                      class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-ink-muted"
+                      :class="p.status === 'voided' ? 'opacity-75 line-through' : ''"
+                    >
+                      <span>{{ p.reference_number || 'PAY-' + p.id }} &middot; {{ formatCurrency(p.amount) }} ({{ p.method }})</span>
+                      <button
+                        type="button"
+                        :disabled="downloadingPaymentId === p.id"
+                        class="inline-flex items-center gap-1 font-sans font-semibold text-ink hover:underline no-underline disabled:opacity-50 cursor-pointer"
+                        @click="downloadReceipt(p)"
+                      >
+                        <LoadingSpinner v-if="downloadingPaymentId === p.id" size="xs" />
+                        {{ downloadingPaymentId === p.id ? 'Generating...' : 'PDF Receipt' }}
+                      </button>
+                      <span v-if="p.status === 'voided'" class="no-underline text-rose-600 font-sans font-semibold">[Voided]</span>
+                      <button
+                        v-else-if="authStore.isAdmin && f.status !== 'waived'"
+                        type="button"
+                        class="font-sans font-semibold text-rose-600 hover:underline cursor-pointer"
+                        @click="openVoidPayment(p)"
+                      >
+                        Void
+                      </button>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-3 font-semibold text-ink">{{ formatCurrency(f.amount) }}</td>
+                <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
+                <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
+                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <template v-if="f.status === 'unpaid' || f.status === 'partially_paid'">
+                    <button
+                      type="button"
+                      class="btn-overtake-lime px-3.5 py-1 text-xs"
+                      @click="openPayment(f)"
+                    >
+                      Record Payment
+                    </button>
+                    <button
+                      v-if="authStore.isAdmin"
+                      type="button"
+                      class="rounded-full bg-lilac/50 hover:bg-lilac text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                      @click="openWaive(f)"
+                    >
+                      Waive
+                    </button>
+                  </template>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -334,7 +374,7 @@ onMounted(() => loadFines(1));
     <BaseModal :open="assessModalOpen" title="Assess Manual Fine" @close="assessModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitAssessFine">
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">Borrowing Transaction</label>
+          <span class="block text-xs font-semibold text-ink mb-1">Borrowing Transaction</span>
           <CustomSelect
             v-model="assessForm.borrowing_id"
             :options="borrowingOptions"
@@ -344,9 +384,9 @@ onMounted(() => loadFines(1));
           />
           <p v-if="formErrors.borrowing_id" class="text-xs text-rose-600 mt-1">{{ formErrors.borrowing_id[0] }}</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Fine Reason</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Fine Reason</span>
             <CustomSelect
               v-model="assessForm.reason"
               :options="fineReasonOptions"
@@ -356,15 +396,16 @@ onMounted(() => loadFines(1));
             <p v-if="formErrors.reason" class="text-xs text-rose-600 mt-1">{{ formErrors.reason[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount ({{ settingsStore.currencySymbol }})</label>
+            <label for="assess-fine-amount" class="block text-xs font-semibold text-ink mb-1">Amount ({{ settingsStore.currencySymbol }})</label>
             <input
+              id="assess-fine-amount"
               v-model="assessForm.amount"
               type="number"
               step="0.01"
               min="0.01"
               required
               placeholder="0.00"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
             <p v-if="formErrors.amount" class="text-xs text-rose-600 mt-1">{{ formErrors.amount[0] }}</p>
           </div>
@@ -373,7 +414,8 @@ onMounted(() => loadFines(1));
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="assessModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="btn-overtake-dark px-5 py-2 text-xs">
+          <button type="submit" :disabled="processing" class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="processing" size="xs" />
             {{ processing ? 'Assessing...' : 'Assess Fine' }}
           </button>
         </div>
@@ -382,18 +424,18 @@ onMounted(() => loadFines(1));
 
     <BaseModal :open="paymentModalOpen" title="Record Fine Payment" @close="paymentModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitPayment">
-        <div v-if="selectedFine" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-          <div><span class="font-semibold">Member:</span> {{ selectedFine.member?.full_name }}</div>
-          <div><span class="font-semibold">Remaining Balance:</span> {{ formatCurrency(selectedFine.remaining_balance) }}</div>
+        <div v-if="selectedFine" class="rounded-2xl bg-surface border border-black/8 p-3.5 text-xs text-ink-muted space-y-0.5">
+          <div><span class="font-semibold text-ink">Member:</span> {{ selectedFine.member?.full_name }}</div>
+          <div><span class="font-semibold text-ink">Remaining Balance:</span> {{ formatCurrency(selectedFine.remaining_balance) }}</div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Paid ({{ settingsStore.currencySymbol }})</label>
-          <input v-model="paymentForm.amount" type="number" step="0.01" min="0.01" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="payment-amount-input" class="block text-xs font-semibold text-ink mb-1">Amount Paid ({{ settingsStore.currencySymbol }})</label>
+          <input id="payment-amount-input" v-model="paymentForm.amount" type="number" step="0.01" min="0.01" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           <p v-if="formErrors.amount" class="text-xs text-rose-600 mt-1">{{ formErrors.amount[0] }}</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Payment Method</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Payment Method</span>
             <CustomSelect
               v-model="paymentForm.method"
               :options="paymentMethodOptions"
@@ -402,8 +444,8 @@ onMounted(() => loadFines(1));
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Receipt Reference #</label>
-            <input v-model="paymentForm.reference_number" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="payment-ref-input" class="block text-xs font-semibold text-ink mb-1">Receipt Reference #</label>
+            <input id="payment-ref-input" v-model="paymentForm.reference_number" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
             <p v-if="formErrors.reference_number" class="text-xs text-rose-600 mt-1">{{ formErrors.reference_number[0] }}</p>
           </div>
         </div>
@@ -411,7 +453,8 @@ onMounted(() => loadFines(1));
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="paymentModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="btn-overtake-lime px-5 py-2 text-xs">
+          <button type="submit" :disabled="processing" class="btn-overtake-lime inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="processing" size="xs" />
             {{ processing ? 'Recording...' : 'Confirm Payment' }}
           </button>
         </div>
@@ -421,16 +464,17 @@ onMounted(() => loadFines(1));
     <BaseModal :open="waiveModalOpen" title="Waive Fine (Administrator Authorization)" @close="waiveModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitWaive">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Mandatory Waiver Justification</label>
-          <textarea v-model="waiveForm.waiver_remarks" rows="3" required minlength="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="waive-remarks-input" class="block text-xs font-semibold text-ink mb-1">Mandatory Waiver Justification</label>
+          <textarea id="waive-remarks-input" v-model="waiveForm.waiver_remarks" rows="3" required minlength="3" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           <p v-if="formErrors.waiver_remarks" class="text-xs text-rose-600 mt-1">{{ formErrors.waiver_remarks[0] }}</p>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="waiveModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="btn-overtake-dark px-5 py-2 text-xs">
-            Confirm Waiver
+          <button type="submit" :disabled="processing" class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="processing" size="xs" />
+            {{ processing ? 'Waiving...' : 'Confirm Waiver' }}
           </button>
         </div>
       </form>
@@ -438,20 +482,21 @@ onMounted(() => loadFines(1));
 
     <BaseModal :open="voidModalOpen" title="Void Recorded Payment (Administrator Authorization)" @close="voidModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitVoidPayment">
-        <div v-if="selectedPayment" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-          <div><span class="font-semibold">Receipt:</span> {{ selectedPayment.reference_number || 'PAY-' + selectedPayment.id }}</div>
-          <div><span class="font-semibold">Amount:</span> {{ formatCurrency(selectedPayment.amount) }} ({{ selectedPayment.method }})</div>
+        <div v-if="selectedPayment" class="rounded-2xl bg-surface border border-black/8 p-3.5 text-xs text-ink-muted space-y-0.5">
+          <div><span class="font-semibold text-ink">Receipt:</span> {{ selectedPayment.reference_number || 'PAY-' + selectedPayment.id }}</div>
+          <div><span class="font-semibold text-ink">Amount:</span> {{ formatCurrency(selectedPayment.amount) }} ({{ selectedPayment.method }})</div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Mandatory Reversal / Void Reason</label>
-          <textarea v-model="voidForm.void_reason" rows="3" required minlength="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="void-reason-input" class="block text-xs font-semibold text-ink mb-1">Mandatory Reversal / Void Reason</label>
+          <textarea id="void-reason-input" v-model="voidForm.void_reason" rows="3" required minlength="3" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           <p v-if="formErrors.void_reason" class="text-xs text-rose-600 mt-1">{{ formErrors.void_reason[0] }}</p>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="voidModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer">
+          <button type="submit" :disabled="processing" class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer">
+            <LoadingSpinner v-if="processing" size="xs" />
             {{ processing ? 'Voiding...' : 'Confirm Void Payment' }}
           </button>
         </div>

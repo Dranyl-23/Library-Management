@@ -29,7 +29,19 @@ onMounted(() => {
     </div>
 
     <!-- Circulation & Financial Policies Bento Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div v-if="settingsStore.loading && !settingsStore.loaded" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-hidden="true">
+      <div
+        v-for="i in 6"
+        :key="`pol-sk-${i}`"
+        class="rounded-3xl bg-surface border border-black/6 p-6 space-y-3"
+      >
+        <div class="h-3 w-32 rounded-full skeleton-shimmer" />
+        <div class="h-9 w-28 rounded-xl skeleton-shimmer" />
+        <div class="h-3 w-5/6 rounded-full skeleton-shimmer" />
+      </div>
+    </div>
+
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <div class="rounded-3xl bg-forest text-white p-6 border border-white/10">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Standard Loan Period</div>
         <div class="font-display text-4xl font-semibold text-lime mt-2">

@@ -45,6 +45,11 @@ describe('Shared UI Components', () => {
                 message: 'Are you sure you want to archive this title?',
                 confirmLabel: 'Archive Now',
             },
+            global: {
+                stubs: {
+                    Teleport: true,
+                },
+            },
         });
 
         expect(wrapper.find('[role="alertdialog"]').exists()).toBe(true);
@@ -62,6 +67,11 @@ describe('Shared UI Components', () => {
         const wrapper = mount(BaseModal, {
             props: { open: true, title: 'Edit Record' },
             slots: { default: '<p class="modal-body-test">Body Content</p>' },
+            global: {
+                stubs: {
+                    Teleport: true,
+                },
+            },
         });
 
         expect(wrapper.find('.modal-body-test').text()).toBe('Body Content');

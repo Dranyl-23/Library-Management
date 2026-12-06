@@ -2,6 +2,7 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { libraryApi } from '@/services/api/library.api';
 import { getStoredAuthToken, setStoredAuthToken } from '@/services/api/client';
+import { useNotificationsStore } from '@/stores/notifications.store';
 import type { RoleSlug, User } from '@/types/library';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -65,6 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
     function clearSession(): void {
         user.value = null;
         setStoredAuthToken(null);
+        useNotificationsStore().reset();
     }
 
     async function logout(): Promise<void> {

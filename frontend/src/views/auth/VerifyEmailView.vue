@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const route = useRoute();
 const toastStore = useToastStore();
@@ -64,8 +65,9 @@ onMounted(verifyFromQuery);
       </div>
 
       <div class="p-7 space-y-5">
-        <div v-if="state === 'verifying'" class="text-center py-6 text-sm text-ink-muted">
-          Verifying your email address...
+        <div v-if="state === 'verifying'" class="flex flex-col items-center justify-center gap-3 py-8 text-center">
+          <LoadingSpinner size-class="w-6 h-6 text-forest" />
+          <p class="text-sm font-medium text-ink-muted">Verifying your email address...</p>
         </div>
 
         <div v-else-if="state === 'verified'" class="space-y-4">

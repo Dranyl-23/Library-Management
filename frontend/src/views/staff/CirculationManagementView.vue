@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useSettingsStore } from '@/stores/settings.store';
@@ -12,6 +12,9 @@ import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import SearchableSelect, { type SelectOption } from '@/components/shared/SearchableSelect.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const toastStore = useToastStore();
 const settingsStore = useSettingsStore();
@@ -20,6 +23,8 @@ const { formatCurrency, formatDateTime } = useFormatters();
 const borrowings = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
+const renewingId = ref<number | null>(null);
 
 const statusFilterOptions = [
   { value: '', label: 'All Loan Statuses' },
@@ -47,6 +52,21 @@ const filters = reactive({
   page: 1,
 });
 
+const hasActiveFilters = computed(() =>
+  Boolean(filters.search.trim() || filters.status || filters.from || filters.to || filters.overdue_only)
+);
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => filters.search,
+  () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadCirculation(1);
+    }, 300);
+  }
+);
+
 const checkoutModalOpen = ref(false);
 const returnModalOpen = ref(false);
 const selectedLoan = ref<any>(null);
@@ -71,6 +91,7 @@ const returnForm = reactive({
 async function loadCirculation(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const res = await libraryApi.getBorrowings({
       page,
@@ -83,10 +104,22 @@ async function loadCirculation(page = 1) {
     borrowings.value = res.data || [];
     meta.value = res.meta || null;
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load circulation records.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
+}
+
+function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer);
+  filters.search = '';
+  filters.status = '';
+  filters.from = '';
+  filters.to = '';
+  filters.overdue_only = false;
+  loadCirculation(1);
 }
 
 async function fetchMemberOptions(query: string): Promise<SelectOption[]> {
@@ -216,16 +249,22 @@ async function submitReturn() {
 }
 
 async function handleRenew(loan: any) {
+  renewingId.value = loan.id;
   try {
     await libraryApi.renewBorrowing(loan.id);
     toastStore.success('Borrowing due date extended.');
     await loadCirculation(filters.page);
   } catch (err: any) {
     toastStore.error(err.message);
+  } finally {
+    renewingId.value = null;
   }
 }
 
 onMounted(() => loadCirculation(1));
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
 </script>
 
 <template>
@@ -250,6 +289,7 @@ onMounted(() => loadCirculation(1));
       <input
         v-model="filters.search"
         type="search"
+        aria-label="Search member, title, accession number, or barcode"
         placeholder="Search member, title, accession #, barcode..."
         class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCirculation(1)"
@@ -281,6 +321,14 @@ onMounted(() => loadCirculation(1));
         pill
         @change="loadCirculation(1)"
       />
+      <button
+        v-if="hasActiveFilters"
+        type="button"
+        class="btn-overtake-outline px-4 py-2 text-xs"
+        @click="resetFilters"
+      >
+        Reset
+      </button>
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadCirculation(1)">
         Search
       </button>
@@ -299,58 +347,80 @@ onMounted(() => loadCirculation(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading circulation transactions...</td>
+            <TableSkeletonRows v-if="loading" :columns="5" :rows="6" />
+            <tr v-else-if="loadError">
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  variant="error"
+                  compact
+                  title="Failed to load circulation ledger"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadCirculation(filters.page)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!borrowings.length">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No borrowing records found.</td>
-            </tr>
-            <tr v-for="loan in borrowings" :key="loan.id" class="hover:bg-surface/60 transition-colors">
-              <td class="px-4 py-3">
-                <div class="font-semibold text-ink">{{ loan.member?.full_name }}</div>
-                <div class="text-xs font-mono text-ink-muted">{{ loan.member?.member_number }}</div>
-              </td>
-              <td class="px-4 py-3">
-                <div class="font-medium text-ink">{{ loan.copy?.book?.title }}</div>
-                <div class="text-xs font-mono text-ink-muted">
-                  Copy: {{ loan.copy?.accession_number }} ({{ loan.copy?.barcode || 'No barcode' }})
-                </div>
-              </td>
-              <td class="px-4 py-3 text-xs text-ink-muted">
-                <div>Out: {{ formatDateTime(loan.borrow_date) }}</div>
-                <div class="font-semibold text-ink">Due: {{ formatDateTime(loan.due_date) }}</div>
-                <div class="text-ink-muted/80">Renewed: {{ loan.renewed_count }}x</div>
-              </td>
-              <td class="px-4 py-3 space-y-1">
-                <div><StatusBadge :status="loan.status" /></div>
-                <div
-                  v-if="Number(loan.estimated_overdue_fine || 0) > 0"
-                  class="text-[11px] font-bold text-rose-700 bg-rose-50 inline-block px-2.5 py-0.5 rounded-full"
-                >
-                  Accruing: {{ formatCurrency(loan.estimated_overdue_fine) }}
-                </div>
-              </td>
-              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                <template v-if="loan.status === 'active' || loan.status === 'overdue'">
-                  <button
-                    v-if="loan.status === 'active'"
-                    type="button"
-                    class="btn-overtake-outline px-3 py-1 text-xs"
-                    @click="handleRenew(loan)"
-                  >
-                    Renew
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-overtake-lime px-3.5 py-1 text-xs"
-                    @click="openReturnModal(loan)"
-                  >
-                    Return Copy
-                  </button>
-                </template>
-                <span v-else class="text-xs text-ink-muted">Closed</span>
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  compact
+                  title="No borrowing records found"
+                  :description="hasActiveFilters ? 'Try clearing or widening your circulation filters.' : 'Check out a physical copy to start tracking active loans.'"
+                  :action-label="hasActiveFilters ? 'Clear Filters' : undefined"
+                  @action="resetFilters"
+                />
               </td>
             </tr>
+            <template v-else>
+              <tr v-for="loan in borrowings" :key="loan.id" class="hover:bg-surface/60 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-semibold text-ink">{{ loan.member?.full_name }}</div>
+                  <div class="text-xs font-mono text-ink-muted">{{ loan.member?.member_number }}</div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="font-medium text-ink">{{ loan.copy?.book?.title }}</div>
+                  <div class="text-xs font-mono text-ink-muted">
+                    Copy: {{ loan.copy?.accession_number }} ({{ loan.copy?.barcode || 'No barcode' }})
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-xs text-ink-muted">
+                  <div>Out: {{ formatDateTime(loan.borrow_date) }}</div>
+                  <div class="font-semibold text-ink">Due: {{ formatDateTime(loan.due_date) }}</div>
+                  <div class="text-ink-muted">Renewed: {{ loan.renewed_count }}x</div>
+                </td>
+                <td class="px-4 py-3 space-y-1">
+                  <div><StatusBadge :status="loan.status" /></div>
+                  <div
+                    v-if="Number(loan.estimated_overdue_fine || 0) > 0"
+                    class="text-[11px] font-bold text-rose-700 bg-rose-50 inline-block px-2.5 py-0.5 rounded-full"
+                  >
+                    Accruing: {{ formatCurrency(loan.estimated_overdue_fine) }}
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                  <template v-if="loan.status === 'active' || loan.status === 'overdue'">
+                    <button
+                      v-if="loan.status === 'active'"
+                      type="button"
+                      :disabled="renewingId === loan.id"
+                      class="btn-overtake-outline inline-flex items-center gap-1 px-3 py-1 text-xs disabled:opacity-50"
+                      @click="handleRenew(loan)"
+                    >
+                      <LoadingSpinner v-if="renewingId === loan.id" size="xs" />
+                      {{ renewingId === loan.id ? 'Renewing...' : 'Renew' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-overtake-lime px-3.5 py-1 text-xs"
+                      @click="openReturnModal(loan)"
+                    >
+                      Return Copy
+                    </button>
+                  </template>
+                  <span v-else class="text-xs text-ink-muted">Closed</span>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -371,22 +441,23 @@ onMounted(() => loadCirculation(1));
               v-model="scanCode"
               type="text"
               placeholder="Scan barcode (e.g. BC-89000001) or accession #..."
-              class="flex-1 rounded-xl border border-black/14 bg-white px-3 py-1.5 text-sm font-mono"
+              class="flex-1 rounded-xl border border-black/14 bg-white focus:border-ink px-3 py-1.5 text-sm font-mono focus:outline-none"
               @keyup.enter.prevent="lookupScannedCopy"
             />
             <button
               type="button"
               :disabled="scanning"
-              class="btn-overtake-dark px-4 py-1.5 text-xs"
+              class="btn-overtake-dark inline-flex items-center gap-1.5 px-4 py-1.5 text-xs disabled:opacity-50"
               @click="lookupScannedCopy"
             >
+              <LoadingSpinner v-if="scanning" size="xs" />
               {{ scanning ? 'Finding...' : 'Lookup' }}
             </button>
           </div>
         </div>
 
         <div>
-          <label for="checkout-member-search" class="block text-xs font-semibold text-slate-700 mb-1">
+          <label for="checkout-member-search" class="block text-xs font-semibold text-ink mb-1">
             Active Library Member *
           </label>
           <SearchableSelect
@@ -400,7 +471,7 @@ onMounted(() => loadCirculation(1));
         </div>
 
         <div>
-          <label for="checkout-copy-search" class="block text-xs font-semibold text-slate-700 mb-1">
+          <label for="checkout-copy-search" class="block text-xs font-semibold text-ink mb-1">
             Available or Reserved-Hold Physical Copy *
           </label>
           <SearchableSelect
@@ -431,7 +502,8 @@ onMounted(() => loadCirculation(1));
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="checkoutModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="btn-overtake-dark px-5 py-2 text-xs">
+          <button type="submit" :disabled="processing" class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="processing" size="xs" />
             {{ processing ? 'Processing...' : 'Confirm Checkout' }}
           </button>
         </div>
@@ -441,16 +513,16 @@ onMounted(() => loadCirculation(1));
     <!-- Return Copy Modal -->
     <BaseModal :open="returnModalOpen" title="Process Physical Copy Return" @close="returnModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitReturn">
-        <div v-if="selectedLoan" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-700 space-y-1">
-          <div><span class="font-semibold">Copy:</span> {{ selectedLoan.copy?.accession_number }} — {{ selectedLoan.copy?.book?.title }}</div>
-          <div><span class="font-semibold">Member:</span> {{ selectedLoan.member?.full_name }}</div>
-          <div><span class="font-semibold">Due Date:</span> {{ formatDateTime(selectedLoan.due_date) }}</div>
+        <div v-if="selectedLoan" class="rounded-2xl bg-surface border border-black/8 p-3.5 text-xs text-ink-muted space-y-1">
+          <div><span class="font-semibold text-ink">Copy:</span> {{ selectedLoan.copy?.accession_number }} — {{ selectedLoan.copy?.book?.title }}</div>
+          <div><span class="font-semibold text-ink">Member:</span> {{ selectedLoan.member?.full_name }}</div>
+          <div><span class="font-semibold text-ink">Due Date:</span> {{ formatDateTime(selectedLoan.due_date) }}</div>
           <div v-if="Number(selectedLoan.estimated_overdue_fine || 0) > 0" class="text-rose-700 font-semibold">
             Estimated Overdue Fine: {{ formatCurrency(selectedLoan.estimated_overdue_fine) }}
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-ink mb-1">Condition on Return</label>
+          <span class="block text-xs font-semibold text-ink mb-1">Condition on Return</span>
           <CustomSelect
             v-model="returnForm.condition_on_return"
             :options="returnConditionOptions"
@@ -459,27 +531,29 @@ onMounted(() => loadCirculation(1));
           />
         </div>
         <div v-if="returnForm.condition_on_return === 'damaged' || returnForm.condition_on_return === 'lost'">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">
+          <label for="return-damage-fee" class="block text-xs font-semibold text-ink mb-1">
             Additional Damage / Replacement Fee ({{ settingsStore.currencySymbol }})
           </label>
           <input
+            id="return-damage-fee"
             v-model="returnForm.damage_or_lost_fine_amount"
             type="number"
             step="0.01"
             min="0"
             placeholder="0.00"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
           />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Return Remarks</label>
-          <textarea v-model="returnForm.remarks" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="return-remarks-input" class="block text-xs font-semibold text-ink mb-1">Return Remarks</label>
+          <textarea id="return-remarks-input" v-model="returnForm.remarks" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="returnModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="btn-overtake-lime px-5 py-2 text-xs">
+          <button type="submit" :disabled="processing" class="btn-overtake-lime inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50">
+            <LoadingSpinner v-if="processing" size="xs" />
             {{ processing ? 'Processing...' : 'Complete Return' }}
           </button>
         </div>

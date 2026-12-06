@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
@@ -8,6 +8,9 @@ import CustomSelect from '@/components/ui/CustomSelect.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import CopyLabelPrintModal from '@/components/shared/CopyLabelPrintModal.vue';
+import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const toastStore = useToastStore();
 const copies = ref<any[]>([]);
@@ -43,6 +46,7 @@ const copyStatusFormOptions = computed(() => [
 ]);
 const meta = ref<any>(null);
 const loading = ref(true);
+const loadError = ref<string | null>(null);
 
 const filters = reactive({
   search: '',
@@ -50,6 +54,19 @@ const filters = reactive({
   condition: '',
   page: 1,
 });
+
+const hasActiveFilters = computed(() => Boolean(filters.search.trim() || filters.status || filters.condition));
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => filters.search,
+  () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadCopies(1);
+    }, 300);
+  }
+);
 
 const modalOpen = ref(false);
 const labelModalOpen = ref(false);
@@ -69,6 +86,7 @@ const form = reactive({
 async function loadCopies(page = 1) {
   filters.page = page;
   loading.value = true;
+  loadError.value = null;
   try {
     const [copiesRes, booksRes] = await Promise.all([
       libraryApi.getBookCopies(filters),
@@ -82,10 +100,20 @@ async function loadCopies(page = 1) {
       form.book_id = books.value[0].id;
     }
   } catch (err: any) {
-    toastStore.error(err.message);
+    const message = err.message || 'Unable to load physical copies.';
+    loadError.value = message;
+    toastStore.error(message);
   } finally {
     loading.value = false;
   }
+}
+
+function resetFilters() {
+  if (searchTimer) clearTimeout(searchTimer);
+  filters.search = '';
+  filters.status = '';
+  filters.condition = '';
+  loadCopies(1);
 }
 
 function openRegister() {
@@ -143,6 +171,9 @@ function openLabelPrint(copy: any) {
 }
 
 onMounted(() => loadCopies(1));
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer);
+});
 </script>
 
 <template>
@@ -166,6 +197,7 @@ onMounted(() => loadCopies(1));
       <input
         v-model="filters.search"
         type="search"
+        aria-label="Search accession number, barcode, or book title"
         placeholder="Search accession #, barcode, or book title..."
         class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCopies(1)"
@@ -184,6 +216,14 @@ onMounted(() => loadCopies(1));
         min-width="min-w-40"
         @change="loadCopies(1)"
       />
+      <button
+        v-if="hasActiveFilters"
+        type="button"
+        class="btn-overtake-outline px-4 py-2 text-xs"
+        @click="resetFilters"
+      >
+        Reset
+      </button>
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadCopies(1)">
         Filter
       </button>
@@ -202,37 +242,57 @@ onMounted(() => loadCopies(1));
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
-            <tr v-if="loading">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">Loading physical copies...</td>
+            <TableSkeletonRows v-if="loading" :columns="5" :rows="6" />
+            <tr v-else-if="loadError">
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  variant="error"
+                  compact
+                  title="Failed to load inventory"
+                  :description="loadError"
+                  action-label="Retry"
+                  @action="loadCopies(filters.page)"
+                />
+              </td>
             </tr>
             <tr v-else-if="!copies.length">
-              <td colspan="5" class="px-4 py-8 text-center text-ink-muted">No physical copies found.</td>
-            </tr>
-            <tr v-for="c in copies" :key="c.id" class="hover:bg-surface/60 transition-colors">
-              <td class="px-4 py-3">
-                <div class="font-mono font-semibold text-ink">{{ c.accession_number }}</div>
-                <div class="text-xs font-mono text-ink-muted">Barcode: {{ c.barcode || '—' }}</div>
-              </td>
-              <td class="px-4 py-3 font-medium text-ink">{{ c.book?.title || '—' }}</td>
-              <td class="px-4 py-3"><StatusBadge :status="c.condition" /></td>
-              <td class="px-4 py-3"><StatusBadge :status="c.status" /></td>
-              <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                <button
-                  type="button"
-                  class="btn-overtake-outline px-3 py-1 text-xs"
-                  @click="openLabelPrint(c)"
-                >
-                  Print Label
-                </button>
-                <button
-                  type="button"
-                  class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
-                  @click="openEdit(c)"
-                >
-                  Update
-                </button>
+              <td colspan="5" class="p-4">
+                <EmptyState
+                  compact
+                  title="No physical copies found"
+                  :description="hasActiveFilters ? 'Try clearing your active status or search filters.' : 'Register a physical book copy to track inventory.'"
+                  :action-label="hasActiveFilters ? 'Clear Filters' : undefined"
+                  @action="resetFilters"
+                />
               </td>
             </tr>
+            <template v-else>
+              <tr v-for="c in copies" :key="c.id" class="hover:bg-surface/60 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="font-mono font-semibold text-ink">{{ c.accession_number }}</div>
+                  <div class="text-xs font-mono text-ink-muted">Barcode: {{ c.barcode || '—' }}</div>
+                </td>
+                <td class="px-4 py-3 font-medium text-ink">{{ c.book?.title || '—' }}</td>
+                <td class="px-4 py-3"><StatusBadge :status="c.condition" /></td>
+                <td class="px-4 py-3"><StatusBadge :status="c.status" /></td>
+                <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                  <button
+                    type="button"
+                    class="btn-overtake-outline px-3 py-1 text-xs"
+                    @click="openLabelPrint(c)"
+                  >
+                    Print Label
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                    @click="openEdit(c)"
+                  >
+                    Update
+                  </button>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -246,7 +306,7 @@ onMounted(() => loadCopies(1));
     >
       <form class="space-y-4" @submit.prevent="saveCopy">
         <div v-if="!editingCopy">
-          <label class="block text-xs font-semibold text-ink mb-1">Catalog Title</label>
+          <span class="block text-xs font-semibold text-ink mb-1">Catalog Title</span>
           <CustomSelect
             v-model="form.book_id"
             :options="bookOptions"
@@ -255,21 +315,21 @@ onMounted(() => loadCopies(1));
             aria-label="Catalog title"
           />
         </div>
-        <div v-if="!editingCopy" class="grid grid-cols-2 gap-3">
+        <div v-if="!editingCopy" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Accession Number</label>
-            <input v-model="form.accession_number" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="copy-accession-input" class="block text-xs font-semibold text-ink mb-1">Accession Number</label>
+            <input id="copy-accession-input" v-model="form.accession_number" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
             <p v-if="formErrors.accession_number" class="text-xs text-rose-600 mt-1">{{ formErrors.accession_number[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Barcode</label>
-            <input v-model="form.barcode" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <label for="copy-barcode-input" class="block text-xs font-semibold text-ink mb-1">Barcode</label>
+            <input id="copy-barcode-input" v-model="form.barcode" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
             <p v-if="formErrors.barcode" class="text-xs text-rose-600 mt-1">{{ formErrors.barcode[0] }}</p>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Physical Condition</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Physical Condition</span>
             <CustomSelect
               v-model="form.condition"
               :options="conditionFormOptions"
@@ -278,7 +338,7 @@ onMounted(() => loadCopies(1));
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-ink mb-1">Circulation Status</label>
+            <span class="block text-xs font-semibold text-ink mb-1">Circulation Status</span>
             <CustomSelect
               v-model="form.status"
               :options="copyStatusFormOptions"
@@ -288,8 +348,8 @@ onMounted(() => loadCopies(1));
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
-          <textarea v-model="form.notes" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="copy-notes-input" class="block text-xs font-semibold text-ink mb-1">Notes</label>
+          <textarea id="copy-notes-input" v-model="form.notes" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
@@ -298,8 +358,9 @@ onMounted(() => loadCopies(1));
           <button
             type="submit"
             :disabled="saving || (!editingCopy && loading && !books.length)"
-            class="btn-overtake-dark px-5 py-2 text-xs"
+            class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50"
           >
+            <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Saving...' : 'Save Copy' }}
           </button>
         </div>
