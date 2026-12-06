@@ -10,7 +10,7 @@ RUN composer install \
     --prefer-dist \
     --optimize-autoloader
 
-FROM php:8.2-fpm-alpine AS app
+FROM php:8.4-fpm-alpine AS app
 WORKDIR /var/www/html
 
 RUN apk add --no-cache \
