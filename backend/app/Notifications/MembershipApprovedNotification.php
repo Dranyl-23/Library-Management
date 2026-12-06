@@ -27,7 +27,7 @@ class MembershipApprovedNotification extends Notification implements ShouldQueue
         $loginUrl = rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/login';
 
         return (new MailMessage)
-            ->subject('Your LibraCore Membership Has Been Approved')
+            ->subject('Your Folio Membership Has Been Approved')
             ->greeting("Welcome, {$this->member->full_name}!")
             ->line("Your library membership application has been approved. Your member number is {$this->member->member_number}.")
             ->action('Sign In to Member Portal', $loginUrl)
@@ -42,7 +42,7 @@ class MembershipApprovedNotification extends Notification implements ShouldQueue
         return [
             'type' => 'membership_approved',
             'title' => 'Membership Approved',
-            'message' => "Welcome to LibraCore! Your membership ({$this->member->member_number}) is now active.",
+            'message' => "Welcome to Folio! Your membership ({$this->member->member_number}) is now active.",
             'member_id' => $this->member->id,
             'member_number' => $this->member->member_number,
         ];

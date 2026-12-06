@@ -27,7 +27,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      APP_NAME: LibraCore
+      APP_NAME: Folio
       APP_ENV: ${APP_ENV:-staging}
       APP_DEBUG: ${APP_DEBUG:-false}
       APP_KEY: ${APP_KEY:?Set APP_KEY in your shell or root .env before starting Compose}

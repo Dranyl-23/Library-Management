@@ -44,7 +44,7 @@ class ReservationReadyForPickupNotification extends Notification implements Shou
             $mail->line("Please collect this book before {$expiresAt}, after which the hold will automatically expire.");
         }
 
-        return $mail->line('Thank you for using LibraCore.');
+        return $mail->line('Thank you for using Folio.');
     }
 
     /**

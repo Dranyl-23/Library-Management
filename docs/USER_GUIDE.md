@@ -1,4 +1,4 @@
-# LibraCore User Guide & Known Limitations
+# Folio User Guide & Known Limitations
 
 ## 1. Public View (OPAC — No Login Required)
 
@@ -42,5 +42,5 @@
 ## 3. Known Limitations & Future Enhancements
 
 - **Multi-Branch Support:** Schema and workflows assume a single library location (`branches` and `book_copy_transfers` are intentionally excluded per scope).
-- **Production Payment Gateway Driver:** LibraCore ships with a provider-agnostic `PaymentGatewayInterface` + HMAC-SHA256 signed-webhook `sandbox` driver; to charge live cards/e-wallets in production, register a live driver (e.g., PayMongo or Stripe) in `PaymentGatewayManager` and configure `PAYMENT_GATEWAY` + webhook signing secrets via environment variables.
+- **Production Payment Gateway Driver:** Folio ships with a provider-agnostic `PaymentGatewayInterface` + HMAC-SHA256 signed-webhook `sandbox` driver; to charge live cards/e-wallets in production, register a live driver (e.g., PayMongo or Stripe) in `PaymentGatewayManager` and configure `PAYMENT_GATEWAY` + webhook signing secrets via environment variables.
 - **SMTP Mail Delivery & Background Workers:** Verification emails, password resets, pickup holds, due-soon reminders, and acquisition updates are queued via Laravel Notifications (`database` + `mail`); configure production `MAIL_*` credentials and keep `php artisan queue:work` and `php artisan schedule:run` active.

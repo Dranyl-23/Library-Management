@@ -43,9 +43,9 @@ class VerifyEmailNotification extends Notification implements ShouldQueue
         ]);
 
         return (new MailMessage)
-            ->subject('Verify Your LibraCore Email Address')
+            ->subject('Verify Your Folio Email Address')
             ->greeting("Hello {$notifiable->name},")
-            ->line('Thank you for submitting a library membership application with LibraCore.')
+            ->line('Thank you for submitting a library membership application with Folio.')
             ->line('Please verify your email address below. Once verified, a librarian will review and approve your membership account.')
             ->action('Verify Email Address', $verifyUrl)
             ->line('This verification link will expire in 24 hours.');

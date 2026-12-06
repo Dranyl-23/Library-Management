@@ -32,9 +32,9 @@ class ResetPasswordNotification extends Notification implements ShouldQueue
         $expireMinutes = (int) config('auth.passwords.users.expire', 60);
 
         return (new MailMessage)
-            ->subject('LibraCore Password Reset Request')
+            ->subject('Folio Password Reset Request')
             ->greeting("Hello {$notifiable->name},")
-            ->line('You are receiving this email because we received a password reset request for your LibraCore account.')
+            ->line('You are receiving this email because we received a password reset request for your Folio account.')
             ->action('Reset Password', $resetUrl)
             ->line("This password reset link will expire in {$expireMinutes} minutes.")
             ->line('If you did not request a password reset, no further action is required.');

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>LibraCore {{ ucfirst($type) }} Report</title>
+    <title>Folio {{ ucfirst($type) }} Report</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; color: #0f172a; font-size: 10px; margin: 16px; }
         .header { border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
@@ -17,7 +17,7 @@
 </head>
 <body>
     <div class="header">
-        <p class="title">{{ $library['library_name'] ?? 'LibraCore Institutional Library' }} — {{ ucfirst($type) }} Report</p>
+        <p class="title">{{ $library['library_name'] ?? 'Folio Library' }} — {{ ucfirst($type) }} Report</p>
         <p class="meta">
             Generated: {{ now()->format('Y-m-d H:i:s') }} UTC
             @if ($from || $to)
@@ -53,7 +53,7 @@
     </table>
 
     <div class="footer">
-        LibraCore Library Management System &middot; Confidential Operational Report
+        Folio Library Management System &middot; Confidential Operational Report
     </div>
 </body>
 </html>

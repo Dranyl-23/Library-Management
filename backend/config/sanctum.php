@@ -11,7 +11,7 @@ return [
     | Stateless Bearer Token Mode
     |--------------------------------------------------------------------------
     |
-    | LibraCore deploys the Vue 3 SPA and Laravel REST API independently and
+    | Folio deploys the Vue 3 SPA and Laravel REST API independently and
     | authenticates exclusively with short-lived Sanctum Personal Access Tokens
     | (see docs/adr/0001-sanctum-bearer-token-auth.md). Stateful cookie guards
     | and CSRF-cookie routes are deliberately disabled to avoid mixing modes.

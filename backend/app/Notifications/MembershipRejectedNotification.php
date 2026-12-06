@@ -28,7 +28,7 @@ class MembershipRejectedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject('Update on Your LibraCore Membership Application')
+            ->subject('Update on Your Folio Membership Application')
             ->greeting("Hello {$this->member->full_name},")
             ->line('We regret to inform you that your library membership application was not approved at this time.');
 

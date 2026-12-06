@@ -1,4 +1,4 @@
-# LibraCore QA Release Report (Phase 8)
+# Folio QA Release Report (Phase 8)
 
 - **Date:** 2026-12-06
 - **Baseline Commit:** `131f186` + Phase 8 working tree changes

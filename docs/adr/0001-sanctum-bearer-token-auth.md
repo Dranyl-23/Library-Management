@@ -6,7 +6,7 @@
 
 ## Context
 
-LibraCore is structured as two independently deployable applications:
+Folio is structured as two independently deployable applications:
 - `backend/`: Laravel 12 REST API (`/api/v1`)
 - `frontend/`: Vue 3 + Vite SPA
 

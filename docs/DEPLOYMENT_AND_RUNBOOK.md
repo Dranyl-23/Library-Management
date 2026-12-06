@@ -141,14 +141,14 @@ Run daily encrypted backups stored off-host with least-privilege read/dump crede
 ```bash
 mysqldump --single-transaction --routines --triggers --hex-blob \
   -h "$DB_HOST" -u "$DB_BACKUP_USER" -p "$DB_DATABASE" \
-  | gzip -9 > "libracore-${DB_DATABASE}-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
+  | gzip -9 > "folio-${DB_DATABASE}-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
 ```
 Encrypt backups at rest (KMS/GPG) and retain daily (14d), weekly (8w), and monthly (12m) snapshots per institutional policy.
 
 ### Restore Drill (Staging / Disposable DB Only)
 Schedule periodic restore drills to verify backup integrity:
 ```bash
-gunzip -c libracore-backup.sql.gz | mysql -h "$STAGING_DB_HOST" -u "$STAGING_DB_USER" -p "$STAGING_DB_NAME"
+gunzip -c folio-backup.sql.gz | mysql -h "$STAGING_DB_HOST" -u "$STAGING_DB_USER" -p "$STAGING_DB_NAME"
 php artisan migrate:status
 ```
 Verify row counts across `books`, `book_copies`, `members`, `borrowings`, `fines`, `payments`, and `audit_logs`.

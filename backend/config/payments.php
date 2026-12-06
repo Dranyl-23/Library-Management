@@ -17,7 +17,7 @@ return [
 
     'drivers' => [
         'sandbox' => [
-            'webhook_secret' => env('PAYMENT_SANDBOX_WEBHOOK_SECRET', 'libracore-sandbox-webhook-secret-change-in-production'),
+            'webhook_secret' => env('PAYMENT_SANDBOX_WEBHOOK_SECRET', 'folio-sandbox-webhook-secret-change-in-production'),
             'allow_simulator' => (bool) env('PAYMENT_SANDBOX_SIMULATOR', true),
         ],
     ],

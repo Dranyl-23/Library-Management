@@ -28,12 +28,21 @@ return [
     ],
 
     'public_info' => [
-        'library_name' => (string) env('LIBRARY_PUBLIC_NAME', 'LibraCore Institutional Library'),
+        'library_name' => (string) env('LIBRARY_PUBLIC_NAME', 'Folio Library'),
         'tagline' => (string) env('LIBRARY_PUBLIC_TAGLINE', 'Discover academic, technical, and reference titles across our physical collection.'),
         'opening_hours' => (string) env('LIBRARY_OPENING_HOURS', 'Monday - Friday: 8:00 AM - 7:00 PM | Saturday: 9:00 AM - 4:00 PM | Sunday: Closed'),
         'contact_email' => (string) env('LIBRARY_CONTACT_EMAIL', 'circulation@library.local'),
         'contact_phone' => (string) env('LIBRARY_CONTACT_PHONE', '+63 (02) 8123-4567'),
         'address' => (string) env('LIBRARY_ADDRESS', 'Main Academic Library Building, Ground Floor'),
+    ],
+
+    'rate_limits' => [
+        'login' => (int) env('RATE_LIMIT_LOGIN', 5),
+        'password_reset' => (int) env('RATE_LIMIT_PASSWORD_RESET', 3),
+        'api' => (int) env('RATE_LIMIT_API', 60),
+        'exports' => (int) env('RATE_LIMIT_EXPORTS', 5),
+        'public' => (int) env('RATE_LIMIT_PUBLIC', 120),
+        'register' => (int) env('RATE_LIMIT_REGISTER', 5),
     ],
 
     /*

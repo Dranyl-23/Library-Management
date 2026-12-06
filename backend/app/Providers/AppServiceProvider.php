@@ -55,29 +55,29 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request): Limit {
             $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
 
-            return Limit::perMinute(5)->by($key);
+            return Limit::perMinute((int) config('library.rate_limits.login', 5))->by($key);
         });
 
         RateLimiter::for('password-reset', function (Request $request): Limit {
             $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
 
-            return Limit::perMinute(3)->by($key);
+            return Limit::perMinute((int) config('library.rate_limits.password_reset', 3))->by($key);
         });
 
         RateLimiter::for('api', function (Request $request): Limit {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute((int) config('library.rate_limits.api', 60))->by($request->user()?->id ?: $request->ip());
         });
 
         RateLimiter::for('exports', function (Request $request): Limit {
-            return Limit::perMinute(5)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute((int) config('library.rate_limits.exports', 5))->by($request->user()?->id ?: $request->ip());
         });
 
         RateLimiter::for('public', function (Request $request): Limit {
-            return Limit::perMinute(120)->by($request->ip());
+            return Limit::perMinute((int) config('library.rate_limits.public', 120))->by($request->ip());
         });
 
         RateLimiter::for('register', function (Request $request): Limit {
-            return Limit::perMinute(5)->by($request->ip());
+            return Limit::perMinute((int) config('library.rate_limits.register', 5))->by($request->ip());
         });
     }
 }

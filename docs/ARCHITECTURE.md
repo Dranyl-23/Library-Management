@@ -1,8 +1,8 @@
-# LibraCore System Architecture & Security Controls
+# Folio System Architecture & Security Controls
 
 ## 1. Architecture Overview
 
-LibraCore follows a decoupled two-tier web architecture with a RESTful Laravel 12 backend and a Vue 3 TypeScript SPA frontend backed by MySQL (SQLite in-memory for automated tests).
+Folio follows a decoupled two-tier web architecture with a RESTful Laravel 12 backend and a Vue 3 TypeScript SPA frontend backed by MySQL (SQLite in-memory for automated tests).
 
 ```mermaid
 flowchart LR

@@ -153,6 +153,7 @@ jobs:
           sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
           sed -i 's/^DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
           sed -i 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
+          printf '\nRATE_LIMIT_LOGIN=100\nRATE_LIMIT_PASSWORD_RESET=100\nRATE_LIMIT_API=600\nRATE_LIMIT_REGISTER=100\n' >> .env
           touch database/database.sqlite
           php artisan key:generate --no-interaction
           php artisan migrate:fresh --seed --force

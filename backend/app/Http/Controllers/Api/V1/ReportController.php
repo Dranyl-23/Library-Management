@@ -102,7 +102,7 @@ class ReportController extends Controller
             });
 
             $binary = SimpleXLSXGen::fromArray($rows)->__toString();
-            $filename = sprintf('libracore-%s-report-%s.xlsx', $type, $timestamp);
+            $filename = sprintf('folio-%s-report-%s.xlsx', $type, $timestamp);
 
             return response($binary, 200, [
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -138,12 +138,12 @@ class ReportController extends Controller
                 'library' => config('library.public_info'),
             ])->setPaper('a4', 'landscape');
 
-            $filename = sprintf('libracore-%s-report-%s.pdf', $type, $timestamp);
+            $filename = sprintf('folio-%s-report-%s.pdf', $type, $timestamp);
 
             return $pdf->download($filename);
         }
 
-        $filename = sprintf('libracore-%s-report-%s.csv', $type, $timestamp);
+        $filename = sprintf('folio-%s-report-%s.csv', $type, $timestamp);
 
         return response()->streamDownload(function () use ($query, $headers, $type): void {
             $handle = fopen('php://output', 'w');
