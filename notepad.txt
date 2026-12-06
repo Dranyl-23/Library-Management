@@ -1,0 +1,10 @@
+
+ADMIN
+    libraryadmin@g.edu.ph
+    library#2026
+
+commit acc - git -c user.name="kizzibaluran77" -c user.email="kizzibaluran@g.cjc.edu.ph" commit -m ""
+             git -c user.name="shoyooi" -c user.email="sannysabio14@gmail.com" commit -m ""
+
+
+seeder command - php artisan db:seed --class=CatalogDataSeeder

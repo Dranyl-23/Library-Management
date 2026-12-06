@@ -89,7 +89,7 @@ const triggerClasses = computed(() => {
 });
 
 function updatePosition() {
-  if (!triggerRef.value || !open.value) return;
+  if (!triggerRef.value) return;
   const rect = triggerRef.value.getBoundingClientRect();
   const viewportHeight = window.innerHeight;
   const viewportWidth = window.innerWidth;
@@ -117,16 +117,31 @@ function updatePosition() {
   };
 }
 
+function handleViewportScroll(e: Event) {
+  if (!open.value) return;
+  if (menuRef.value && e.target instanceof Node && menuRef.value.contains(e.target)) {
+    return;
+  }
+  updatePosition();
+}
+
+function handleViewportResize() {
+  if (!open.value) return;
+  updatePosition();
+}
+
 async function openMenu() {
   if (props.disabled) return;
-  open.value = true;
   searchQuery.value = '';
   const idx = props.options.findIndex((o) => String(o.value) === String(props.modelValue ?? ''));
   highlightedIndex.value = idx >= 0 ? idx : 0;
+  // Position fixed menu BEFORE mounting so teleported node never renders below the footer
+  updatePosition();
+  open.value = true;
   await nextTick();
   updatePosition();
   if (showSearch.value) {
-    searchInputRef.value?.focus();
+    searchInputRef.value?.focus({ preventScroll: true });
   }
 }
 
@@ -135,7 +150,7 @@ function closeMenu(returnFocus = false) {
   open.value = false;
   searchQuery.value = '';
   if (returnFocus) {
-    triggerRef.value?.focus();
+    triggerRef.value?.focus({ preventScroll: true });
   }
 }
 
@@ -202,14 +217,14 @@ watch(searchQuery, () => {
 
 onMounted(() => {
   document.addEventListener('mousedown', handleOutsideClick);
-  window.addEventListener('scroll', updatePosition, true);
-  window.addEventListener('resize', updatePosition);
+  window.addEventListener('scroll', handleViewportScroll, true);
+  window.addEventListener('resize', handleViewportResize);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('mousedown', handleOutsideClick);
-  window.removeEventListener('scroll', updatePosition, true);
-  window.removeEventListener('resize', updatePosition);
+  window.removeEventListener('scroll', handleViewportScroll, true);
+  window.removeEventListener('resize', handleViewportResize);
 });
 </script>
 
@@ -257,7 +272,7 @@ onBeforeUnmount(() => {
           role="listbox"
           :aria-label="ariaLabel || placeholder"
           :style="menuStyle"
-          class="flex flex-col rounded-[20px] bg-white border border-black/10 shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] overflow-hidden"
+          class="fixed flex flex-col rounded-[20px] bg-white border border-black/10 shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] overflow-hidden"
           @keydown="handleKeydown"
         >
           <div v-if="showSearch" class="p-2 border-b border-black/6 bg-[#fafafa]">

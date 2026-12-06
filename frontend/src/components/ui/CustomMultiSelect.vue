@@ -61,7 +61,7 @@ function clearAll() {
 }
 
 function updatePosition() {
-  if (!triggerRef.value || !open.value) return;
+  if (!triggerRef.value) return;
   const rect = triggerRef.value.getBoundingClientRect();
   const viewportHeight = window.innerHeight;
   const spaceBelow = viewportHeight - rect.bottom - 12;
@@ -79,12 +79,28 @@ function updatePosition() {
   };
 }
 
+function handleViewportScroll(e: Event) {
+  if (!open.value) return;
+  if (menuRef.value && e.target instanceof Node && menuRef.value.contains(e.target)) {
+    return;
+  }
+  updatePosition();
+}
+
+function handleViewportResize() {
+  if (!open.value) return;
+  updatePosition();
+}
+
 async function toggleMenu() {
-  open.value = !open.value;
-  if (open.value) {
+  if (!open.value) {
     search.value = '';
+    updatePosition();
+    open.value = true;
     await nextTick();
     updatePosition();
+  } else {
+    open.value = false;
   }
 }
 
@@ -97,14 +113,14 @@ function handleOutsideClick(e: MouseEvent) {
 
 onMounted(() => {
   document.addEventListener('mousedown', handleOutsideClick);
-  window.addEventListener('scroll', updatePosition, true);
-  window.addEventListener('resize', updatePosition);
+  window.addEventListener('scroll', handleViewportScroll, true);
+  window.addEventListener('resize', handleViewportResize);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('mousedown', handleOutsideClick);
-  window.removeEventListener('scroll', updatePosition, true);
-  window.removeEventListener('resize', updatePosition);
+  window.removeEventListener('scroll', handleViewportScroll, true);
+  window.removeEventListener('resize', handleViewportResize);
 });
 </script>
 
@@ -167,7 +183,7 @@ onBeforeUnmount(() => {
           role="listbox"
           aria-multiselectable="true"
           :style="menuStyle"
-          class="flex flex-col rounded-[20px] bg-white border border-black/10 shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] overflow-hidden"
+          class="fixed flex flex-col rounded-[20px] bg-white border border-black/10 shadow-[0_20px_50px_-14px_rgba(11,11,12,0.24)] overflow-hidden"
         >
           <div class="p-2 border-b border-black/6 bg-[#fafafa] flex items-center gap-2">
             <input

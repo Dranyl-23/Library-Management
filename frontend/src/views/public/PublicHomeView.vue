@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useSettingsStore } from '@/stores/settings.store';
 import { useAuthStore } from '@/stores/auth.store';
 import { useFormatters } from '@/composables/useFormatters';
 import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
+import libraryQuietStudy from '@/assets/library-quiet-study.jpg';
+import libraryMezzanine from '@/assets/library-mezzanine-stacks.jpg';
+import libraryReadingLounge from '@/assets/library-reading-lounge.jpg';
 import WavyText from '@/components/ui/WavyText.vue';
 import type { Category, PublicBook } from '@/types/library';
 
@@ -13,6 +16,52 @@ const router = useRouter();
 const settingsStore = useSettingsStore();
 const authStore = useAuthStore();
 const { formatCurrency } = useFormatters();
+
+const heroSlides = [
+  {
+    src: libraryBg,
+    alt: 'Folio Main Reading Space and Sunlit Book Stacks',
+    caption: 'Reading Room & Study Commons',
+  },
+  {
+    src: libraryQuietStudy,
+    alt: 'Quiet Study Tables with Reading Lamps',
+    caption: 'Quiet Study Tables & Desk Lamps',
+  },
+  {
+    src: libraryMezzanine,
+    alt: 'Upper Mezzanine Book Stacks and Architectural Gallery',
+    caption: 'Upper Mezzanine Book Stacks',
+  },
+  {
+    src: libraryReadingLounge,
+    alt: 'Sunlit Library Reading Lounge and Bookcases',
+    caption: 'Sunlit Reading Lounge',
+  },
+] as const;
+
+const currentSlideIndex = ref(0);
+const slideshowPaused = ref(false);
+let slideshowTimer: ReturnType<typeof setInterval> | null = null;
+
+const activeSlide = computed(() => heroSlides[currentSlideIndex.value] ?? heroSlides[0]);
+
+function goToSlide(index: number) {
+  currentSlideIndex.value = index;
+  restartSlideshowTimer();
+}
+
+function restartSlideshowTimer() {
+  if (slideshowTimer) {
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
+  }
+  slideshowTimer = setInterval(() => {
+    if (!slideshowPaused.value) {
+      currentSlideIndex.value = (currentSlideIndex.value + 1) % heroSlides.length;
+    }
+  }, 4800);
+}
 
 const searchQuery = ref('');
 const categories = ref<Category[]>([]);
@@ -27,6 +76,7 @@ function handleHeroSearch() {
 }
 
 onMounted(async () => {
+  restartSlideshowTimer();
   loading.value = true;
   try {
     await settingsStore.loadPublicPolicies();
@@ -40,6 +90,13 @@ onMounted(async () => {
     // Render graceful empty states if API is unreachable
   } finally {
     loading.value = false;
+  }
+});
+
+onBeforeUnmount(() => {
+  if (slideshowTimer) {
+    clearInterval(slideshowTimer);
+    slideshowTimer = null;
   }
 });
 </script>
@@ -101,21 +158,50 @@ onMounted(async () => {
 
         <!-- Asymmetric 2-Column Hero Bento Row -->
         <div class="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <!-- Left Photo Bento Card -->
-          <div class="lg:col-span-7 relative rounded-3xl overflow-hidden min-h-70 sm:min-h-90 border border-black/8 shadow-xs group">
+          <!-- Left Photo Slideshow Bento Card -->
+          <div
+            class="lg:col-span-7 relative rounded-3xl overflow-hidden min-h-70 sm:min-h-90 border border-black/8 shadow-xs bg-forest"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Library spaces slideshow"
+            @mouseenter="slideshowPaused = true"
+            @mouseleave="slideshowPaused = false"
+          >
             <img
-              :src="libraryBg"
-              alt="Folio Reading Space"
-              class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+              v-for="(slide, index) in heroSlides"
+              :key="slide.alt"
+              :src="slide.src"
+              :alt="slide.alt"
+              class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out"
+              :class="index === currentSlideIndex ? 'opacity-100 scale-100 z-0' : 'opacity-0 scale-105 pointer-events-none z-0'"
+              :aria-hidden="index !== currentSlideIndex"
             />
-            <div class="absolute inset-0 bg-linear-to-t from-ink/75 via-ink/15 to-transparent" />
-            <div class="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/20 backdrop-blur-md border border-white/25 px-3.5 py-1.5 text-[11px] font-semibold text-white">
-              <span class="w-2 h-2 rounded-full bg-lime" />
-              <span>Live Physical Inventory</span>
+            <div class="absolute inset-0 z-10 bg-linear-to-t from-ink/75 via-ink/15 to-transparent pointer-events-none" />
+
+            <!-- Minimal Slideshow Progress Dots (Top-Right) -->
+            <div
+              class="absolute top-4 right-4 z-20 flex items-center gap-1.5 rounded-full bg-ink/35 backdrop-blur-md border border-white/15 px-2.5 py-1.5"
+              role="tablist"
+              aria-label="Select library photo"
+            >
+              <button
+                v-for="(slide, index) in heroSlides"
+                :key="slide.caption"
+                type="button"
+                role="tab"
+                :aria-selected="index === currentSlideIndex"
+                :aria-label="`Show slide ${index + 1}: ${slide.caption}`"
+                class="h-1.5 rounded-full transition-all duration-500 cursor-pointer"
+                :class="index === currentSlideIndex ? 'w-6 bg-lime' : 'w-1.5 bg-white/50 hover:bg-white/80'"
+                @click="goToSlide(index)"
+              />
             </div>
-            <div class="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white">
+
+            <div class="absolute bottom-5 left-5 right-5 z-20 flex flex-wrap items-end justify-between gap-3 text-white">
               <div>
-                <div class="text-xs text-white/75 font-medium">Reading Room &amp; Study Commons</div>
+                <div class="text-xs text-white/80 font-medium transition-opacity duration-500">
+                  {{ activeSlide.caption }}
+                </div>
                 <div class="font-display text-lg sm:text-xl font-semibold mt-0.5">
                   {{ settingsStore.libraryInfo?.address || 'Main Academic Library Building' }}
                 </div>

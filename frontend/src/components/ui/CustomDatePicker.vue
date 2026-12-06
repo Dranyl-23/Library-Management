@@ -106,7 +106,7 @@ const calendarCells = computed<CalendarCell[]>(() => {
 });
 
 function updatePosition() {
-  if (!triggerRef.value || !open.value) return;
+  if (!triggerRef.value) return;
   const rect = triggerRef.value.getBoundingClientRect();
   const viewportHeight = window.innerHeight;
   const viewportWidth = window.innerWidth;
@@ -133,13 +133,14 @@ function updatePosition() {
 }
 
 async function openCalendar() {
-  open.value = true;
   mode.value = 'days';
   const parsed = parseISODate(props.modelValue);
   if (parsed) {
     viewYear.value = parsed.getFullYear();
     viewMonth.value = parsed.getMonth();
   }
+  updatePosition();
+  open.value = true;
   await nextTick();
   updatePosition();
 }
@@ -214,22 +215,35 @@ function handleKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && open.value) {
     e.preventDefault();
     closeCalendar();
-    triggerRef.value?.focus();
+    triggerRef.value?.focus({ preventScroll: true });
   }
+}
+
+function handleViewportScroll(e: Event) {
+  if (!open.value) return;
+  if (popoverRef.value && e.target instanceof Node && popoverRef.value.contains(e.target)) {
+    return;
+  }
+  updatePosition();
+}
+
+function handleViewportResize() {
+  if (!open.value) return;
+  updatePosition();
 }
 
 onMounted(() => {
   document.addEventListener('mousedown', handleOutsideClick);
   document.addEventListener('keydown', handleKeydown);
-  window.addEventListener('scroll', updatePosition, true);
-  window.addEventListener('resize', updatePosition);
+  window.addEventListener('scroll', handleViewportScroll, true);
+  window.addEventListener('resize', handleViewportResize);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('mousedown', handleOutsideClick);
   document.removeEventListener('keydown', handleKeydown);
-  window.removeEventListener('scroll', updatePosition, true);
-  window.removeEventListener('resize', updatePosition);
+  window.removeEventListener('scroll', handleViewportScroll, true);
+  window.removeEventListener('resize', handleViewportResize);
 });
 </script>
 
@@ -290,7 +304,7 @@ onBeforeUnmount(() => {
           role="dialog"
           aria-label="Calendar date picker"
           :style="popoverStyle"
-          class="rounded-3xl bg-white border border-black/10 shadow-[0_24px_56px_-14px_rgba(11,11,12,0.28)] overflow-hidden select-none"
+          class="fixed rounded-3xl bg-white border border-black/10 shadow-[0_24px_56px_-14px_rgba(11,11,12,0.28)] overflow-hidden select-none"
         >
           <!-- Deep Forest-Teal Editorial Header -->
           <div class="bg-forest bg-editorial-grid-dark text-white px-4 py-3.5 flex items-center justify-between gap-2">

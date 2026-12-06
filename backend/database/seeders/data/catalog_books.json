@@ -1,0 +1,3817 @@
+{
+  "categories": {
+    "Fiction": "Literary novels, classic Philippine fiction, and timeless world narrative works.",
+    "Philippine History & Culture": "Historical essays, archival studies, and cultural scholarship on the Philippines.",
+    "Computer Science & Engineering": "Software architecture, distributed systems, algorithms, operating systems, and computing.",
+    "Science & Natural History": "Astronomy, physics, biology, ecology, and foundational scientific literature.",
+    "Philosophy & Humanities": "Classical philosophy, ethics, Stoicism, existential thought, and critical humanities.",
+    "Business & Economics": "Behavioral economics, macroeconomics, entrepreneurship, and organizational strategy.",
+    "World History & Biography": "Global civilizations, historical turning points, memoirs, and landmark biographies.",
+    "Science Fiction & Fantasy": "Speculative fiction, classic sci-fi epics, and imaginative world-building.",
+    "Mystery, Thriller & Crime": "Detective fiction, literary thrillers, investigative journalism, and crime classics.",
+    "Psychology & Self-Development": "Cognitive psychology, habit formation, motivation, focus, and human behavior.",
+    "Art, Architecture & Design": "Industrial design, visual criticism, typography, art history, and architectural theory.",
+    "Poetry & Drama": "Epic verse, classic Philippine awit, world drama, and modern poetry collections.",
+    "Medicine, Health & Biology": "Clinical memoirs, genetics, neuroscience, sleep science, and human anatomy.",
+    "Law, Politics & Society": "Constitutional law, political philosophy, governance, and social theory."
+  },
+  "publishers": {
+    "Anvil Publishing": {
+      "address": "Mandaluyong City, Philippines",
+      "email": "info@anvilpublishing.example.ph"
+    },
+    "Berliner Buchdruckerei-Actien-Gesellschaft": {
+      "address": "Berlin, Germany",
+      "email": null
+    },
+    "F. Meyer-van Loo Press": {
+      "address": "Ghent, Belgium",
+      "email": null
+    },
+    "Bookmark": {
+      "address": "Makati City, Philippines",
+      "email": "catalog@bookmark.example.ph"
+    },
+    "Cacho Publishing House": {
+      "address": "Mandaluyong City, Philippines",
+      "email": "editorial@cacho.example.ph"
+    },
+    "Ateneo de Manila University Press": {
+      "address": "Quezon City, Philippines",
+      "email": "unipress@ateneo.example.ph"
+    },
+    "University of the Philippines Press": {
+      "address": "Diliman, Quezon City, Philippines",
+      "email": "press@up.example.edu.ph"
+    },
+    "Rex Book Store": {
+      "address": "Sampaloc, Manila, Philippines",
+      "email": "editorial@rexbookstore.example.ph"
+    },
+    "Tala Publishing": {
+      "address": "Quezon City, Philippines",
+      "email": "info@talapublishing.example.ph"
+    },
+    "Addison-Wesley Professional": {
+      "address": "Boston, MA, USA",
+      "email": "info@awprofessional.example.com"
+    },
+    "O'Reilly Media": {
+      "address": "Sebastopol, CA, USA",
+      "email": "info@oreilly.example.com"
+    },
+    "MIT Press": {
+      "address": "Cambridge, MA, USA",
+      "email": "mitpress@mit.example.edu"
+    },
+    "Prentice Hall": {
+      "address": "Upper Saddle River, NJ, USA",
+      "email": "editorial@prenticehall.example.com"
+    },
+    "Pearson Education": {
+      "address": "London, United Kingdom",
+      "email": "academic@pearson.example.com"
+    },
+    "Arpaci-Dusseau Books": {
+      "address": "Madison, WI, USA",
+      "email": "books@ostep.example.org"
+    },
+    "Random House": {
+      "address": "New York, NY, USA",
+      "email": "hello@randomhouse.example.com"
+    },
+    "Bantam Books": {
+      "address": "New York, NY, USA",
+      "email": "contact@bantam.example.com"
+    },
+    "Penguin Classics": {
+      "address": "London, United Kingdom",
+      "email": "classics@penguin.example.co.uk"
+    },
+    "Farrar, Straus and Giroux": {
+      "address": "New York, NY, USA",
+      "email": "info@fsgbooks.example.com"
+    },
+    "HarperCollins": {
+      "address": "New York, NY, USA",
+      "email": "info@harpercollins.example.com"
+    },
+    "Charles Scribner's Sons": {
+      "address": "New York, NY, USA",
+      "email": "editorial@scribner.example.com"
+    },
+    "Secker & Warburg": {
+      "address": "London, United Kingdom",
+      "email": null
+    },
+    "Oxford University Press": {
+      "address": "Oxford, United Kingdom",
+      "email": "academic@oup.example.co.uk"
+    },
+    "Houghton Mifflin": {
+      "address": "Boston, MA, USA",
+      "email": "info@hmhbooks.example.com"
+    },
+    "Atheneum Books": {
+      "address": "New York, NY, USA",
+      "email": "info@atheneum.example.com"
+    },
+    "W. W. Norton & Company": {
+      "address": "New York, NY, USA",
+      "email": "editorial@wwnorton.example.com"
+    },
+    "Beacon Press": {
+      "address": "Boston, MA, USA",
+      "email": "info@beacon.example.org"
+    },
+    "William Morrow": {
+      "address": "New York, NY, USA",
+      "email": "info@williammorrow.example.com"
+    },
+    "Crown Business": {
+      "address": "New York, NY, USA",
+      "email": "editorial@crownbusiness.example.com"
+    },
+    "Harvard University Press": {
+      "address": "Cambridge, MA, USA",
+      "email": "info@hup.example.edu"
+    },
+    "Yale University Press": {
+      "address": "New Haven, CT, USA",
+      "email": "editorial@yalebooks.example.edu"
+    },
+    "Simon & Schuster": {
+      "address": "New York, NY, USA",
+      "email": "info@simonandschuster.example.com"
+    },
+    "Little, Brown and Company": {
+      "address": "Boston, MA, USA",
+      "email": "editorial@littlebrown.example.com"
+    },
+    "Bloomsbury Publishing": {
+      "address": "London, United Kingdom",
+      "email": "info@bloomsbury.example.co.uk"
+    },
+    "Chilton Books": {
+      "address": "Philadelphia, PA, USA",
+      "email": null
+    },
+    "Gnome Press": {
+      "address": "New York, NY, USA",
+      "email": null
+    },
+    "Ace Books": {
+      "address": "New York, NY, USA",
+      "email": "info@acebooks.example.com"
+    },
+    "Tor Books": {
+      "address": "New York, NY, USA",
+      "email": "editorial@tor.example.com"
+    },
+    "George Allen & Unwin": {
+      "address": "London, United Kingdom",
+      "email": null
+    },
+    "Ballantine Books": {
+      "address": "New York, NY, USA",
+      "email": "info@ballantine.example.com"
+    },
+    "Collins Crime Club": {
+      "address": "London, United Kingdom",
+      "email": null
+    },
+    "Harcourt": {
+      "address": "San Diego, CA, USA",
+      "email": "editorial@harcourt.example.com"
+    },
+    "Vintage Books": {
+      "address": "New York, NY, USA",
+      "email": "info@vintagebooks.example.com"
+    },
+    "Avery Publishing": {
+      "address": "New York, NY, USA",
+      "email": "info@averybooks.example.com"
+    },
+    "Grand Central Publishing": {
+      "address": "New York, NY, USA",
+      "email": "info@grandcentral.example.com"
+    },
+    "Basic Books": {
+      "address": "New York, NY, USA",
+      "email": "editorial@basicbooks.example.com"
+    },
+    "Phaidon Press": {
+      "address": "London, United Kingdom",
+      "email": "info@phaidon.example.co.uk"
+    },
+    "Princeton Architectural Press": {
+      "address": "New York, NY, USA",
+      "email": "editorial@papress.example.com"
+    },
+    "Faber & Faber": {
+      "address": "London, United Kingdom",
+      "email": "info@faber.example.co.uk"
+    },
+    "Metropolitan Books": {
+      "address": "New York, NY, USA",
+      "email": "info@metropolitanbooks.example.com"
+    },
+    "Continuum Publishing": {
+      "address": "New York, NY, USA",
+      "email": "editorial@continuum.example.com"
+    }
+  },
+  "authors": {
+    "F. Sionil José": "National Artist of the Philippines for Literature and author of the five-part Rosales Saga.",
+    "José Rizal": "Filipino nationalist, polymath, and author of Noli Me Tangere and El Filibusterismo.",
+    "Nick Joaquin": "National Artist of the Philippines for Literature, historian, and essayist.",
+    "Lualhati Bautista": "Acclaimed Filipino novelist and screenwriter known for Dekada '70 and Bata, Bata... Pa'no Ka Ginawa?",
+    "Harper Lee": "Author in Fiction featured in the Folio Library collection.",
+    "Gabriel García Márquez": "Author in Fiction featured in the Folio Library collection.",
+    "F. Scott Fitzgerald": "Author in Fiction featured in the Folio Library collection.",
+    "George Orwell": "Author in Fiction featured in the Folio Library collection.",
+    "Ambeth R. Ocampo": "Filipino public historian, academic, and author of the Looking Back essay series.",
+    "William Henry Scott": "Historian of pre-colonial Philippine society and the Cordillera region.",
+    "Renato Constantino": "Filipino historian and scholar known for nationalist reinterpretations of Philippine history.",
+    "Reynaldo Clemeña Ileto": "Filipino historian renowned for cultural studies of Philippine revolutionary movements.",
+    "Patricio N. Abinales": "Political historian specializing in Philippine state formation and Mindanao studies.",
+    "Donna J. Amoroso": "Historian of Southeast Asian politics and co-author of State and Society in the Philippines.",
+    "Robert C. Martin": "Software engineer, speaker, and author of Clean Code and Clean Architecture.",
+    "Martin Kleppmann": "Distributed systems researcher at the University of Cambridge and author of Designing Data-Intensive Applications.",
+    "Thomas H. Cormen": "Professor of Computer Science at Dartmouth College and co-author of Introduction to Algorithms.",
+    "Charles E. Leiserson": "Professor of Computer Science and Engineering at MIT and co-author of Introduction to Algorithms.",
+    "David Thomas": "Software author and co-creator of The Pragmatic Programmer.",
+    "Andrew Hunt": "Software craftsman, publisher, and co-author of The Pragmatic Programmer.",
+    "Martin Fowler": "Software architect and author of Refactoring and Patterns of Enterprise Application Architecture.",
+    "Harold Abelson": "Professor of Electrical Engineering and Computer Science at MIT.",
+    "Gerald Jay Sussman": "Panasonic Professor of Electrical Engineering at MIT and co-author of SICP.",
+    "Remzi H. Arpaci-Dusseau": "Professor of Computer Sciences at the University of Wisconsin–Madison.",
+    "Andrea C. Arpaci-Dusseau": "Professor of Computer Sciences at the University of Wisconsin–Madison.",
+    "James F. Kurose": "Distinguished University Professor of Computer Science at the University of Massachusetts Amherst.",
+    "Keith W. Ross": "Dean of Engineering and Computer Science and specialist in computer networking.",
+    "Alex Petrov": "Distributed systems engineer, Apache Cassandra committer, and author of Database Internals.",
+    "Carl Sagan": "Planetary scientist, astrophysicist, and science communicator.",
+    "Stephen Hawking": "Theoretical physicist, cosmologist, and former Lucasian Professor of Mathematics at Cambridge.",
+    "Richard Dawkins": "Author in Science & Natural History featured in the Folio Library collection.",
+    "Charles Darwin": "Author in Science & Natural History featured in the Folio Library collection.",
+    "Rachel Carson": "Author in Science & Natural History featured in the Folio Library collection.",
+    "James D. Watson": "Author in Science & Natural History featured in the Folio Library collection.",
+    "Neil deGrasse Tyson": "Author in Science & Natural History featured in the Folio Library collection.",
+    "Bill Bryson": "Author in Science & Natural History featured in the Folio Library collection.",
+    "Marcus Aurelius": "Roman Emperor (161–180 AD) and Stoic philosopher.",
+    "Plato": "Author in Philosophy & Humanities featured in the Folio Library collection.",
+    "Aristotle": "Author in Philosophy & Humanities featured in the Folio Library collection.",
+    "Seneca": "Author in Philosophy & Humanities featured in the Folio Library collection.",
+    "Sun Tzu": "Author in Philosophy & Humanities featured in the Folio Library collection.",
+    "Michael J. Sandel": "Author in Philosophy & Humanities featured in the Folio Library collection.",
+    "Viktor E. Frankl": "Author in Philosophy & Humanities featured in the Folio Library collection.",
+    "Martin Heidegger": "Author in Philosophy & Humanities featured in the Folio Library collection.",
+    "Daniel Kahneman": "Psychologist, behavioral economist, and Nobel Memorial Prize laureate in Economic Sciences.",
+    "Adam Smith": "Author in Business & Economics featured in the Folio Library collection.",
+    "Steven D. Levitt": "Author in Business & Economics featured in the Folio Library collection.",
+    "Stephen J. Dubner": "Author in Business & Economics featured in the Folio Library collection.",
+    "Peter Thiel": "Author in Business & Economics featured in the Folio Library collection.",
+    "Blake Masters": "Author in Business & Economics featured in the Folio Library collection.",
+    "Eric Ries": "Author in Business & Economics featured in the Folio Library collection.",
+    "Jim Collins": "Author in Business & Economics featured in the Folio Library collection.",
+    "Thomas Piketty": "Author in Business & Economics featured in the Folio Library collection.",
+    "Richard H. Thaler": "Author in Business & Economics featured in the Folio Library collection.",
+    "Cass R. Sunstein": "Author in Business & Economics featured in the Folio Library collection.",
+    "Yuval Noah Harari": "Author in World History & Biography featured in the Folio Library collection.",
+    "Jared Diamond": "Author in World History & Biography featured in the Folio Library collection.",
+    "Peter Frankopan": "Author in World History & Biography featured in the Folio Library collection.",
+    "Doris Kearns Goodwin": "Author in World History & Biography featured in the Folio Library collection.",
+    "Walter Isaacson": "Author in World History & Biography featured in the Folio Library collection.",
+    "Nelson Mandela": "Author in World History & Biography featured in the Folio Library collection.",
+    "Anne Frank": "Author in World History & Biography featured in the Folio Library collection.",
+    "Ron Chernow": "Author in World History & Biography featured in the Folio Library collection.",
+    "Frank Herbert": "Author in Science Fiction & Fantasy featured in the Folio Library collection.",
+    "Isaac Asimov": "Author in Science Fiction & Fantasy featured in the Folio Library collection.",
+    "William Gibson": "Author in Science Fiction & Fantasy featured in the Folio Library collection.",
+    "Ursula K. Le Guin": "Author in Science Fiction & Fantasy featured in the Folio Library collection.",
+    "Liu Cixin": "Author in Science Fiction & Fantasy featured in the Folio Library collection.",
+    "J. R. R. Tolkien": "Author in Science Fiction & Fantasy featured in the Folio Library collection.",
+    "Ray Bradbury": "Author in Science Fiction & Fantasy featured in the Folio Library collection.",
+    "F. H. Batacan": "Filipino journalist and crime novelist, author of the Palanca-winning Smaller and Smaller Circles.",
+    "Agatha Christie": "Author in Mystery, Thriller & Crime featured in the Folio Library collection.",
+    "Arthur Conan Doyle": "Author in Mystery, Thriller & Crime featured in the Folio Library collection.",
+    "Umberto Eco": "Author in Mystery, Thriller & Crime featured in the Folio Library collection.",
+    "Truman Capote": "Author in Mystery, Thriller & Crime featured in the Folio Library collection.",
+    "Stieg Larsson": "Author in Mystery, Thriller & Crime featured in the Folio Library collection.",
+    "James Clear": "Author in Psychology & Self-Development featured in the Folio Library collection.",
+    "Mihaly Csikszentmihalyi": "Author in Psychology & Self-Development featured in the Folio Library collection.",
+    "Robert B. Cialdini": "Author in Psychology & Self-Development featured in the Folio Library collection.",
+    "Carol S. Dweck": "Author in Psychology & Self-Development featured in the Folio Library collection.",
+    "Angela Duckworth": "Author in Psychology & Self-Development featured in the Folio Library collection.",
+    "Cal Newport": "Author in Psychology & Self-Development featured in the Folio Library collection.",
+    "Charles Duhigg": "Author in Psychology & Self-Development featured in the Folio Library collection.",
+    "Don Norman": "Author in Art, Architecture & Design featured in the Folio Library collection.",
+    "John Berger": "Author in Art, Architecture & Design featured in the Folio Library collection.",
+    "E. H. Gombrich": "Author in Art, Architecture & Design featured in the Folio Library collection.",
+    "Christopher Alexander": "Author in Art, Architecture & Design featured in the Folio Library collection.",
+    "Sara Ishikawa": "Author in Art, Architecture & Design featured in the Folio Library collection.",
+    "Ellen Lupton": "Author in Art, Architecture & Design featured in the Folio Library collection.",
+    "Josef Albers": "Author in Art, Architecture & Design featured in the Folio Library collection.",
+    "Francisco Balagtas": "Prominent nineteenth-century Filipino poet and author of the classic Tagalog awit Florante at Laura.",
+    "William Shakespeare": "Author in Poetry & Drama featured in the Folio Library collection.",
+    "Homer": "Author in Poetry & Drama featured in the Folio Library collection.",
+    "Walt Whitman": "Author in Poetry & Drama featured in the Folio Library collection.",
+    "T. S. Eliot": "Author in Poetry & Drama featured in the Folio Library collection.",
+    "Pablo Neruda": "Author in Poetry & Drama featured in the Folio Library collection.",
+    "Atul Gawande": "Author in Medicine, Health & Biology featured in the Folio Library collection.",
+    "Paul Kalanithi": "Author in Medicine, Health & Biology featured in the Folio Library collection.",
+    "Matthew Walker": "Author in Medicine, Health & Biology featured in the Folio Library collection.",
+    "Siddhartha Mukherjee": "Author in Medicine, Health & Biology featured in the Folio Library collection.",
+    "Joaquin G. Bernas": "Filipino Jesuit lawyer, constitutionalist, and member of the 1986 Constitutional Commission.",
+    "Niccolò Machiavelli": "Author in Law, Politics & Society featured in the Folio Library collection.",
+    "Alexis de Tocqueville": "Author in Law, Politics & Society featured in the Folio Library collection.",
+    "Hannah Arendt": "Author in Law, Politics & Society featured in the Folio Library collection.",
+    "Daron Acemoglu": "Author in Law, Politics & Society featured in the Folio Library collection.",
+    "James A. Robinson": "Author in Law, Politics & Society featured in the Folio Library collection.",
+    "Paulo Freire": "Author in Law, Politics & Society featured in the Folio Library collection."
+  },
+  "books": [
+    {
+      "isbn": "9789718845004",
+      "title": "The Pretenders",
+      "authors": [
+        "F. Sionil José"
+      ],
+      "category": "Fiction",
+      "publisher": "Anvil Publishing",
+      "publication_year": 1962,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "The first novel in F. Sionil José's Rosales Saga. It follows characters from Rosales, Pangasinan, as they face poverty, power, and the search for identity in a changing Philippines.",
+      "cover": "the-pretenders.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-5366",
+          "barcode": "BC-89049550",
+          "condition": "new",
+          "status": "available",
+          "notes": "Main Filipiniana fiction shelf"
+        }
+      ]
+    },
+    {
+      "isbn": "9789715693615",
+      "title": "Noli Me Tangere",
+      "authors": [
+        "José Rizal"
+      ],
+      "category": "Fiction",
+      "publisher": "Berliner Buchdruckerei-Actien-Gesellschaft",
+      "publication_year": 1887,
+      "edition": "1st Edition",
+      "language": "Spanish",
+      "description": "José Rizal's first novel, published in 1887. It exposes the abuses of Spanish colonial rule in the Philippines through Crisóstomo Ibarra, who returns home after years abroad to find his father dead and his family's name ruined.",
+      "cover": "noli-me-tangere.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-3893",
+          "barcode": "BC-89096081",
+          "condition": "new",
+          "status": "available",
+          "notes": "Main Filipiniana classics shelf"
+        }
+      ]
+    },
+    {
+      "isbn": "9789715693622",
+      "title": "El Filibusterismo",
+      "authors": [
+        "José Rizal"
+      ],
+      "category": "Fiction",
+      "publisher": "F. Meyer-van Loo Press",
+      "publication_year": 1891,
+      "edition": "1st Edition",
+      "language": "Spanish",
+      "description": "The darker sequel to Noli Me Tangere, following the enigmatic jeweler Simoun as he returns to the Philippines to ignite revolution against colonial oppression.",
+      "cover": "el-filibusterismo.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-1001",
+          "barcode": "BC-89010001",
+          "condition": "new",
+          "status": "available",
+          "notes": "Main Filipiniana reading shelf"
+        },
+        {
+          "accession": "ACC-2026-1002",
+          "barcode": "BC-89010002",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        },
+        {
+          "accession": "ACC-2026-1003",
+          "barcode": "BC-89010003",
+          "condition": "good",
+          "status": "available",
+          "notes": "Reserve desk copy"
+        }
+      ]
+    },
+    {
+      "isbn": "9789715691031",
+      "title": "The Woman Who Had Two Navels",
+      "authors": [
+        "Nick Joaquin"
+      ],
+      "category": "Fiction",
+      "publisher": "Bookmark",
+      "publication_year": 1961,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Nick Joaquin's seminal Philippine novel exploring memory, identity, and the tensions between Spanish heritage and modern postcolonial Manila.",
+      "cover": "woman-two-navels.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-1004",
+          "barcode": "BC-89010004",
+          "condition": "new",
+          "status": "available",
+          "notes": "Philippine Literature section"
+        },
+        {
+          "accession": "ACC-2026-1005",
+          "barcode": "BC-89010005",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        }
+      ]
+    },
+    {
+      "isbn": "9789711901516",
+      "title": "Dekada '70",
+      "authors": [
+        "Lualhati Bautista"
+      ],
+      "category": "Fiction",
+      "publisher": "Cacho Publishing House",
+      "publication_year": 1983,
+      "edition": "1st Edition",
+      "language": "Filipino",
+      "description": "A powerful Filipino novel following Amanda Bartolome and her five sons as they navigate family life, awakening, and resistance during the Martial Law era.",
+      "cover": "dekada-70.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-1006",
+          "barcode": "BC-89010006",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana literature collection"
+        },
+        {
+          "accession": "ACC-2026-1007",
+          "barcode": "BC-89010007",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        },
+        {
+          "accession": "ACC-2026-1008",
+          "barcode": "BC-89010008",
+          "condition": "fair",
+          "status": "available",
+          "notes": "High-demand syllabus copy"
+        }
+      ]
+    },
+    {
+      "isbn": "9789718845103",
+      "title": "Po-on: A Novel",
+      "authors": [
+        "F. Sionil José"
+      ],
+      "category": "Fiction",
+      "publisher": "Anvil Publishing",
+      "publication_year": 1984,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Chronologically the opening volume of F. Sionil José's Rosales Saga, tracing the Samson family's migration from Ilocos to Pangasinan at the close of the nineteenth century.",
+      "cover": "po-on.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-1009",
+          "barcode": "BC-89010009",
+          "condition": "new",
+          "status": "available",
+          "notes": "Rosales Saga companion shelf"
+        },
+        {
+          "accession": "ACC-2026-1010",
+          "barcode": "BC-89010010",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        }
+      ]
+    },
+    {
+      "isbn": "9780060935467",
+      "title": "To Kill a Mockingbird",
+      "authors": [
+        "Harper Lee"
+      ],
+      "category": "Fiction",
+      "publisher": "HarperCollins",
+      "publication_year": 1960,
+      "edition": "50th Anniversary Edition",
+      "language": "English",
+      "description": "Set in Depression-era Maycomb, Alabama, Scout Finch watches her father Atticus defend an innocent Black man against racial injustice.",
+      "cover": "to-kill-a-mockingbird.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7001",
+          "barcode": "BC-89070001",
+          "condition": "new",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7002",
+          "barcode": "BC-89070002",
+          "condition": "good",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7003",
+          "barcode": "BC-89070003",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780060883287",
+      "title": "One Hundred Years of Solitude",
+      "authors": [
+        "Gabriel García Márquez"
+      ],
+      "category": "Fiction",
+      "publisher": "HarperCollins",
+      "publication_year": 1967,
+      "edition": "First Perennial Classics Edition",
+      "language": "English",
+      "description": "The multigenerational chronicle of the Buendía family in the mythical town of Macondo, blending historical realism with luminous magical realism.",
+      "cover": "one-hundred-years-of-solitude.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7004",
+          "barcode": "BC-89070004",
+          "condition": "new",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7005",
+          "barcode": "BC-89070005",
+          "condition": "good",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780743273565",
+      "title": "The Great Gatsby",
+      "authors": [
+        "F. Scott Fitzgerald"
+      ],
+      "category": "Fiction",
+      "publisher": "Charles Scribner's Sons",
+      "publication_year": 1925,
+      "edition": "Authorized Edition",
+      "language": "English",
+      "description": "A sharp portrait of Jazz Age excess, longing, and the fragile illusion of the American Dream on Long Island Sound.",
+      "cover": "the-great-gatsby.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7006",
+          "barcode": "BC-89070006",
+          "condition": "new",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7007",
+          "barcode": "BC-89070007",
+          "condition": "good",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7008",
+          "barcode": "BC-89070008",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780451524935",
+      "title": "Nineteen Eighty-Four",
+      "authors": [
+        "George Orwell"
+      ],
+      "category": "Fiction",
+      "publisher": "Secker & Warburg",
+      "publication_year": 1949,
+      "edition": "Centennial Edition",
+      "language": "English",
+      "description": "George Orwell’s classic dystopian warning of totalitarian surveillance, historical erasure, and the fight for independent thought.",
+      "cover": "nineteen-eighty-four.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7009",
+          "barcode": "BC-89070009",
+          "condition": "new",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7010",
+          "barcode": "BC-89070010",
+          "condition": "good",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7011",
+          "barcode": "BC-89070011",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Main Fiction Stack · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9789712720949",
+      "title": "Rizal Without the Overcoat",
+      "authors": [
+        "Ambeth R. Ocampo"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Anvil Publishing",
+      "publication_year": 1990,
+      "edition": "Expanded Edition",
+      "language": "English",
+      "description": "Ambeth Ocampo's lively collection of historical essays stripping away textbook myths to reveal José Rizal's humor, daily habits, and human complexity.",
+      "cover": "rizal-without-overcoat.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-2001",
+          "barcode": "BC-89020001",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana history display"
+        },
+        {
+          "accession": "ACC-2026-2002",
+          "barcode": "BC-89020002",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        },
+        {
+          "accession": "ACC-2026-2003",
+          "barcode": "BC-89020003",
+          "condition": "good",
+          "status": "available",
+          "notes": "Reading room copy"
+        }
+      ]
+    },
+    {
+      "isbn": "9789712715457",
+      "title": "A Question of Heroes",
+      "authors": [
+        "Nick Joaquin"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Anvil Publishing",
+      "publication_year": 1977,
+      "edition": "Revised Edition",
+      "language": "English",
+      "description": "Sharp, provocative critical essays re-examining ten central figures of the Philippine Revolution, including Rizal, Bonifacio, Aguinaldo, Mabini, and Luna.",
+      "cover": "question-of-heroes.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-2004",
+          "barcode": "BC-89020004",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana history shelf"
+        },
+        {
+          "accession": "ACC-2026-2005",
+          "barcode": "BC-89020005",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        }
+      ]
+    },
+    {
+      "isbn": "9789715501354",
+      "title": "Barangay: Sixteenth-Century Philippine Culture and Society",
+      "authors": [
+        "William Henry Scott"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Ateneo de Manila University Press",
+      "publication_year": 1994,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "William Henry Scott's authoritative ethnographic study reconstructing pre-colonial Visayan, Tagalog, and Mindanao societies from early historical sources.",
+      "cover": "barangay.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-2006",
+          "barcode": "BC-89020006",
+          "condition": "new",
+          "status": "available",
+          "notes": "Academic Filipiniana reference"
+        },
+        {
+          "accession": "ACC-2026-2007",
+          "barcode": "BC-89020007",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        }
+      ]
+    },
+    {
+      "isbn": "9789718958001",
+      "title": "The Philippines: A Past Revisited",
+      "authors": [
+        "Renato Constantino"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Tala Publishing",
+      "publication_year": 1975,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A landmark nationalist historiography tracing Philippine history from pre-Spanish barangays to 1941 through the collective struggles of the Filipino people.",
+      "cover": "philippines-past-revisited.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7012",
+          "barcode": "BC-89070012",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7013",
+          "barcode": "BC-89070013",
+          "condition": "good",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9789715502320",
+      "title": "Pasyon and Revolution: Popular Movements in the Philippines, 1840–1910",
+      "authors": [
+        "Reynaldo Clemeña Ileto"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Ateneo de Manila University Press",
+      "publication_year": 1979,
+      "edition": "5th Printing",
+      "language": "English",
+      "description": "An influential cultural history examining how folk idioms and the Tagalog Pasyon shaped grassroots revolutionary consciousness.",
+      "cover": "pasyon-and-revolution.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7014",
+          "barcode": "BC-89070014",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7015",
+          "barcode": "BC-89070015",
+          "condition": "good",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9789712716140",
+      "title": "Culture and History",
+      "authors": [
+        "Nick Joaquin"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Anvil Publishing",
+      "publication_year": 1988,
+      "edition": "2nd Edition",
+      "language": "English",
+      "description": "Thought-provoking essays on how technology, media, colonial encounters, and folk customs forged Filipino cultural identity.",
+      "cover": "culture-and-history.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7016",
+          "barcode": "BC-89070016",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7017",
+          "barcode": "BC-89070017",
+          "condition": "good",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9789712722769",
+      "title": "Looking Back",
+      "authors": [
+        "Ambeth R. Ocampo"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Anvil Publishing",
+      "publication_year": 2010,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Engaging essays uncovering forgotten documents, everyday colonial life, and turning points from the Spanish and American periods.",
+      "cover": "looking-back.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7018",
+          "barcode": "BC-89070018",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7019",
+          "barcode": "BC-89070019",
+          "condition": "good",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9789715507943",
+      "title": "State and Society in the Philippines",
+      "authors": [
+        "Patricio N. Abinales",
+        "Donna J. Amoroso"
+      ],
+      "category": "Philippine History & Culture",
+      "publisher": "Ateneo de Manila University Press",
+      "publication_year": 2017,
+      "edition": "2nd Edition",
+      "language": "English",
+      "description": "A clear political and social history analyzing state formation, regional dynamics, and civic movements across Philippine history.",
+      "cover": "state-and-society-philippines.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7020",
+          "barcode": "BC-89070020",
+          "condition": "new",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7021",
+          "barcode": "BC-89070021",
+          "condition": "good",
+          "status": "available",
+          "notes": "Filipiniana History Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780134494166",
+      "title": "Clean Architecture: A Craftsman's Guide to Software Structure and Design",
+      "authors": [
+        "Robert C. Martin"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "Addison-Wesley Professional",
+      "publication_year": 2017,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Practical principles for structuring maintainable software systems, decoupling core business rules from frameworks, databases, and delivery mechanisms.",
+      "cover": "clean-architecture.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-3001",
+          "barcode": "BC-89030001",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computer Science stack A2"
+        },
+        {
+          "accession": "ACC-2026-3002",
+          "barcode": "BC-89030002",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computer Science stack A2"
+        },
+        {
+          "accession": "ACC-2026-3003",
+          "barcode": "BC-89030003",
+          "condition": "fair",
+          "status": "maintenance",
+          "notes": "Spine rebinding at conservation desk"
+        }
+      ]
+    },
+    {
+      "isbn": "9781449373320",
+      "title": "Designing Data-Intensive Applications",
+      "authors": [
+        "Martin Kleppmann"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "O'Reilly Media",
+      "publication_year": 2017,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A comprehensive guide to the architecture of modern storage engines, replication, partitioning, consensus, and distributed stream processing.",
+      "cover": "designing-data-intensive-applications.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-3004",
+          "barcode": "BC-89030004",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computer Science stack B1"
+        },
+        {
+          "accession": "ACC-2026-3005",
+          "barcode": "BC-89030005",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computer Science stack B1"
+        },
+        {
+          "accession": "ACC-2026-3006",
+          "barcode": "BC-89030006",
+          "condition": "good",
+          "status": "available",
+          "notes": "Reserve shelf copy"
+        }
+      ]
+    },
+    {
+      "isbn": "9780262046305",
+      "title": "Introduction to Algorithms",
+      "authors": [
+        "Thomas H. Cormen",
+        "Charles E. Leiserson"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "MIT Press",
+      "publication_year": 2022,
+      "edition": "4th Edition",
+      "language": "English",
+      "description": "The definitive academic reference covering data structures, graph algorithms, dynamic programming, greedy algorithms, and computational complexity.",
+      "cover": "introduction-to-algorithms.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-3007",
+          "barcode": "BC-89030007",
+          "condition": "new",
+          "status": "available",
+          "notes": "Algorithms & theory shelf"
+        },
+        {
+          "accession": "ACC-2026-3008",
+          "barcode": "BC-89030008",
+          "condition": "good",
+          "status": "available",
+          "notes": "Reserve desk reference"
+        }
+      ]
+    },
+    {
+      "isbn": "9780135957059",
+      "title": "The Pragmatic Programmer",
+      "authors": [
+        "David Thomas",
+        "Andrew Hunt"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "Addison-Wesley Professional",
+      "publication_year": 2019,
+      "edition": "20th Anniversary Edition",
+      "language": "English",
+      "description": "Timeless engineering habits covering orthogonality, tracer bullets, testing discipline, automation, and sustainable career craftsmanship.",
+      "cover": "pragmatic-programmer.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7022",
+          "barcode": "BC-89070022",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7023",
+          "barcode": "BC-89070023",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7024",
+          "barcode": "BC-89070024",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780132350884",
+      "title": "Clean Code: A Handbook of Agile Software Craftsmanship",
+      "authors": [
+        "Robert C. Martin"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "Prentice Hall",
+      "publication_year": 2008,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Practical conventions, naming strategies, error handling patterns, and refactoring techniques for writing readable, maintainable code.",
+      "cover": "clean-code.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7025",
+          "barcode": "BC-89070025",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7026",
+          "barcode": "BC-89070026",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7027",
+          "barcode": "BC-89070027",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780134757599",
+      "title": "Refactoring: Improving the Design of Existing Code",
+      "authors": [
+        "Martin Fowler"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "Addison-Wesley Professional",
+      "publication_year": 2018,
+      "edition": "2nd Edition",
+      "language": "English",
+      "description": "A disciplined catalog of behavior-preserving transformations for improving software design safely with automated tests.",
+      "cover": "refactoring-fowler.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7028",
+          "barcode": "BC-89070028",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7029",
+          "barcode": "BC-89070029",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780262510875",
+      "title": "Structure and Interpretation of Computer Programs",
+      "authors": [
+        "Harold Abelson",
+        "Gerald Jay Sussman"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "MIT Press",
+      "publication_year": 1996,
+      "edition": "2nd Edition",
+      "language": "English",
+      "description": "The classic MIT introduction to computational thinking, procedural abstraction, higher-order functions, interpreters, and state.",
+      "cover": "sicp.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7030",
+          "barcode": "BC-89070030",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7031",
+          "barcode": "BC-89070031",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781985086593",
+      "title": "Operating Systems: Three Easy Pieces",
+      "authors": [
+        "Remzi H. Arpaci-Dusseau",
+        "Andrea C. Arpaci-Dusseau"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "Arpaci-Dusseau Books",
+      "publication_year": 2018,
+      "edition": "Version 1.00",
+      "language": "English",
+      "description": "An accessible, deeply practical textbook organized around the three pillars of operating systems: virtualization, concurrency, and persistence.",
+      "cover": "ostep.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7032",
+          "barcode": "BC-89070032",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7033",
+          "barcode": "BC-89070033",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780136681557",
+      "title": "Computer Networking: A Top-Down Approach",
+      "authors": [
+        "James F. Kurose",
+        "Keith W. Ross"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "Pearson Education",
+      "publication_year": 2020,
+      "edition": "8th Edition",
+      "language": "English",
+      "description": "Explains Internet protocols from the application layer down to TCP/IP, routing algorithms, wireless links, and network security.",
+      "cover": "computer-networking-kurose.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7034",
+          "barcode": "BC-89070034",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7035",
+          "barcode": "BC-89070035",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781492040347",
+      "title": "Database Internals: A Deep Dive into How Distributed Data Systems Work",
+      "authors": [
+        "Alex Petrov"
+      ],
+      "category": "Computer Science & Engineering",
+      "publisher": "O'Reilly Media",
+      "publication_year": 2019,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Explores B-Trees, LSM-Trees, write-ahead logging, failure detection, leader election, and distributed transaction protocols.",
+      "cover": "database-internals.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7036",
+          "barcode": "BC-89070036",
+          "condition": "new",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7037",
+          "barcode": "BC-89070037",
+          "condition": "good",
+          "status": "available",
+          "notes": "Computing & Engineering Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780394502946",
+      "title": "Cosmos",
+      "authors": [
+        "Carl Sagan"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "Random House",
+      "publication_year": 1980,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Carl Sagan's classic voyage across fifteen billion years of cosmic evolution, weaving astronomy, history, and the story of human scientific inquiry.",
+      "cover": "cosmos.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-4001",
+          "barcode": "BC-89040001",
+          "condition": "new",
+          "status": "available",
+          "notes": "Natural Sciences gallery"
+        },
+        {
+          "accession": "ACC-2026-4002",
+          "barcode": "BC-89040002",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        }
+      ]
+    },
+    {
+      "isbn": "9780553380163",
+      "title": "A Brief History of Time",
+      "authors": [
+        "Stephen Hawking"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "Bantam Books",
+      "publication_year": 1988,
+      "edition": "10th Anniversary Edition",
+      "language": "English",
+      "description": "An accessible exploration of modern cosmology—from the Big Bang and black holes to spacetime curvature and the search for a unified theory of physics.",
+      "cover": "brief-history-of-time.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-4003",
+          "barcode": "BC-89040003",
+          "condition": "new",
+          "status": "available",
+          "notes": "Physics & Astronomy shelf"
+        },
+        {
+          "accession": "ACC-2026-4004",
+          "barcode": "BC-89040004",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        }
+      ]
+    },
+    {
+      "isbn": "9780198788607",
+      "title": "The Selfish Gene",
+      "authors": [
+        "Richard Dawkins"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "Oxford University Press",
+      "publication_year": 2016,
+      "edition": "40th Anniversary Edition",
+      "language": "English",
+      "description": "A landmark presentation of the gene-centered view of evolutionary biology, natural selection, altruism, and cultural replicators.",
+      "cover": "the-selfish-gene.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7038",
+          "barcode": "BC-89070038",
+          "condition": "new",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7039",
+          "barcode": "BC-89070039",
+          "condition": "good",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140439120",
+      "title": "On the Origin of Species",
+      "authors": [
+        "Charles Darwin"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "Penguin Classics",
+      "publication_year": 2009,
+      "edition": "Annotated Edition",
+      "language": "English",
+      "description": "Charles Darwin’s foundational treatise introducing evolution by natural selection and common descent across all living organisms.",
+      "cover": "origin-of-species.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7040",
+          "barcode": "BC-89070040",
+          "condition": "new",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7041",
+          "barcode": "BC-89070041",
+          "condition": "good",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780618249060",
+      "title": "Silent Spring",
+      "authors": [
+        "Rachel Carson"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "Houghton Mifflin",
+      "publication_year": 1962,
+      "edition": "40th Anniversary Edition",
+      "language": "English",
+      "description": "The groundbreaking ecological work documenting the environmental consequences of indiscriminate pesticide use and launching modern conservation.",
+      "cover": "silent-spring.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7042",
+          "barcode": "BC-89070042",
+          "condition": "new",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7043",
+          "barcode": "BC-89070043",
+          "condition": "good",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780743216302",
+      "title": "The Double Helix",
+      "authors": [
+        "James D. Watson"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "Atheneum Books",
+      "publication_year": 1968,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A firsthand account of the scientific race in 1950s Cambridge to uncover the double-helical molecular structure of DNA.",
+      "cover": "the-double-helix.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7044",
+          "barcode": "BC-89070044",
+          "condition": "new",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7045",
+          "barcode": "BC-89070045",
+          "condition": "good",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780393609394",
+      "title": "Astrophysics for People in a Hurry",
+      "authors": [
+        "Neil deGrasse Tyson"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "W. W. Norton & Company",
+      "publication_year": 2017,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Concise, witty essays distilling dark matter, exoplanets, quantum mechanics, and the origins of the cosmos.",
+      "cover": "astrophysics-hurry.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7046",
+          "barcode": "BC-89070046",
+          "condition": "new",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7047",
+          "barcode": "BC-89070047",
+          "condition": "good",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7048",
+          "barcode": "BC-89070048",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780767908184",
+      "title": "A Short History of Nearly Everything",
+      "authors": [
+        "Bill Bryson"
+      ],
+      "category": "Science & Natural History",
+      "publisher": "Random House",
+      "publication_year": 2003,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "An engaging journey through geology, chemistry, paleontology, and physics that tells the human stories behind major scientific discoveries.",
+      "cover": "short-history-nearly-everything.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7049",
+          "barcode": "BC-89070049",
+          "condition": "new",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7050",
+          "barcode": "BC-89070050",
+          "condition": "good",
+          "status": "available",
+          "notes": "Natural Sciences Gallery · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140449334",
+      "title": "Meditations",
+      "authors": [
+        "Marcus Aurelius"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "Penguin Classics",
+      "publication_year": 2006,
+      "edition": "Martin Hammond Translation",
+      "language": "English",
+      "description": "The private Stoic reflections of Roman Emperor Marcus Aurelius on resilience, humility, civic duty, and maintaining clarity amid adversity.",
+      "cover": "meditations.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-5001",
+          "barcode": "BC-89050001",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities reading alcove"
+        },
+        {
+          "accession": "ACC-2026-5002",
+          "barcode": "BC-89050002",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140455113",
+      "title": "The Republic",
+      "authors": [
+        "Plato"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "Penguin Classics",
+      "publication_year": 2007,
+      "edition": "Desmond Lee Translation",
+      "language": "English",
+      "description": "Plato’s Socratic dialogue examining justice, the ideal polis, education, philosopher-rulers, and the allegory of the cave.",
+      "cover": "the-republic.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7051",
+          "barcode": "BC-89070051",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7052",
+          "barcode": "BC-89070052",
+          "condition": "good",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7053",
+          "barcode": "BC-89070053",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780199213610",
+      "title": "Nicomachean Ethics",
+      "authors": [
+        "Aristotle"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "Oxford University Press",
+      "publication_year": 2009,
+      "edition": "David Ross Translation",
+      "language": "English",
+      "description": "Aristotle’s enduring inquiry into virtue ethics, practical wisdom, friendship, and human flourishing (eudaimonia).",
+      "cover": "nicomachean-ethics.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7054",
+          "barcode": "BC-89070054",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7055",
+          "barcode": "BC-89070055",
+          "condition": "good",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140442106",
+      "title": "Letters from a Stoic",
+      "authors": [
+        "Seneca"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "Penguin Classics",
+      "publication_year": 1969,
+      "edition": "Robin Campbell Translation",
+      "language": "English",
+      "description": "Moral epistles offering calm, practical counsel on time, grief, ambition, generosity, and living with philosophical integrity.",
+      "cover": "letters-from-a-stoic.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7056",
+          "barcode": "BC-89070056",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7057",
+          "barcode": "BC-89070057",
+          "condition": "good",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140439199",
+      "title": "The Art of War",
+      "authors": [
+        "Sun Tzu"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "Penguin Classics",
+      "publication_year": 2002,
+      "edition": "John Minford Translation",
+      "language": "English",
+      "description": "Ancient Chinese treatise on strategy, preparation, leadership, and winning conflict through foresight rather than brute force.",
+      "cover": "the-art-of-war.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7058",
+          "barcode": "BC-89070058",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7059",
+          "barcode": "BC-89070059",
+          "condition": "good",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7060",
+          "barcode": "BC-89070060",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780374532505",
+      "title": "Justice: What's the Right Thing to Do?",
+      "authors": [
+        "Michael J. Sandel"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "Farrar, Straus and Giroux",
+      "publication_year": 2009,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "An accessible introduction to utilitarianism, Kantian duty, libertarianism, and civic virtue through modern moral dilemmas.",
+      "cover": "justice-sandel.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7061",
+          "barcode": "BC-89070061",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7062",
+          "barcode": "BC-89070062",
+          "condition": "good",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780807014271",
+      "title": "Man's Search for Meaning",
+      "authors": [
+        "Viktor E. Frankl"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "Beacon Press",
+      "publication_year": 2006,
+      "edition": "Revised Edition",
+      "language": "English",
+      "description": "Psychiatrist Viktor Frankl recounts survival in Nazi concentration camps and outlines logotherapy—finding meaning even in suffering.",
+      "cover": "mans-search-for-meaning.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7063",
+          "barcode": "BC-89070063",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7064",
+          "barcode": "BC-89070064",
+          "condition": "good",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7065",
+          "barcode": "BC-89070065",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780061575594",
+      "title": "Being and Time",
+      "authors": [
+        "Martin Heidegger"
+      ],
+      "category": "Philosophy & Humanities",
+      "publisher": "HarperCollins",
+      "publication_year": 2008,
+      "edition": "Macquarrie & Robinson Translation",
+      "language": "English",
+      "description": "A foundational twentieth-century treatise in phenomenology investigating human existence (Dasein), temporality, and authenticity.",
+      "cover": "being-and-time.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7066",
+          "barcode": "BC-89070066",
+          "condition": "new",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7067",
+          "barcode": "BC-89070067",
+          "condition": "good",
+          "status": "available",
+          "notes": "Humanities Reading Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780374533557",
+      "title": "Thinking, Fast and Slow",
+      "authors": [
+        "Daniel Kahneman"
+      ],
+      "category": "Business & Economics",
+      "publisher": "Farrar, Straus and Giroux",
+      "publication_year": 2011,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Nobel laureate Daniel Kahneman examines the two systems that drive human judgment—fast intuition and slow analytical reasoning—and the biases shaping our decisions.",
+      "cover": "thinking-fast-and-slow.png",
+      "copies": [
+        {
+          "accession": "ACC-2026-6001",
+          "barcode": "BC-89060001",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Decision Science shelf"
+        },
+        {
+          "accession": "ACC-2026-6002",
+          "barcode": "BC-89060002",
+          "condition": "good",
+          "status": "available",
+          "notes": "General circulation stack"
+        },
+        {
+          "accession": "ACC-2026-6003",
+          "barcode": "BC-89060003",
+          "condition": "good",
+          "status": "available",
+          "notes": "Reserve reading shelf"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140432084",
+      "title": "The Wealth of Nations",
+      "authors": [
+        "Adam Smith"
+      ],
+      "category": "Business & Economics",
+      "publisher": "Penguin Classics",
+      "publication_year": 1999,
+      "edition": "Books I–III Edition",
+      "language": "English",
+      "description": "The foundational work of classical economics analyzing division of labor, productivity, free markets, and national prosperity.",
+      "cover": "wealth-of-nations.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7068",
+          "barcode": "BC-89070068",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7069",
+          "barcode": "BC-89070069",
+          "condition": "good",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780060731335",
+      "title": "Freakonomics",
+      "authors": [
+        "Steven D. Levitt",
+        "Stephen J. Dubner"
+      ],
+      "category": "Business & Economics",
+      "publisher": "William Morrow",
+      "publication_year": 2005,
+      "edition": "Revised Edition",
+      "language": "English",
+      "description": "An eye-opening exploration of hidden incentives and empirical data analysis applied to everyday social and economic puzzles.",
+      "cover": "freakonomics.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7070",
+          "barcode": "BC-89070070",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7071",
+          "barcode": "BC-89070071",
+          "condition": "good",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780804139298",
+      "title": "Zero to One: Notes on Startups, or How to Build the Future",
+      "authors": [
+        "Peter Thiel",
+        "Blake Masters"
+      ],
+      "category": "Business & Economics",
+      "publisher": "Crown Business",
+      "publication_year": 2014,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Contrarian lessons on technological innovation, building enduring value, and creating genuinely new markets.",
+      "cover": "zero-to-one.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7072",
+          "barcode": "BC-89070072",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7073",
+          "barcode": "BC-89070073",
+          "condition": "good",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780307887894",
+      "title": "The Lean Startup",
+      "authors": [
+        "Eric Ries"
+      ],
+      "category": "Business & Economics",
+      "publisher": "Crown Business",
+      "publication_year": 2011,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Introduces validated learning, minimum viable products, and build-measure-learn loops for launching products under high uncertainty.",
+      "cover": "the-lean-startup.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7074",
+          "barcode": "BC-89070074",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7075",
+          "barcode": "BC-89070075",
+          "condition": "good",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7076",
+          "barcode": "BC-89070076",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780066620992",
+      "title": "Good to Great",
+      "authors": [
+        "Jim Collins"
+      ],
+      "category": "Business & Economics",
+      "publisher": "HarperCollins",
+      "publication_year": 2001,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Research-backed study of why certain companies make the leap to sustained excellence through disciplined leadership and focus.",
+      "cover": "good-to-great.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7077",
+          "barcode": "BC-89070077",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7078",
+          "barcode": "BC-89070078",
+          "condition": "good",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780674430006",
+      "title": "Capital in the Twenty-First Century",
+      "authors": [
+        "Thomas Piketty"
+      ],
+      "category": "Business & Economics",
+      "publisher": "Harvard University Press",
+      "publication_year": 2014,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A sweeping historical analysis of wealth concentration, income inequality, and returns on capital across three centuries.",
+      "cover": "capital-21st-century.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7079",
+          "barcode": "BC-89070079",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7080",
+          "barcode": "BC-89070080",
+          "condition": "good",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780143115267",
+      "title": "Nudge: Improving Decisions About Health, Wealth, and Happiness",
+      "authors": [
+        "Richard H. Thaler",
+        "Cass R. Sunstein"
+      ],
+      "category": "Business & Economics",
+      "publisher": "Yale University Press",
+      "publication_year": 2008,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Shows how choice architecture and behavioral insights can gently guide people toward better financial and civic outcomes.",
+      "cover": "nudge.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7081",
+          "barcode": "BC-89070081",
+          "condition": "new",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7082",
+          "barcode": "BC-89070082",
+          "condition": "good",
+          "status": "available",
+          "notes": "Economics & Management Stack · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780062316097",
+      "title": "Sapiens: A Brief History of Humankind",
+      "authors": [
+        "Yuval Noah Harari"
+      ],
+      "category": "World History & Biography",
+      "publisher": "HarperCollins",
+      "publication_year": 2014,
+      "edition": "1st English Edition",
+      "language": "English",
+      "description": "Traces humanity from the Cognitive and Agricultural Revolutions to scientific modernity, money, empires, and shared myths.",
+      "cover": "sapiens.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7083",
+          "barcode": "BC-89070083",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7084",
+          "barcode": "BC-89070084",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7085",
+          "barcode": "BC-89070085",
+          "condition": "fair",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780393317558",
+      "title": "Guns, Germs, and Steel",
+      "authors": [
+        "Jared Diamond"
+      ],
+      "category": "World History & Biography",
+      "publisher": "W. W. Norton & Company",
+      "publication_year": 1997,
+      "edition": "Pulitzer Edition",
+      "language": "English",
+      "description": "Investigates how geography, domesticable crops, and ecological factors shaped the divergent trajectories of human societies.",
+      "cover": "guns-germs-steel.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7086",
+          "barcode": "BC-89070086",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7087",
+          "barcode": "BC-89070087",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781408839973",
+      "title": "The Silk Roads: A New History of the World",
+      "authors": [
+        "Peter Frankopan"
+      ],
+      "category": "World History & Biography",
+      "publisher": "Bloomsbury Publishing",
+      "publication_year": 2015,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Reframes world history around the trade corridors linking East Asia, Central Asia, the Middle East, and Europe.",
+      "cover": "the-silk-roads.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7088",
+          "barcode": "BC-89070088",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7089",
+          "barcode": "BC-89070089",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780743270755",
+      "title": "Team of Rivals: The Political Genius of Abraham Lincoln",
+      "authors": [
+        "Doris Kearns Goodwin"
+      ],
+      "category": "World History & Biography",
+      "publisher": "Simon & Schuster",
+      "publication_year": 2005,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A magisterial biography showing how Abraham Lincoln united his fiercest political competitors inside his Civil War cabinet.",
+      "cover": "team-of-rivals.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7090",
+          "barcode": "BC-89070090",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7091",
+          "barcode": "BC-89070091",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781451648539",
+      "title": "Steve Jobs",
+      "authors": [
+        "Walter Isaacson"
+      ],
+      "category": "World History & Biography",
+      "publisher": "Simon & Schuster",
+      "publication_year": 2011,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "An unvarnished biography of the Apple co-founder whose obsession with design and engineering reshaped computing and media.",
+      "cover": "steve-jobs.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7092",
+          "barcode": "BC-89070092",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7093",
+          "barcode": "BC-89070093",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7094",
+          "barcode": "BC-89070094",
+          "condition": "fair",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780316548182",
+      "title": "Long Walk to Freedom",
+      "authors": [
+        "Nelson Mandela"
+      ],
+      "category": "World History & Biography",
+      "publisher": "Little, Brown and Company",
+      "publication_year": 1994,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Nelson Mandela’s autobiography chronicling his youth, decades on Robben Island, and the peaceful transition away from apartheid.",
+      "cover": "long-walk-to-freedom.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7095",
+          "barcode": "BC-89070095",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7096",
+          "barcode": "BC-89070096",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780553296983",
+      "title": "The Diary of a Young Girl",
+      "authors": [
+        "Anne Frank"
+      ],
+      "category": "World History & Biography",
+      "publisher": "Bantam Books",
+      "publication_year": 1993,
+      "edition": "Definitive Edition",
+      "language": "English",
+      "description": "Anne Frank’s deeply human wartime diary written in hiding in Amsterdam between 1942 and 1944.",
+      "cover": "diary-of-a-young-girl.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7097",
+          "barcode": "BC-89070097",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7098",
+          "barcode": "BC-89070098",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7099",
+          "barcode": "BC-89070099",
+          "condition": "fair",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780143034759",
+      "title": "Alexander Hamilton",
+      "authors": [
+        "Ron Chernow"
+      ],
+      "category": "World History & Biography",
+      "publisher": "Penguin Classics",
+      "publication_year": 2004,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A comprehensive biography of the self-made immigrant who architected the early American financial and constitutional system.",
+      "cover": "alexander-hamilton.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7100",
+          "barcode": "BC-89070100",
+          "condition": "new",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7101",
+          "barcode": "BC-89070101",
+          "condition": "good",
+          "status": "available",
+          "notes": "World History & Biography Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780441172719",
+      "title": "Dune",
+      "authors": [
+        "Frank Herbert"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "Chilton Books",
+      "publication_year": 1965,
+      "edition": "Deluxe Edition",
+      "language": "English",
+      "description": "On the desert planet Arrakis, young Paul Atreides navigates imperial intrigue, ecology, and prophecy over the universe’s most precious spice.",
+      "cover": "dune.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7102",
+          "barcode": "BC-89070102",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7103",
+          "barcode": "BC-89070103",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7104",
+          "barcode": "BC-89070104",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780553293357",
+      "title": "Foundation",
+      "authors": [
+        "Isaac Asimov"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "Gnome Press",
+      "publication_year": 1951,
+      "edition": "Classic Edition",
+      "language": "English",
+      "description": "Mathematician Hari Seldon uses psychohistory to shorten a coming galactic dark age from thirty millennia to a single thousand years.",
+      "cover": "foundation.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7105",
+          "barcode": "BC-89070105",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7106",
+          "barcode": "BC-89070106",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780441569595",
+      "title": "Neuromancer",
+      "authors": [
+        "William Gibson"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "Ace Books",
+      "publication_year": 1984,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "The pioneering cyberpunk novel that coined cyberspace and follows washed-up console cowboy Case on a perilous digital heist.",
+      "cover": "neuromancer.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7107",
+          "barcode": "BC-89070107",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7108",
+          "barcode": "BC-89070108",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780441478125",
+      "title": "The Left Hand of Darkness",
+      "authors": [
+        "Ursula K. Le Guin"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "Ace Books",
+      "publication_year": 1969,
+      "edition": "50th Anniversary Edition",
+      "language": "English",
+      "description": "An envoy to the ice world Gethen confronts political intrigue and shifting concepts of gender, loyalty, and belonging.",
+      "cover": "left-hand-of-darkness.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7109",
+          "barcode": "BC-89070109",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7110",
+          "barcode": "BC-89070110",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780765382030",
+      "title": "The Three-Body Problem",
+      "authors": [
+        "Liu Cixin"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "Tor Books",
+      "publication_year": 2014,
+      "edition": "Ken Liu Translation",
+      "language": "English",
+      "description": "A secret Cold War radio signal reaches an alien civilization on the brink of collapse, triggering a centuries-long test for humanity.",
+      "cover": "three-body-problem.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7111",
+          "barcode": "BC-89070111",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7112",
+          "barcode": "BC-89070112",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7113",
+          "barcode": "BC-89070113",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780547928227",
+      "title": "The Hobbit",
+      "authors": [
+        "J. R. R. Tolkien"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "George Allen & Unwin",
+      "publication_year": 1937,
+      "edition": "75th Anniversary Edition",
+      "language": "English",
+      "description": "Reluctant homebody Bilbo Baggins joins thirteen dwarves and the wizard Gandalf on a quest to reclaim the Lonely Mountain.",
+      "cover": "the-hobbit.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7114",
+          "barcode": "BC-89070114",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7115",
+          "barcode": "BC-89070115",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7116",
+          "barcode": "BC-89070116",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780547773742",
+      "title": "A Wizard of Earthsea",
+      "authors": [
+        "Ursula K. Le Guin"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "Houghton Mifflin",
+      "publication_year": 1968,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Young mage Ged unleashes a shadow into the archipelago of Earthsea and must sail to the edge of the world to confront it.",
+      "cover": "wizard-of-earthsea.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7117",
+          "barcode": "BC-89070117",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7118",
+          "barcode": "BC-89070118",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781451673319",
+      "title": "Fahrenheit 451",
+      "authors": [
+        "Ray Bradbury"
+      ],
+      "category": "Science Fiction & Fantasy",
+      "publisher": "Ballantine Books",
+      "publication_year": 1953,
+      "edition": "60th Anniversary Edition",
+      "language": "English",
+      "description": "Fireman Guy Montag, tasked with burning outlawed books, begins to question a numbed society obsessed with hollow spectacle.",
+      "cover": "fahrenheit-451.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7119",
+          "barcode": "BC-89070119",
+          "condition": "new",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7120",
+          "barcode": "BC-89070120",
+          "condition": "good",
+          "status": "available",
+          "notes": "Speculative Fiction Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9789715423625",
+      "title": "Smaller and Smaller Circles",
+      "authors": [
+        "F. H. Batacan"
+      ],
+      "category": "Mystery, Thriller & Crime",
+      "publisher": "University of the Philippines Press",
+      "publication_year": 2002,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Two Jesuit forensic investigators pursue a serial killer preying on boys in Payatas, confronting institutional indifference in Manila.",
+      "cover": "smaller-and-smaller-circles.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7121",
+          "barcode": "BC-89070121",
+          "condition": "new",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7122",
+          "barcode": "BC-89070122",
+          "condition": "good",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7123",
+          "barcode": "BC-89070123",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780062693662",
+      "title": "Murder on the Orient Express",
+      "authors": [
+        "Agatha Christie"
+      ],
+      "category": "Mystery, Thriller & Crime",
+      "publisher": "Collins Crime Club",
+      "publication_year": 1934,
+      "edition": "Classic Mystery Edition",
+      "language": "English",
+      "description": "Snowbound aboard a luxury train across Europe, detective Hercule Poirot must unravel a locked-compartment murder with twelve suspects.",
+      "cover": "murder-orient-express.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7124",
+          "barcode": "BC-89070124",
+          "condition": "new",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7125",
+          "barcode": "BC-89070125",
+          "condition": "good",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7126",
+          "barcode": "BC-89070126",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140437867",
+      "title": "The Hound of the Baskervilles",
+      "authors": [
+        "Arthur Conan Doyle"
+      ],
+      "category": "Mystery, Thriller & Crime",
+      "publisher": "Penguin Classics",
+      "publication_year": 2001,
+      "edition": "Annotated Edition",
+      "language": "English",
+      "description": "Sherlock Holmes and Dr. Watson investigate an ancient family curse haunting the misty Dartmoor estate of the Baskervilles.",
+      "cover": "hound-of-baskervilles.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7127",
+          "barcode": "BC-89070127",
+          "condition": "new",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7128",
+          "barcode": "BC-89070128",
+          "condition": "good",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780062073488",
+      "title": "And Then There Were None",
+      "authors": [
+        "Agatha Christie"
+      ],
+      "category": "Mystery, Thriller & Crime",
+      "publisher": "Collins Crime Club",
+      "publication_year": 1939,
+      "edition": "Masterpiece Edition",
+      "language": "English",
+      "description": "Ten strangers summoned to an isolated Devon island are accused of hidden crimes as an unseen host eliminates them one by one.",
+      "cover": "and-then-there-were-none.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7129",
+          "barcode": "BC-89070129",
+          "condition": "new",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7130",
+          "barcode": "BC-89070130",
+          "condition": "good",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780156001311",
+      "title": "The Name of the Rose",
+      "authors": [
+        "Umberto Eco"
+      ],
+      "category": "Mystery, Thriller & Crime",
+      "publisher": "Harcourt",
+      "publication_year": 1983,
+      "edition": "William Weaver Translation",
+      "language": "English",
+      "description": "In 1327, Franciscan friar William of Baskerville investigates a string of eerie deaths inside a labyrinthine Italian monastery library.",
+      "cover": "name-of-the-rose.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7131",
+          "barcode": "BC-89070131",
+          "condition": "new",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7132",
+          "barcode": "BC-89070132",
+          "condition": "good",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780679745587",
+      "title": "In Cold Blood",
+      "authors": [
+        "Truman Capote"
+      ],
+      "category": "Mystery, Thriller & Crime",
+      "publisher": "Vintage Books",
+      "publication_year": 1966,
+      "edition": "1st Vintage Edition",
+      "language": "English",
+      "description": "A chilling nonfiction narrative reconstructing a brutal 1959 Kansas farmhouse murder and its psychological aftermath.",
+      "cover": "in-cold-blood.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7133",
+          "barcode": "BC-89070133",
+          "condition": "new",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7134",
+          "barcode": "BC-89070134",
+          "condition": "good",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780307454546",
+      "title": "The Girl with the Dragon Tattoo",
+      "authors": [
+        "Stieg Larsson"
+      ],
+      "category": "Mystery, Thriller & Crime",
+      "publisher": "Vintage Books",
+      "publication_year": 2008,
+      "edition": "Reg Keeland Translation",
+      "language": "English",
+      "description": "Disgraced journalist Mikael Blomkvist and brilliant hacker Lisbeth Salander uncover decades-old secrets inside a Swedish industrial dynasty.",
+      "cover": "girl-dragon-tattoo.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7135",
+          "barcode": "BC-89070135",
+          "condition": "new",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7136",
+          "barcode": "BC-89070136",
+          "condition": "good",
+          "status": "available",
+          "notes": "Mystery & Crime Reading Bay · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780735211292",
+      "title": "Atomic Habits",
+      "authors": [
+        "James Clear"
+      ],
+      "category": "Psychology & Self-Development",
+      "publisher": "Avery Publishing",
+      "publication_year": 2018,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "An actionable framework showing how tiny 1% behavioral adjustments compound into remarkable personal and professional systems.",
+      "cover": "atomic-habits.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7137",
+          "barcode": "BC-89070137",
+          "condition": "new",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7138",
+          "barcode": "BC-89070138",
+          "condition": "good",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7139",
+          "barcode": "BC-89070139",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780061339202",
+      "title": "Flow: The Psychology of Optimal Experience",
+      "authors": [
+        "Mihaly Csikszentmihalyi"
+      ],
+      "category": "Psychology & Self-Development",
+      "publisher": "HarperCollins",
+      "publication_year": 1990,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Decades of psychological research into the absorbed, joyful state of total concentration where skill meets meaningful challenge.",
+      "cover": "flow-psychology.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7140",
+          "barcode": "BC-89070140",
+          "condition": "new",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7141",
+          "barcode": "BC-89070141",
+          "condition": "good",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780061241895",
+      "title": "Influence: The Psychology of Persuasion",
+      "authors": [
+        "Robert B. Cialdini"
+      ],
+      "category": "Psychology & Self-Development",
+      "publisher": "William Morrow",
+      "publication_year": 2006,
+      "edition": "Revised Edition",
+      "language": "English",
+      "description": "Explains the core principles of persuasion—reciprocity, commitment, social proof, authority, liking, and scarcity.",
+      "cover": "influence-cialdini.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7142",
+          "barcode": "BC-89070142",
+          "condition": "new",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7143",
+          "barcode": "BC-89070143",
+          "condition": "good",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780345472328",
+      "title": "Mindset: The New Psychology of Success",
+      "authors": [
+        "Carol S. Dweck"
+      ],
+      "category": "Psychology & Self-Development",
+      "publisher": "Ballantine Books",
+      "publication_year": 2006,
+      "edition": "Updated Edition",
+      "language": "English",
+      "description": "Explores how adopting a growth mindset rather than a fixed mindset transforms learning, resilience, and achievement.",
+      "cover": "mindset-dweck.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7144",
+          "barcode": "BC-89070144",
+          "condition": "new",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7145",
+          "barcode": "BC-89070145",
+          "condition": "good",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781501111105",
+      "title": "Grit: The Power of Passion and Perseverance",
+      "authors": [
+        "Angela Duckworth"
+      ],
+      "category": "Psychology & Self-Development",
+      "publisher": "Simon & Schuster",
+      "publication_year": 2016,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Psychologist Angela Duckworth demonstrates why sustained effort and long-term stamina often outweigh raw talent.",
+      "cover": "grit-duckworth.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7146",
+          "barcode": "BC-89070146",
+          "condition": "new",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7147",
+          "barcode": "BC-89070147",
+          "condition": "good",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781455586691",
+      "title": "Deep Work: Rules for Focused Success in a Distracted World",
+      "authors": [
+        "Cal Newport"
+      ],
+      "category": "Psychology & Self-Development",
+      "publisher": "Grand Central Publishing",
+      "publication_year": 2016,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Argues for cultivating distraction-free cognitive focus to master hard skills and produce rare, high-value work.",
+      "cover": "deep-work.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7148",
+          "barcode": "BC-89070148",
+          "condition": "new",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7149",
+          "barcode": "BC-89070149",
+          "condition": "good",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7150",
+          "barcode": "BC-89070150",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780812981605",
+      "title": "The Power of Habit",
+      "authors": [
+        "Charles Duhigg"
+      ],
+      "category": "Psychology & Self-Development",
+      "publisher": "Random House",
+      "publication_year": 2012,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Examines the cue-routine-reward habit loop in individuals, companies, and social movements—and how habits can be rewired.",
+      "cover": "power-of-habit.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7151",
+          "barcode": "BC-89070151",
+          "condition": "new",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7152",
+          "barcode": "BC-89070152",
+          "condition": "good",
+          "status": "available",
+          "notes": "Behavioral Sciences Section · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780465050659",
+      "title": "The Design of Everyday Things",
+      "authors": [
+        "Don Norman"
+      ],
+      "category": "Art, Architecture & Design",
+      "publisher": "Basic Books",
+      "publication_year": 2013,
+      "edition": "Revised & Expanded Edition",
+      "language": "English",
+      "description": "The classic primer on human-centered design, affordances, signifiers, conceptual models, and why frustrating objects fail users.",
+      "cover": "design-of-everyday-things.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7153",
+          "barcode": "BC-89070153",
+          "condition": "new",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7154",
+          "barcode": "BC-89070154",
+          "condition": "good",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7155",
+          "barcode": "BC-89070155",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140135152",
+      "title": "Ways of Seeing",
+      "authors": [
+        "John Berger"
+      ],
+      "category": "Art, Architecture & Design",
+      "publisher": "Penguin Classics",
+      "publication_year": 1972,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A sharp visual critique examining how European oil painting, photography, and advertising shape the way we perceive images.",
+      "cover": "ways-of-seeing.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7156",
+          "barcode": "BC-89070156",
+          "condition": "new",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7157",
+          "barcode": "BC-89070157",
+          "condition": "good",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780714832470",
+      "title": "The Story of Art",
+      "authors": [
+        "E. H. Gombrich"
+      ],
+      "category": "Art, Architecture & Design",
+      "publisher": "Phaidon Press",
+      "publication_year": 1995,
+      "edition": "16th Edition",
+      "language": "English",
+      "description": "One of the most celebrated introductions to world art history, guiding readers from cave paintings to modern visual expression.",
+      "cover": "story-of-art.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7158",
+          "barcode": "BC-89070158",
+          "condition": "new",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7159",
+          "barcode": "BC-89070159",
+          "condition": "good",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780195019193",
+      "title": "A Pattern Language: Towns, Buildings, Construction",
+      "authors": [
+        "Christopher Alexander",
+        "Sara Ishikawa"
+      ],
+      "category": "Art, Architecture & Design",
+      "publisher": "Oxford University Press",
+      "publication_year": 1977,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Presents 253 interconnected architectural patterns for designing humane cities, welcoming public squares, and livable rooms.",
+      "cover": "pattern-language.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7160",
+          "barcode": "BC-89070160",
+          "condition": "new",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7161",
+          "barcode": "BC-89070161",
+          "condition": "good",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781568989693",
+      "title": "Thinking with Type",
+      "authors": [
+        "Ellen Lupton"
+      ],
+      "category": "Art, Architecture & Design",
+      "publisher": "Princeton Architectural Press",
+      "publication_year": 2010,
+      "edition": "2nd Revised Edition",
+      "language": "English",
+      "description": "A clear, hands-on visual guide to typography, letterforms, editorial grids, hierarchy, and page rhythm for print and screen.",
+      "cover": "thinking-with-type.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7162",
+          "barcode": "BC-89070162",
+          "condition": "new",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7163",
+          "barcode": "BC-89070163",
+          "condition": "good",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7164",
+          "barcode": "BC-89070164",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780300179354",
+      "title": "Interaction of Color",
+      "authors": [
+        "Josef Albers"
+      ],
+      "category": "Art, Architecture & Design",
+      "publisher": "Yale University Press",
+      "publication_year": 2013,
+      "edition": "50th Anniversary Edition",
+      "language": "English",
+      "description": "Bauhaus master Josef Albers’s landmark exploration of color perception, optical relativity, and visual harmony.",
+      "cover": "interaction-of-color.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7165",
+          "barcode": "BC-89070165",
+          "condition": "new",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7166",
+          "barcode": "BC-89070166",
+          "condition": "good",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780195024029",
+      "title": "The Timeless Way of Building",
+      "authors": [
+        "Christopher Alexander"
+      ],
+      "category": "Art, Architecture & Design",
+      "publisher": "Oxford University Press",
+      "publication_year": 1979,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Philosophical companion to A Pattern Language exploring the living quality that makes vernacular architecture endure.",
+      "cover": "timeless-way-building.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7167",
+          "barcode": "BC-89070167",
+          "condition": "new",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7168",
+          "barcode": "BC-89070168",
+          "condition": "good",
+          "status": "available",
+          "notes": "Art & Architecture Folio Shelf · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9789712358470",
+      "title": "Florante at Laura",
+      "authors": [
+        "Francisco Balagtas"
+      ],
+      "category": "Poetry & Drama",
+      "publisher": "Rex Book Store",
+      "publication_year": 1838,
+      "edition": "Annotated Classic Edition",
+      "language": "Filipino",
+      "description": "The enduring nineteenth-century Tagalog awit set in Albania, blending courtly romance with veiled commentary on colonial tyranny.",
+      "cover": "florante-at-laura.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7169",
+          "barcode": "BC-89070169",
+          "condition": "new",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7170",
+          "barcode": "BC-89070170",
+          "condition": "good",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7171",
+          "barcode": "BC-89070171",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780141396507",
+      "title": "Hamlet",
+      "authors": [
+        "William Shakespeare"
+      ],
+      "category": "Poetry & Drama",
+      "publisher": "Penguin Classics",
+      "publication_year": 2015,
+      "edition": "Updated Edition",
+      "language": "English",
+      "description": "Shakespeare’s towering tragedy of Prince Hamlet, haunted by his father’s ghost and torn between doubt, conscience, and revenge.",
+      "cover": "hamlet.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7172",
+          "barcode": "BC-89070172",
+          "condition": "new",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7173",
+          "barcode": "BC-89070173",
+          "condition": "good",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7174",
+          "barcode": "BC-89070174",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780141396316",
+      "title": "Macbeth",
+      "authors": [
+        "William Shakespeare"
+      ],
+      "category": "Poetry & Drama",
+      "publisher": "Penguin Classics",
+      "publication_year": 2015,
+      "edition": "Updated Edition",
+      "language": "English",
+      "description": "A taut, atmospheric tragedy tracing how vaulting ambition and prophecy unravel a Scottish general and his queen.",
+      "cover": "macbeth.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7175",
+          "barcode": "BC-89070175",
+          "condition": "new",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7176",
+          "barcode": "BC-89070176",
+          "condition": "good",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140268867",
+      "title": "The Odyssey",
+      "authors": [
+        "Homer"
+      ],
+      "category": "Poetry & Drama",
+      "publisher": "Penguin Classics",
+      "publication_year": 1996,
+      "edition": "Robert Fagles Translation",
+      "language": "English",
+      "description": "Homer’s ancient Greek epic chronicling Odysseus’s ten-year voyage home to Ithaca past monsters, sirens, and treacherous seas.",
+      "cover": "the-odyssey.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7177",
+          "barcode": "BC-89070177",
+          "condition": "new",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7178",
+          "barcode": "BC-89070178",
+          "condition": "good",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140421996",
+      "title": "Leaves of Grass",
+      "authors": [
+        "Walt Whitman"
+      ],
+      "category": "Poetry & Drama",
+      "publisher": "Penguin Classics",
+      "publication_year": 2005,
+      "edition": "First Edition Text",
+      "language": "English",
+      "description": "Walt Whitman’s exuberant free-verse celebration of democracy, nature, individuality, and the human spirit.",
+      "cover": "leaves-of-grass.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7179",
+          "barcode": "BC-89070179",
+          "condition": "new",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7180",
+          "barcode": "BC-89070180",
+          "condition": "good",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780571097128",
+      "title": "The Waste Land and Other Poems",
+      "authors": [
+        "T. S. Eliot"
+      ],
+      "category": "Poetry & Drama",
+      "publisher": "Faber & Faber",
+      "publication_year": 1972,
+      "edition": "1st Paperback Edition",
+      "language": "English",
+      "description": "Modernist poetry capturing the fractured voices, myth, and spiritual search of post-World War I Europe.",
+      "cover": "the-waste-land.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7181",
+          "barcode": "BC-89070181",
+          "condition": "new",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7182",
+          "barcode": "BC-89070182",
+          "condition": "good",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780143039969",
+      "title": "Twenty Love Poems and a Song of Despair",
+      "authors": [
+        "Pablo Neruda"
+      ],
+      "category": "Poetry & Drama",
+      "publisher": "Penguin Classics",
+      "publication_year": 2006,
+      "edition": "Bilingual Edition",
+      "language": "Spanish",
+      "description": "Nobel laureate Pablo Neruda’s iconic lyrical collection of longing, sea imagery, and youthful devotion.",
+      "cover": "twenty-love-poems.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7183",
+          "barcode": "BC-89070183",
+          "condition": "new",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7184",
+          "barcode": "BC-89070184",
+          "condition": "good",
+          "status": "available",
+          "notes": "Literature & Performing Arts Alcove · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780805095159",
+      "title": "Being Mortal: Medicine and What Matters in the End",
+      "authors": [
+        "Atul Gawande"
+      ],
+      "category": "Medicine, Health & Biology",
+      "publisher": "Metropolitan Books",
+      "publication_year": 2014,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Surgeon Atul Gawande reflects honestly on aging, serious illness, dignity, and how modern medicine can serve human well-being.",
+      "cover": "being-mortal.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7185",
+          "barcode": "BC-89070185",
+          "condition": "new",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7186",
+          "barcode": "BC-89070186",
+          "condition": "good",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7187",
+          "barcode": "BC-89070187",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780812988406",
+      "title": "When Breath Becomes Air",
+      "authors": [
+        "Paul Kalanithi"
+      ],
+      "category": "Medicine, Health & Biology",
+      "publisher": "Random House",
+      "publication_year": 2016,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A young neurosurgeon facing terminal cancer writes with remarkable clarity about mortality, vocation, and what makes life worth living.",
+      "cover": "when-breath-becomes-air.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7188",
+          "barcode": "BC-89070188",
+          "condition": "new",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7189",
+          "barcode": "BC-89070189",
+          "condition": "good",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7190",
+          "barcode": "BC-89070190",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9781501144318",
+      "title": "Why We Sleep: Unlocking the Power of Sleep and Dreams",
+      "authors": [
+        "Matthew Walker"
+      ],
+      "category": "Medicine, Health & Biology",
+      "publisher": "Simon & Schuster",
+      "publication_year": 2017,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Neuroscientist Matthew Walker explains how sleep shapes memory consolidation, immunity, metabolic health, and emotional balance.",
+      "cover": "why-we-sleep.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7191",
+          "barcode": "BC-89070191",
+          "condition": "new",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7192",
+          "barcode": "BC-89070192",
+          "condition": "good",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781476733500",
+      "title": "The Gene: An Intimate History",
+      "authors": [
+        "Siddhartha Mukherjee"
+      ],
+      "category": "Medicine, Health & Biology",
+      "publisher": "Charles Scribner's Sons",
+      "publication_year": 2016,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "A sweeping narrative of heredity from Mendel’s monastery garden to CRISPR gene editing and bioethics.",
+      "cover": "the-gene.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7193",
+          "barcode": "BC-89070193",
+          "condition": "new",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7194",
+          "barcode": "BC-89070194",
+          "condition": "good",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9781439170915",
+      "title": "The Emperor of All Maladies: A Biography of Cancer",
+      "authors": [
+        "Siddhartha Mukherjee"
+      ],
+      "category": "Medicine, Health & Biology",
+      "publisher": "Charles Scribner's Sons",
+      "publication_year": 2010,
+      "edition": "Pulitzer Edition",
+      "language": "English",
+      "description": "A deeply compassionate historical biography of cancer research, clinical breakthroughs, and the patients at its heart.",
+      "cover": "emperor-of-all-maladies.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7195",
+          "barcode": "BC-89070195",
+          "condition": "new",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7196",
+          "barcode": "BC-89070196",
+          "condition": "good",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780385539302",
+      "title": "The Body: A Guide for Occupants",
+      "authors": [
+        "Bill Bryson"
+      ],
+      "category": "Medicine, Health & Biology",
+      "publisher": "Random House",
+      "publication_year": 2019,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "An illuminating head-to-toe tour of human anatomy, physiology, immune defenses, and the marvels of everyday biology.",
+      "cover": "the-body-bryson.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7197",
+          "barcode": "BC-89070197",
+          "condition": "new",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7198",
+          "barcode": "BC-89070198",
+          "condition": "good",
+          "status": "available",
+          "notes": "Health & Life Sciences Wing · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9789712354830",
+      "title": "The 1987 Constitution of the Republic of the Philippines: A Commentary",
+      "authors": [
+        "Joaquin G. Bernas"
+      ],
+      "category": "Law, Politics & Society",
+      "publisher": "Rex Book Store",
+      "publication_year": 2009,
+      "edition": "4th Edition",
+      "language": "English",
+      "description": "The authoritative Philippine constitutional law commentary analyzing the Bill of Rights, separation of powers, and landmark jurisprudence.",
+      "cover": "philippine-constitution-bernas.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7199",
+          "barcode": "BC-89070199",
+          "condition": "new",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7200",
+          "barcode": "BC-89070200",
+          "condition": "good",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7201",
+          "barcode": "BC-89070201",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140449150",
+      "title": "The Prince",
+      "authors": [
+        "Niccolò Machiavelli"
+      ],
+      "category": "Law, Politics & Society",
+      "publisher": "Penguin Classics",
+      "publication_year": 2003,
+      "edition": "George Bull Translation",
+      "language": "English",
+      "description": "Renaissance Florence’s unsentimental handbook on political realism, statecraft, fortune, and the preservation of authority.",
+      "cover": "the-prince.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7202",
+          "barcode": "BC-89070202",
+          "condition": "new",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7203",
+          "barcode": "BC-89070203",
+          "condition": "good",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7204",
+          "barcode": "BC-89070204",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780140445602",
+      "title": "Democracy in America",
+      "authors": [
+        "Alexis de Tocqueville"
+      ],
+      "category": "Law, Politics & Society",
+      "publisher": "Penguin Classics",
+      "publication_year": 2003,
+      "edition": "Gerald Bevan Translation",
+      "language": "English",
+      "description": "A classic nineteenth-century sociological portrait of civic associations, equality, liberty, and democratic institutions.",
+      "cover": "democracy-in-america.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7205",
+          "barcode": "BC-89070205",
+          "condition": "new",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7206",
+          "barcode": "BC-89070206",
+          "condition": "good",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780156701532",
+      "title": "The Origins of Totalitarianism",
+      "authors": [
+        "Hannah Arendt"
+      ],
+      "category": "Law, Politics & Society",
+      "publisher": "Harcourt",
+      "publication_year": 1973,
+      "edition": "New Edition",
+      "language": "English",
+      "description": "Hannah Arendt’s monumental historical and political investigation into mass propaganda, ideology, and twentieth-century authoritarian regimes.",
+      "cover": "origins-of-totalitarianism.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7207",
+          "barcode": "BC-89070207",
+          "condition": "new",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7208",
+          "barcode": "BC-89070208",
+          "condition": "good",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 2"
+        }
+      ]
+    },
+    {
+      "isbn": "9780307719218",
+      "title": "Why Nations Fail: The Origins of Power, Prosperity, and Poverty",
+      "authors": [
+        "Daron Acemoglu",
+        "James A. Robinson"
+      ],
+      "category": "Law, Politics & Society",
+      "publisher": "Crown Business",
+      "publication_year": 2012,
+      "edition": "1st Edition",
+      "language": "English",
+      "description": "Compares inclusive versus extractive political and economic institutions across history to explain why some nations prosper.",
+      "cover": "why-nations-fail.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7209",
+          "barcode": "BC-89070209",
+          "condition": "new",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7210",
+          "barcode": "BC-89070210",
+          "condition": "good",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 2"
+        },
+        {
+          "accession": "ACC-2026-7211",
+          "barcode": "BC-89070211",
+          "condition": "fair",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 3"
+        }
+      ]
+    },
+    {
+      "isbn": "9780826412768",
+      "title": "Pedagogy of the Oppressed",
+      "authors": [
+        "Paulo Freire"
+      ],
+      "category": "Law, Politics & Society",
+      "publisher": "Continuum Publishing",
+      "publication_year": 2000,
+      "edition": "30th Anniversary Edition",
+      "language": "English",
+      "description": "A transformative philosophy of critical education advocating dialogue, agency, and liberation over passive banking-model schooling.",
+      "cover": "pedagogy-of-the-oppressed.jpg",
+      "copies": [
+        {
+          "accession": "ACC-2026-7212",
+          "barcode": "BC-89070212",
+          "condition": "new",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 1"
+        },
+        {
+          "accession": "ACC-2026-7213",
+          "barcode": "BC-89070213",
+          "condition": "good",
+          "status": "available",
+          "notes": "Law & Social Sciences Reference · Copy 2"
+        }
+      ]
+    }
+  ]
+}

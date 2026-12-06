@@ -1,10 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomMultiSelect from '@/components/ui/CustomMultiSelect.vue';
 import CustomDatePicker from '@/components/ui/CustomDatePicker.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import WavyText from '@/components/ui/WavyText.vue';
+import RegisterView from '@/views/auth/RegisterView.vue';
 
 describe('Custom Overtake Form Controls', () => {
   it('opens CustomSelect menu, filters options, and emits selected value', async () => {
@@ -36,6 +38,60 @@ describe('Custom Overtake Form Controls', () => {
 
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['damaged']);
     expect(wrapper.emitted('change')?.[0]).toEqual(['damaged']);
+  });
+
+  it('positions searchable CustomSelect with fixed coordinates on open and focuses search with preventScroll', async () => {
+    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
+    const options = Array.from({ length: 12 }, (_, idx) => ({
+      value: String(idx + 1),
+      label: `Category ${idx + 1}`,
+    }));
+
+    const wrapper = mount(CustomSelect, {
+      props: {
+        modelValue: '',
+        options,
+        placeholder: 'All Categories',
+      },
+      global: {
+        stubs: { Teleport: true },
+      },
+    });
+
+    await wrapper.find('button[role="combobox"]').trigger('click');
+
+    const listbox = wrapper.find('[role="listbox"]');
+    expect(listbox.exists()).toBe(true);
+    expect(listbox.classes()).toContain('fixed');
+    expect((listbox.element as HTMLElement).style.position).toBe('fixed');
+
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    focusSpy.mockRestore();
+  });
+
+  it('toggles password visibility eye buttons in RegisterView', async () => {
+    const wrapper = mount(RegisterView, {
+      global: {
+        plugins: [createPinia()],
+        stubs: { RouterLink: true },
+      },
+    });
+
+    const passwordInput = wrapper.find('#reg-password');
+    const confirmInput = wrapper.find('#reg-password-confirm');
+    expect(passwordInput.attributes('type')).toBe('password');
+    expect(confirmInput.attributes('type')).toBe('password');
+
+    await wrapper.find('button[aria-label="Show password"]').trigger('click');
+    expect(passwordInput.attributes('type')).toBe('text');
+    expect(wrapper.find('button[aria-label="Hide password"]').exists()).toBe(true);
+
+    await wrapper.find('button[aria-label="Show confirm password"]').trigger('click');
+    expect(confirmInput.attributes('type')).toBe('text');
+    expect(wrapper.find('button[aria-label="Hide confirm password"]').exists()).toBe(true);
+
+    await wrapper.find('button[aria-label="Hide password"]').trigger('click');
+    expect(passwordInput.attributes('type')).toBe('password');
   });
 
   it('toggles multiple tags in CustomMultiSelect', async () => {
