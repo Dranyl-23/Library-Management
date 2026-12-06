@@ -1,15 +1,45 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import CopyLabelPrintModal from '@/components/shared/CopyLabelPrintModal.vue';
 
 const toastStore = useToastStore();
 const copies = ref<any[]>([]);
 const books = ref<any[]>([]);
+const statusFilterOptions = [
+  { value: '', label: 'All Statuses' },
+  { value: 'available', label: 'Available' },
+  { value: 'borrowed', label: 'Borrowed' },
+  { value: 'reserved_hold', label: 'Reserved Hold' },
+  { value: 'maintenance', label: 'Maintenance' },
+  { value: 'lost', label: 'Lost' },
+];
+const conditionFilterOptions = [
+  { value: '', label: 'All Conditions' },
+  { value: 'new', label: 'New' },
+  { value: 'good', label: 'Good' },
+  { value: 'fair', label: 'Fair' },
+  { value: 'damaged', label: 'Damaged' },
+];
+const conditionFormOptions = [
+  { value: 'new', label: 'New' },
+  { value: 'good', label: 'Good' },
+  { value: 'fair', label: 'Fair' },
+  { value: 'damaged', label: 'Damaged' },
+];
+const bookOptions = computed(() =>
+  books.value.map((b) => ({ value: b.id, label: b.title }))
+);
+const copyStatusFormOptions = computed(() => [
+  { value: 'available', label: 'Available' },
+  { value: 'maintenance', label: 'Maintenance' },
+  ...(editingCopy.value ? [{ value: 'lost', label: 'Lost' }] : []),
+]);
 const meta = ref<any>(null);
 const loading = ref(true);
 
@@ -135,21 +165,20 @@ onMounted(() => loadCopies(1));
         class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCopies(1)"
       />
-      <select v-model="filters.status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadCopies(1)">
-        <option value="">All Statuses</option>
-        <option value="available">Available</option>
-        <option value="borrowed">Borrowed</option>
-        <option value="reserved_hold">Reserved Hold</option>
-        <option value="maintenance">Maintenance</option>
-        <option value="lost">Lost</option>
-      </select>
-      <select v-model="filters.condition" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadCopies(1)">
-        <option value="">All Conditions</option>
-        <option value="new">New</option>
-        <option value="good">Good</option>
-        <option value="fair">Fair</option>
-        <option value="damaged">Damaged</option>
-      </select>
+      <CustomSelect
+        v-model="filters.status"
+        :options="statusFilterOptions"
+        aria-label="Filter by copy status"
+        min-width="min-w-[160px]"
+        @change="loadCopies(1)"
+      />
+      <CustomSelect
+        v-model="filters.condition"
+        :options="conditionFilterOptions"
+        aria-label="Filter by physical condition"
+        min-width="min-w-[160px]"
+        @change="loadCopies(1)"
+      />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadCopies(1)">
         Filter
       </button>
@@ -212,10 +241,14 @@ onMounted(() => loadCopies(1));
     >
       <form class="space-y-4" @submit.prevent="saveCopy">
         <div v-if="!editingCopy">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Catalog Title</label>
-          <select v-model="form.book_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <option v-for="b in books" :key="b.id" :value="b.id">{{ b.title }}</option>
-          </select>
+          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Catalog Title</label>
+          <CustomSelect
+            v-model="form.book_id"
+            :options="bookOptions"
+            searchable
+            min-width="w-full"
+            aria-label="Catalog title"
+          />
         </div>
         <div v-if="!editingCopy" class="grid grid-cols-2 gap-3">
           <div>
@@ -231,21 +264,22 @@ onMounted(() => loadCopies(1));
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Physical Condition</label>
-            <select v-model="form.condition" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="new">New</option>
-              <option value="good">Good</option>
-              <option value="fair">Fair</option>
-              <option value="damaged">Damaged</option>
-            </select>
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Physical Condition</label>
+            <CustomSelect
+              v-model="form.condition"
+              :options="conditionFormOptions"
+              min-width="w-full"
+              aria-label="Physical condition"
+            />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Circulation Status</label>
-            <select v-model="form.status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="available">Available</option>
-              <option value="maintenance">Maintenance</option>
-              <option v-if="editingCopy" value="lost">Lost</option>
-            </select>
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Circulation Status</label>
+            <CustomSelect
+              v-model="form.status"
+              :options="copyStatusFormOptions"
+              min-width="w-full"
+              aria-label="Circulation status"
+            />
           </div>
         </div>
         <div>

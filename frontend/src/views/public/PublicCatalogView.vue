@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
+import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import type { Author, Category, PaginationMeta, PublicBook, Publisher } from '@/types/library';
 
 const route = useRoute();
@@ -14,6 +16,28 @@ const meta = ref<PaginationMeta | undefined>();
 const categories = ref<Category[]>([]);
 const authors = ref<Author[]>([]);
 const publishers = ref<Publisher[]>([]);
+
+const categoryOptions = computed(() => [
+  { value: '', label: 'All Categories' },
+  ...categories.value.map((c) => ({ value: String(c.id), label: c.name })),
+]);
+const authorOptions = computed(() => [
+  { value: '', label: 'All Authors' },
+  ...authors.value.map((a) => ({ value: String(a.id), label: a.name })),
+]);
+const publisherOptions = computed(() => [
+  { value: '', label: 'All Publishers' },
+  ...publishers.value.map((p) => ({ value: String(p.id), label: p.name })),
+]);
+const sortByOptions = [
+  { value: 'title', label: 'Title' },
+  { value: 'publication_year', label: 'Publication Year' },
+  { value: 'created_at', label: 'Recently Added' },
+];
+const sortDirOptions = [
+  { value: 'asc', label: 'Asc' },
+  { value: 'desc', label: 'Desc' },
+];
 
 const filters = reactive({
   search: typeof route.query.search === 'string' ? route.query.search : '',
@@ -115,60 +139,62 @@ onMounted(async () => {
           aria-label="Search books"
           class="md:col-span-5 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c] placeholder:text-[#6a6e6e] focus:border-[#0b0b0c] focus:outline-none"
         />
-        <select
-          v-model="filters.category_id"
-          aria-label="Filter by category"
-          class="md:col-span-3 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c]"
-          @change="fetchBooks(1)"
-        >
-          <option value="">All Categories</option>
-          <option v-for="c in categories" :key="c.id" :value="String(c.id)">{{ c.name }}</option>
-        </select>
-        <select
-          v-model="filters.author_id"
-          aria-label="Filter by author"
-          class="md:col-span-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c]"
-          @change="fetchBooks(1)"
-        >
-          <option value="">All Authors</option>
-          <option v-for="a in authors" :key="a.id" :value="String(a.id)">{{ a.name }}</option>
-        </select>
-        <select
-          v-model="filters.publisher_id"
-          aria-label="Filter by publisher"
-          class="md:col-span-2 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-[#0b0b0c]"
-          @change="fetchBooks(1)"
-        >
-          <option value="">All Publishers</option>
-          <option v-for="p in publishers" :key="p.id" :value="String(p.id)">{{ p.name }}</option>
-        </select>
+        <div class="md:col-span-3">
+          <CustomSelect
+            v-model="filters.category_id"
+            :options="categoryOptions"
+            variant="pill"
+            min-width="w-full"
+            aria-label="Filter by category"
+            @change="fetchBooks(1)"
+          />
+        </div>
+        <div class="md:col-span-2">
+          <CustomSelect
+            v-model="filters.author_id"
+            :options="authorOptions"
+            variant="pill"
+            min-width="w-full"
+            aria-label="Filter by author"
+            @change="fetchBooks(1)"
+          />
+        </div>
+        <div class="md:col-span-2">
+          <CustomSelect
+            v-model="filters.publisher_id"
+            :options="publisherOptions"
+            variant="pill"
+            min-width="w-full"
+            aria-label="Filter by publisher"
+            @change="fetchBooks(1)"
+          />
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div class="flex flex-wrap items-center gap-4">
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0b0b0c] cursor-pointer">
-            <input v-model="filters.available_only" type="checkbox" class="rounded border-black/20 accent-[#0b0b0c]" @change="fetchBooks(1)" />
-            <span>Available copies only</span>
-          </label>
+        <div class="flex flex-wrap items-center gap-3">
+          <CustomCheckbox
+            v-model="filters.available_only"
+            label="Available copies only"
+            pill
+            @change="fetchBooks(1)"
+          />
           <div class="flex items-center gap-2 text-xs">
             <span class="text-[#6a6e6e] font-medium">Sort by:</span>
-            <select
+            <CustomSelect
               v-model="filters.sort_by"
-              class="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-medium"
+              :options="sortByOptions"
+              variant="pill"
+              aria-label="Sort field"
               @change="fetchBooks(1)"
-            >
-              <option value="title">Title</option>
-              <option value="publication_year">Publication Year</option>
-              <option value="created_at">Recently Added</option>
-            </select>
-            <select
+            />
+            <CustomSelect
               v-model="filters.sort_dir"
-              class="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-medium"
+              :options="sortDirOptions"
+              variant="pill"
+              aria-label="Sort direction"
               @change="fetchBooks(1)"
-            >
-              <option value="asc">Asc</option>
-              <option value="desc">Desc</option>
-            </select>
+            />
           </div>
         </div>
 

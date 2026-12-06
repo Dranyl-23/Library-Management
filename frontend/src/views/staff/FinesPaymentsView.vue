@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
@@ -7,6 +7,7 @@ import { useSettingsStore } from '@/stores/settings.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const authStore = useAuthStore();
@@ -16,6 +17,31 @@ const { formatCurrency, formatDateTime } = useFormatters();
 
 const fines = ref<any[]>([]);
 const borrowings = ref<any[]>([]);
+const statusFilterOptions = [
+  { value: '', label: 'All Fine Statuses' },
+  { value: 'unpaid', label: 'Unpaid' },
+  { value: 'partially_paid', label: 'Partially Paid' },
+  { value: 'paid', label: 'Paid' },
+  { value: 'waived', label: 'Waived' },
+];
+const borrowingOptions = computed(() =>
+  borrowings.value.map((b) => ({
+    value: b.id,
+    label: `#${b.id} — ${b.member?.full_name}`,
+    sublabel: `${b.copy?.book?.title || 'Book'} / ${b.copy?.accession_number || ''}`,
+  }))
+);
+const fineReasonOptions = [
+  { value: 'damaged', label: 'Damaged Book' },
+  { value: 'lost', label: 'Lost Book' },
+  { value: 'overdue', label: 'Overdue Adjustment' },
+];
+const paymentMethodOptions = [
+  { value: 'cash', label: 'Cash' },
+  { value: 'card', label: 'Card' },
+  { value: 'online', label: 'Online / E-Wallet' },
+  { value: 'bank_transfer', label: 'Bank Transfer' },
+];
 const meta = ref<any>(null);
 const loading = ref(true);
 const filters = reactive({ status: '', page: 1 });
@@ -198,13 +224,14 @@ onMounted(() => loadFines(1));
         <p class="text-sm text-[#6a6e6e]">Audit policy-calculated overdue/damage fines, assess manual fines, collect partial or full payments, and issue receipts.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <select v-model="filters.status" class="rounded-full border border-black/14 bg-white px-4 py-2 text-xs font-semibold" @change="loadFines(1)">
-          <option value="">All Fine Statuses</option>
-          <option value="unpaid">Unpaid</option>
-          <option value="partially_paid">Partially Paid</option>
-          <option value="paid">Paid</option>
-          <option value="waived">Waived</option>
-        </select>
+        <CustomSelect
+          v-model="filters.status"
+          :options="statusFilterOptions"
+          variant="pill"
+          aria-label="Filter by fine status"
+          min-width="min-w-[165px]"
+          @change="loadFines(1)"
+        />
         <button
           v-if="authStore.hasPermission('fines.assess')"
           type="button"
@@ -306,22 +333,25 @@ onMounted(() => loadFines(1));
     <BaseModal :open="assessModalOpen" title="Assess Manual Fine" @close="assessModalOpen = false">
       <form class="space-y-4" @submit.prevent="submitAssessFine">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Borrowing Transaction</label>
-          <select v-model="assessForm.borrowing_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <option v-for="b in borrowings" :key="b.id" :value="b.id">
-              #{{ b.id }} — {{ b.member?.full_name }} ({{ b.copy?.book?.title }} / {{ b.copy?.accession_number }})
-            </option>
-          </select>
+          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Borrowing Transaction</label>
+          <CustomSelect
+            v-model="assessForm.borrowing_id"
+            :options="borrowingOptions"
+            searchable
+            min-width="w-full"
+            aria-label="Borrowing transaction"
+          />
           <p v-if="formErrors.borrowing_id" class="text-xs text-rose-600 mt-1">{{ formErrors.borrowing_id[0] }}</p>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Fine Reason</label>
-            <select v-model="assessForm.reason" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="damaged">Damaged Book</option>
-              <option value="lost">Lost Book</option>
-              <option value="overdue">Overdue Adjustment</option>
-            </select>
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Fine Reason</label>
+            <CustomSelect
+              v-model="assessForm.reason"
+              :options="fineReasonOptions"
+              min-width="w-full"
+              aria-label="Fine reason"
+            />
             <p v-if="formErrors.reason" class="text-xs text-rose-600 mt-1">{{ formErrors.reason[0] }}</p>
           </div>
           <div>
@@ -362,13 +392,13 @@ onMounted(() => loadFines(1));
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Method</label>
-            <select v-model="paymentForm.method" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="cash">Cash</option>
-              <option value="card">Card</option>
-              <option value="online">Online / E-Wallet</option>
-              <option value="bank_transfer">Bank Transfer</option>
-            </select>
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Payment Method</label>
+            <CustomSelect
+              v-model="paymentForm.method"
+              :options="paymentMethodOptions"
+              min-width="w-full"
+              aria-label="Payment method"
+            />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Receipt Reference #</label>

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
+import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import type { Category, PaginationMeta, PurchaseRequest } from '@/types/library';
 
@@ -13,6 +15,17 @@ const { formatCurrency, formatDate } = useFormatters();
 
 const requests = ref<PurchaseRequest[]>([]);
 const categories = ref<Category[]>([]);
+const statusFilterOptions = [
+  { value: '', label: 'All Statuses' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'ordered', label: 'Ordered' },
+  { value: 'received', label: 'Received' },
+  { value: 'rejected', label: 'Rejected' },
+];
+const categoryOptions = computed(() =>
+  categories.value.map((c) => ({ value: String(c.id), label: c.name }))
+);
 const meta = ref<PaginationMeta | null>(null);
 const loading = ref(true);
 
@@ -179,14 +192,13 @@ onMounted(() => loadData(1));
         class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
       />
-      <select v-model="filters.status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadData(1)">
-        <option value="">All Statuses</option>
-        <option value="pending">Pending</option>
-        <option value="approved">Approved</option>
-        <option value="ordered">Ordered</option>
-        <option value="received">Received</option>
-        <option value="rejected">Rejected</option>
-      </select>
+      <CustomSelect
+        v-model="filters.status"
+        :options="statusFilterOptions"
+        aria-label="Filter by request status"
+        min-width="min-w-[160px]"
+        @change="loadData(1)"
+      />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadData(1)">
         Filter
       </button>
@@ -335,16 +347,19 @@ onMounted(() => loadData(1));
           <input v-model="reviewForm.estimated_price" type="number" step="0.01" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
-        <div v-if="reviewAction === 'receive' && !selectedReq.created_book_id" class="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900 cursor-pointer">
-            <input v-model="reviewForm.create_catalog_book" type="checkbox" class="rounded border-slate-300" />
-            <span>Automatically add this title to the active Book Catalog</span>
-          </label>
+        <div v-if="reviewAction === 'receive' && !selectedReq.created_book_id" class="space-y-3 rounded-2xl border border-[#2fa179]/30 bg-[#9efc65]/20 p-3.5">
+          <CustomCheckbox
+            v-model="reviewForm.create_catalog_book"
+            label="Automatically add this title to the active Book Catalog"
+          />
           <div v-if="reviewForm.create_catalog_book">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Catalog Category *</label>
-            <select v-model="reviewForm.category_id" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-              <option v-for="c in categories" :key="c.id" :value="String(c.id)">{{ c.name }}</option>
-            </select>
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Target Catalog Category *</label>
+            <CustomSelect
+              v-model="reviewForm.category_id"
+              :options="categoryOptions"
+              min-width="w-full"
+              aria-label="Target catalog category"
+            />
           </div>
         </div>
 

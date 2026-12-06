@@ -5,6 +5,7 @@ import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import type { MemberSummary } from '@/types/library';
 
@@ -13,6 +14,22 @@ const { formatCurrency, formatDateTime } = useFormatters();
 const members = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
+
+const membershipFilterOptions = [
+  { value: '', label: 'All Statuses' },
+  { value: 'pending', label: 'Pending Approval' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'suspended', label: 'Suspended' },
+  { value: 'expired', label: 'Expired' },
+  { value: 'rejected', label: 'Rejected' },
+];
+const membershipFormOptions = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'suspended', label: 'Suspended' },
+  { value: 'expired', label: 'Expired' },
+];
 
 const filters = reactive({
   search: '',
@@ -186,15 +203,13 @@ onMounted(() => loadMembers(1));
         class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadMembers(1)"
       />
-      <select v-model="filters.membership_status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadMembers(1)">
-        <option value="">All Statuses</option>
-        <option value="pending">Pending Approval</option>
-        <option value="active">Active</option>
-        <option value="inactive">Inactive</option>
-        <option value="suspended">Suspended</option>
-        <option value="expired">Expired</option>
-        <option value="rejected">Rejected</option>
-      </select>
+      <CustomSelect
+        v-model="filters.membership_status"
+        :options="membershipFilterOptions"
+        aria-label="Filter by membership status"
+        min-width="min-w-[175px]"
+        @change="loadMembers(1)"
+      />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadMembers(1)">
         Search
       </button>
@@ -311,13 +326,13 @@ onMounted(() => loadMembers(1));
             <input v-model="form.contact_number" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Membership Status</label>
-            <select v-model="form.membership_status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="suspended">Suspended</option>
-              <option value="expired">Expired</option>
-            </select>
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Membership Status</label>
+            <CustomSelect
+              v-model="form.membership_status"
+              :options="membershipFormOptions"
+              min-width="w-full"
+              aria-label="Membership status"
+            />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Course / Department</label>

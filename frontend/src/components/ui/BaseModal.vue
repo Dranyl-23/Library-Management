@@ -56,7 +56,7 @@ watch(
           ✕
         </button>
       </div>
-      <div class="p-6 max-h-[80vh] overflow-y-auto">
+      <div class="p-6 max-h-[80vh] overflow-y-auto custom-scrollbar">
         <slot />
       </div>
     </div>

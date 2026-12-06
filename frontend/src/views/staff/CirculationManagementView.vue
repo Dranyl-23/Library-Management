@@ -6,6 +6,9 @@ import { useSettingsStore } from '@/stores/settings.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
+import CustomDatePicker from '@/components/ui/CustomDatePicker.vue';
+import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import SearchableSelect, { type SelectOption } from '@/components/shared/SearchableSelect.vue';
 
@@ -16,6 +19,23 @@ const { formatCurrency, formatDateTime } = useFormatters();
 const borrowings = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
+
+const statusFilterOptions = [
+  { value: '', label: 'All Loan Statuses' },
+  { value: 'open', label: 'Open (Active & Overdue)' },
+  { value: 'active', label: 'Active' },
+  { value: 'overdue', label: 'Overdue' },
+  { value: 'returned', label: 'Returned' },
+  { value: 'lost', label: 'Lost' },
+];
+
+const returnConditionOptions = [
+  { value: 'new', label: 'New' },
+  { value: 'good', label: 'Good' },
+  { value: 'fair', label: 'Fair' },
+  { value: 'damaged', label: 'Damaged (moves copy to Maintenance)' },
+  { value: 'lost', label: 'Lost (marks copy Lost)' },
+];
 
 const filters = reactive({
   search: '',
@@ -233,20 +253,33 @@ onMounted(() => loadCirculation(1));
         class="flex-1 min-w-[200px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCirculation(1)"
       />
-      <select v-model="filters.status" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadCirculation(1)">
-        <option value="">All Loan Statuses</option>
-        <option value="open">Open (Active &amp; Overdue)</option>
-        <option value="active">Active</option>
-        <option value="overdue">Overdue</option>
-        <option value="returned">Returned</option>
-        <option value="lost">Lost</option>
-      </select>
-      <input v-model="filters.from" type="date" aria-label="Borrowed from date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-xs" @change="loadCirculation(1)" />
-      <input v-model="filters.to" type="date" aria-label="Borrowed to date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-xs" @change="loadCirculation(1)" />
-      <label class="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-3 py-1.5 text-xs font-medium text-[#0b0b0c] cursor-pointer">
-        <input v-model="filters.overdue_only" type="checkbox" class="accent-[#0b0b0c]" @change="loadCirculation(1)" />
-        Overdue Only
-      </label>
+      <CustomSelect
+        v-model="filters.status"
+        :options="statusFilterOptions"
+        aria-label="Filter by loan status"
+        min-width="min-w-[190px]"
+        @change="loadCirculation(1)"
+      />
+      <CustomDatePicker
+        v-model="filters.from"
+        variant="compact"
+        placeholder="From date"
+        aria-label="Borrowed from date"
+        @change="loadCirculation(1)"
+      />
+      <CustomDatePicker
+        v-model="filters.to"
+        variant="compact"
+        placeholder="To date"
+        aria-label="Borrowed to date"
+        @change="loadCirculation(1)"
+      />
+      <CustomCheckbox
+        v-model="filters.overdue_only"
+        label="Overdue Only"
+        pill
+        @change="loadCirculation(1)"
+      />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadCirculation(1)">
         Search
       </button>
@@ -380,14 +413,16 @@ onMounted(() => loadCirculation(1));
         </div>
 
         <div>
-          <label for="checkout-due-date" class="block text-xs font-semibold text-slate-700 mb-1">
+          <label for="checkout-due-date" class="block text-xs font-semibold text-[#0b0b0c] mb-1">
             Custom Due Date (Optional — defaults to institutional loan period)
           </label>
-          <input
+          <CustomDatePicker
             id="checkout-due-date"
             v-model="checkoutForm.due_date"
-            type="date"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            placeholder="Select custom due date"
+            aria-label="Custom due date"
+            show-due-presets
+            class="w-full"
           />
         </div>
 
@@ -414,14 +449,13 @@ onMounted(() => loadCirculation(1));
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Condition on Return</label>
-          <select v-model="returnForm.condition_on_return" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <option value="new">New</option>
-            <option value="good">Good</option>
-            <option value="fair">Fair</option>
-            <option value="damaged">Damaged (moves copy to Maintenance)</option>
-            <option value="lost">Lost (marks copy Lost)</option>
-          </select>
+          <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Condition on Return</label>
+          <CustomSelect
+            v-model="returnForm.condition_on_return"
+            :options="returnConditionOptions"
+            min-width="w-full"
+            aria-label="Condition on Return"
+          />
         </div>
         <div v-if="returnForm.condition_on_return === 'damaged' || returnForm.condition_on_return === 'lost'">
           <label class="block text-xs font-semibold text-slate-700 mb-1">

@@ -4,6 +4,8 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
+import CustomDatePicker from '@/components/ui/CustomDatePicker.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import type { AuditLog, PaginationMeta } from '@/types/library';
 
@@ -76,6 +78,11 @@ const commonActions = [
   'report.exported',
 ];
 
+const actionOptions = [
+  { value: '', label: 'All Actions' },
+  ...commonActions.map((act) => ({ value: act, label: act })),
+];
+
 function formatJson(data: Record<string, unknown> | null | undefined): string {
   if (!data || Object.keys(data).length === 0) return 'None';
   return JSON.stringify(data, null, 2);
@@ -141,18 +148,22 @@ onMounted(() => loadLogs(1));
       </div>
       <div>
         <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">Action</label>
-        <select v-model="filters.action" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white px-3 py-2 text-sm" @change="loadLogs(1)">
-          <option value="">All Actions</option>
-          <option v-for="act in commonActions" :key="act" :value="act">{{ act }}</option>
-        </select>
+        <CustomSelect
+          v-model="filters.action"
+          :options="actionOptions"
+          searchable
+          aria-label="Filter by audit action"
+          min-width="min-w-[210px]"
+          @change="loadLogs(1)"
+        />
       </div>
       <div>
         <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">From Date</label>
-        <input v-model="filters.from" type="date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" />
+        <CustomDatePicker v-model="filters.from" placeholder="Start date" aria-label="From date" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">To Date</label>
-        <input v-model="filters.to" type="date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" />
+        <CustomDatePicker v-model="filters.to" placeholder="End date" aria-label="To date" />
       </div>
       <div class="flex items-center gap-2">
         <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadLogs(1)">

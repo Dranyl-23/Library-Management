@@ -4,6 +4,7 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import type { AppNotification, PaginationMeta } from '@/types/library';
 
 const toastStore = useToastStore();
@@ -72,10 +73,12 @@ onMounted(() => fetchNotifications(1));
         </p>
       </div>
       <div class="flex items-center gap-3">
-        <label class="inline-flex items-center gap-2 rounded-full bg-white border border-black/10 px-3.5 py-1.5 text-xs font-medium text-[#0b0b0c] cursor-pointer">
-          <input v-model="unreadOnly" type="checkbox" class="rounded border-black/20 accent-[#0b0b0c]" @change="fetchNotifications(1)" />
-          <span>Unread only ({{ unreadCount }})</span>
-        </label>
+        <CustomCheckbox
+          v-model="unreadOnly"
+          :label="`Unread only (${unreadCount})`"
+          pill
+          @change="fetchNotifications(1)"
+        />
         <button
           v-if="unreadCount > 0"
           type="button"

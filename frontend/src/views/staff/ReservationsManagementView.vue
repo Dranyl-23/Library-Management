@@ -5,6 +5,7 @@ import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const toastStore = useToastStore();
@@ -13,6 +14,15 @@ const { formatDateTime } = useFormatters();
 const reservations = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
+const statusFilterOptions = [
+  { value: '', label: 'All Statuses' },
+  { value: 'pending', label: 'Pending Queue' },
+  { value: 'ready_for_pickup', label: 'Ready for Pickup' },
+  { value: 'fulfilled', label: 'Fulfilled' },
+  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'expired', label: 'Expired' },
+];
+
 const filters = reactive({ status: '', page: 1 });
 const cancelTarget = ref<any>(null);
 const cancelling = ref(false);
@@ -70,14 +80,16 @@ onMounted(() => loadReservations(1));
         <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Book Reservations Queue</h2>
         <p class="text-sm text-[#6a6e6e]">Manage title-level reservation queues, pickup expiration holds, and checkout fulfillment.</p>
       </div>
-      <select v-model="filters.status" class="rounded-full border border-black/14 bg-white px-4 py-2 text-xs font-semibold self-start sm:self-auto" @change="loadReservations(1)">
-        <option value="">All Statuses</option>
-        <option value="pending">Pending Queue</option>
-        <option value="ready_for_pickup">Ready for Pickup</option>
-        <option value="fulfilled">Fulfilled</option>
-        <option value="cancelled">Cancelled</option>
-        <option value="expired">Expired</option>
-      </select>
+      <CustomSelect
+        v-model="filters.status"
+        :options="statusFilterOptions"
+        variant="pill"
+        align="right"
+        aria-label="Filter reservations by status"
+        min-width="min-w-[170px]"
+        class="self-start sm:self-auto"
+        @change="loadReservations(1)"
+      />
     </div>
 
     <div class="card-editorial overflow-hidden">

@@ -4,6 +4,8 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
+import CustomDatePicker from '@/components/ui/CustomDatePicker.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import BarChart from '@/components/charts/BarChart.vue';
@@ -14,6 +16,17 @@ const toastStore = useToastStore();
 const { formatCurrency, formatDateTime } = useFormatters();
 const reportType = ref('circulation');
 const exportFormat = ref<'csv' | 'xlsx' | 'pdf'>('csv');
+const reportTypeOptions = [
+  { value: 'circulation', label: 'Circulation History Report' },
+  { value: 'overdue', label: 'Overdue Loans Report' },
+  { value: 'fines', label: 'Fines & Payments Report' },
+  { value: 'inventory', label: 'Physical Inventory Report' },
+];
+const exportFormatOptions = [
+  { value: 'csv', label: 'CSV' },
+  { value: 'xlsx', label: 'Excel (.XLSX)' },
+  { value: 'pdf', label: 'PDF (.PDF)' },
+];
 const rows = ref<any[]>([]);
 const meta = ref<PaginationMeta | null>(null);
 const analytics = ref<AnalyticsSummary | null>(null);
@@ -142,17 +155,21 @@ onMounted(() => {
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <select v-model="reportType" class="rounded-full border border-black/14 bg-white px-4 py-2 text-xs font-semibold" @change="loadReport(1)">
-          <option value="circulation">Circulation History Report</option>
-          <option value="overdue">Overdue Loans Report</option>
-          <option value="fines">Fines &amp; Payments Report</option>
-          <option value="inventory">Physical Inventory Report</option>
-        </select>
-        <select v-model="exportFormat" aria-label="Export format" class="rounded-full border border-black/14 bg-white px-3.5 py-2 text-xs font-semibold uppercase">
-          <option value="csv">CSV</option>
-          <option value="xlsx">Excel (.XLSX)</option>
-          <option value="pdf">PDF (.PDF)</option>
-        </select>
+        <CustomSelect
+          v-model="reportType"
+          :options="reportTypeOptions"
+          variant="pill"
+          aria-label="Report type"
+          min-width="min-w-[215px]"
+          @change="loadReport(1)"
+        />
+        <CustomSelect
+          v-model="exportFormat"
+          :options="exportFormatOptions"
+          variant="pill"
+          aria-label="Export format"
+          min-width="min-w-[130px]"
+        />
         <button
           type="button"
           :disabled="exporting"
@@ -203,11 +220,11 @@ onMounted(() => {
     <div class="card-editorial p-4 flex flex-wrap items-end gap-3">
       <div>
         <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">From Date</label>
-        <input v-model="filters.from" type="date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" />
+        <CustomDatePicker v-model="filters.from" placeholder="Start date" aria-label="Report from date" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-[#6a6e6e] mb-1">To Date</label>
-        <input v-model="filters.to" type="date" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" />
+        <CustomDatePicker v-model="filters.to" placeholder="End date" aria-label="Report to date" />
       </div>
       <div class="flex items-center gap-2">
         <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadReport(1)">

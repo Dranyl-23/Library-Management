@@ -5,6 +5,9 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
+import CustomMultiSelect from '@/components/ui/CustomMultiSelect.vue';
+import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const authStore = useAuthStore();
@@ -80,6 +83,38 @@ const activeRefList = computed(() => {
   if (activeRefTab.value === 'author') return authors.value;
   return publishers.value;
 });
+
+const categoryFilterOptions = computed(() => [
+  { value: '', label: 'All Categories' },
+  ...categories.value.map((c) => ({ value: c.id, label: c.name })),
+]);
+const categoryFormOptions = computed(() =>
+  categories.value.map((c) => ({ value: c.id, label: c.name }))
+);
+const authorFilterOptions = computed(() => [
+  { value: '', label: 'All Authors' },
+  ...authors.value.map((a) => ({ value: a.id, label: a.name })),
+]);
+const authorMultiOptions = computed(() =>
+  authors.value.map((a) => ({ value: a.id, label: a.name }))
+);
+const publisherFilterOptions = computed(() => [
+  { value: '', label: 'All Publishers' },
+  ...publishers.value.map((p) => ({ value: p.id, label: p.name })),
+]);
+const publisherFormOptions = computed(() => [
+  { value: '', label: 'None' },
+  ...publishers.value.map((p) => ({ value: p.id, label: p.name })),
+]);
+const sortByOptions = [
+  { value: 'title', label: 'Title' },
+  { value: 'publication_year', label: 'Year' },
+  { value: 'created_at', label: 'Date Added' },
+];
+const sortDirOptions = [
+  { value: 'asc', label: 'Asc' },
+  { value: 'desc', label: 'Desc' },
+];
 
 async function loadCatalog(page = 1) {
   filters.page = page;
@@ -363,52 +398,58 @@ onMounted(() => loadCatalog(1));
           class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
           @keyup.enter="loadCatalog(1)"
         />
-        <select
+        <CustomSelect
           v-model="filters.category_id"
-          class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm"
+          :options="categoryFilterOptions"
+          aria-label="Filter by category"
+          min-width="min-w-[165px]"
           @change="loadCatalog(1)"
-        >
-          <option value="">All Categories</option>
-          <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </select>
-        <select
+        />
+        <CustomSelect
           v-model="filters.author_id"
-          class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm"
+          :options="authorFilterOptions"
+          aria-label="Filter by author"
+          min-width="min-w-[155px]"
           @change="loadCatalog(1)"
-        >
-          <option value="">All Authors</option>
-          <option v-for="a in authors" :key="a.id" :value="a.id">{{ a.name }}</option>
-        </select>
-        <select
+        />
+        <CustomSelect
           v-model="filters.publisher_id"
-          class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm"
+          :options="publisherFilterOptions"
+          aria-label="Filter by publisher"
+          min-width="min-w-[165px]"
           @change="loadCatalog(1)"
-        >
-          <option value="">All Publishers</option>
-          <option v-for="p in publishers" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
+        />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-4">
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-[#0b0b0c] cursor-pointer">
-            <input v-model="filters.available_only" type="checkbox" class="accent-[#0b0b0c]" @change="loadCatalog(1)" />
-            Available Copies Only
-          </label>
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-[#0b0b0c] cursor-pointer">
-            <input v-model="filters.include_archived" type="checkbox" class="accent-[#0b0b0c]" @change="loadCatalog(1)" />
-            Include Archived Titles
-          </label>
+        <div class="flex flex-wrap items-center gap-3">
+          <CustomCheckbox
+            v-model="filters.available_only"
+            label="Available Copies Only"
+            pill
+            @change="loadCatalog(1)"
+          />
+          <CustomCheckbox
+            v-model="filters.include_archived"
+            label="Include Archived Titles"
+            pill
+            @change="loadCatalog(1)"
+          />
           <div class="flex items-center gap-1.5 text-xs">
             <span class="text-[#6a6e6e]">Sort:</span>
-            <select v-model="filters.sort_by" class="rounded-lg border border-black/14 bg-[#f5f5f5]/50 px-2.5 py-1 text-xs" @change="loadCatalog(1)">
-              <option value="title">Title</option>
-              <option value="publication_year">Year</option>
-              <option value="created_at">Date Added</option>
-            </select>
-            <select v-model="filters.sort_dir" class="rounded-lg border border-black/14 bg-[#f5f5f5]/50 px-2.5 py-1 text-xs" @change="loadCatalog(1)">
-              <option value="asc">Asc</option>
-              <option value="desc">Desc</option>
-            </select>
+            <CustomSelect
+              v-model="filters.sort_by"
+              :options="sortByOptions"
+              variant="compact"
+              aria-label="Sort field"
+              @change="loadCatalog(1)"
+            />
+            <CustomSelect
+              v-model="filters.sort_dir"
+              :options="sortDirOptions"
+              variant="compact"
+              aria-label="Sort direction"
+              @change="loadCatalog(1)"
+            />
           </div>
         </div>
         <button
@@ -539,25 +580,23 @@ onMounted(() => loadCatalog(1));
             <p v-if="bookErrors.isbn" class="text-xs text-rose-600 mt-1">{{ bookErrors.isbn[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-            <select
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Category</label>
+            <CustomSelect
               v-model="bookForm.category_id"
-              required
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="categoryFormOptions"
+              min-width="w-full"
+              aria-label="Book category"
+            />
             <p v-if="bookErrors.category_id" class="text-xs text-rose-600 mt-1">{{ bookErrors.category_id[0] }}</p>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Publisher</label>
-            <select
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Publisher</label>
+            <CustomSelect
               v-model="bookForm.publisher_id"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              <option value="">None</option>
-              <option v-for="p in publishers" :key="p.id" :value="p.id">{{ p.name }}</option>
-            </select>
+              :options="publisherFormOptions"
+              min-width="w-full"
+              aria-label="Book publisher"
+            />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Publication Year</label>
@@ -618,14 +657,13 @@ onMounted(() => loadCatalog(1));
             </div>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Authors</label>
-            <select
+            <label class="block text-xs font-semibold text-[#0b0b0c] mb-1">Authors</label>
+            <CustomMultiSelect
               v-model="bookForm.author_ids"
-              multiple
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm h-24"
-            >
-              <option v-for="a in authors" :key="a.id" :value="a.id">{{ a.name }}</option>
-            </select>
+              :options="authorMultiOptions"
+              placeholder="Select one or more authors..."
+              aria-label="Book authors"
+            />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>

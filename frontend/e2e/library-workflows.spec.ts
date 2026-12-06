@@ -86,7 +86,8 @@ test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
         // Return copy with damaged condition + fine
         const returnBtn = page.getByRole('button', { name: /return copy/i }).first();
         await returnBtn.click();
-        await page.locator('[role="dialog"] select').selectOption('damaged');
+        await page.locator('[role="dialog"]').getByRole('combobox', { name: /condition on return/i }).click();
+        await page.getByRole('option', { name: /damaged/i }).click();
         await page.locator('[role="dialog"] input[type="number"]').fill('75.00');
         await page.getByRole('button', { name: /complete return/i }).click();
         await expect(page.getByText(/return processed/i)).toBeVisible();

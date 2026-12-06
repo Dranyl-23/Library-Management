@@ -1,15 +1,30 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomSelect from '@/components/ui/CustomSelect.vue';
+import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const toastStore = useToastStore();
 const books = ref<any[]>([]);
 const categories = ref<any[]>([]);
 const authors = ref<any[]>([]);
+const categoryOptions = computed(() => [
+  { value: '', label: 'All Categories' },
+  ...categories.value.map((c) => ({ value: c.id, label: c.name })),
+]);
+const authorOptions = computed(() => [
+  { value: '', label: 'All Authors' },
+  ...authors.value.map((a) => ({ value: a.id, label: a.name })),
+]);
+const sortOptions = [
+  { value: 'title', label: 'Sort: Title' },
+  { value: 'publication_year', label: 'Sort: Year' },
+  { value: 'created_at', label: 'Sort: Newest' },
+];
 const meta = ref<any>(null);
 const loading = ref(true);
 
@@ -92,23 +107,33 @@ onMounted(() => loadBooks(1));
         class="flex-1 min-w-[220px] rounded-xl border border-black/14 bg-[#f5f5f5]/50 focus:bg-white focus:border-[#0b0b0c] px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadBooks(1)"
       />
-      <select v-model="filters.category_id" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadBooks(1)">
-        <option value="">All Categories</option>
-        <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-      </select>
-      <select v-model="filters.author_id" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-sm" @change="loadBooks(1)">
-        <option value="">All Authors</option>
-        <option v-for="a in authors" :key="a.id" :value="a.id">{{ a.name }}</option>
-      </select>
-      <select v-model="filters.sort_by" class="rounded-xl border border-black/14 bg-[#f5f5f5]/50 px-3 py-2 text-xs" @change="loadBooks(1)">
-        <option value="title">Sort: Title</option>
-        <option value="publication_year">Sort: Year</option>
-        <option value="created_at">Sort: Newest</option>
-      </select>
-      <label class="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-3 py-1.5 text-xs font-medium text-[#0b0b0c] cursor-pointer">
-        <input v-model="filters.available_only" type="checkbox" class="accent-[#0b0b0c]" @change="loadBooks(1)" />
-        Available Now
-      </label>
+      <CustomSelect
+        v-model="filters.category_id"
+        :options="categoryOptions"
+        aria-label="Filter by category"
+        min-width="min-w-[165px]"
+        @change="loadBooks(1)"
+      />
+      <CustomSelect
+        v-model="filters.author_id"
+        :options="authorOptions"
+        aria-label="Filter by author"
+        min-width="min-w-[155px]"
+        @change="loadBooks(1)"
+      />
+      <CustomSelect
+        v-model="filters.sort_by"
+        :options="sortOptions"
+        variant="compact"
+        aria-label="Sort books"
+        @change="loadBooks(1)"
+      />
+      <CustomCheckbox
+        v-model="filters.available_only"
+        label="Available Now"
+        pill
+        @change="loadBooks(1)"
+      />
       <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadBooks(1)">
         Search
       </button>

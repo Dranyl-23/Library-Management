@@ -4,6 +4,7 @@ import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
+import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
 import type { Permission, Role } from '@/types/library';
 
 const toastStore = useToastStore();
@@ -159,22 +160,21 @@ onMounted(loadMatrix);
             class="rounded-2xl border border-black/[0.06] bg-[#f5f5f5]/80 p-4 space-y-2.5"
           >
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#6a6e6e]">{{ modName }}</div>
-            <label
+            <div
               v-for="perm in perms"
               :key="perm.id"
-              class="flex items-start gap-2 text-xs text-[#0b0b0c] cursor-pointer"
+              class="flex items-start"
             >
-              <input
-                type="checkbox"
-                class="mt-0.5 rounded border-black/20 accent-[#0b0b0c]"
-                :checked="(selectedPermIdsByRole[role.id] || []).includes(perm.id)"
-                @change="togglePermission(role.id, perm.id)"
-              />
-              <span>
-                <strong class="font-medium text-[#0b0b0c] block leading-tight">{{ perm.name }}</strong>
-                <span class="font-mono text-[10px] text-[#6a6e6e]">{{ perm.slug }}</span>
-              </span>
-            </label>
+              <CustomCheckbox
+                :model-value="(selectedPermIdsByRole[role.id] || []).includes(perm.id)"
+                @update:model-value="togglePermission(role.id, perm.id)"
+              >
+                <span>
+                  <strong class="font-medium text-[#0b0b0c] block leading-tight">{{ perm.name }}</strong>
+                  <span class="font-mono text-[10px] text-[#6a6e6e]">{{ perm.slug }}</span>
+                </span>
+              </CustomCheckbox>
+            </div>
           </div>
         </div>
       </div>
