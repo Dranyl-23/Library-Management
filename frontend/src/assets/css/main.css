@@ -270,6 +270,63 @@
   box-shadow: 0 2px 10px rgba(11, 11, 12, 0.025);
 }
 
+/* Signature Overtake Wavy Staggered Character Roll Animation on Hover */
+.wavy-text {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.wavy-text-track {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  padding-block: 0.05em;
+}
+
+.wavy-char-slot {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.25;
+  height: 1.25em;
+}
+
+.wavy-char-top,
+.wavy-char-bottom {
+  display: block;
+  line-height: 1.25;
+  will-change: transform;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--wavy-delay, 0ms);
+}
+
+.wavy-char-bottom {
+  position: absolute;
+  left: 0;
+  top: 105%;
+  width: 100%;
+}
+
+:is(a, button):hover:not(:disabled) .wavy-char-top,
+:is(a, button):focus-visible:not(:disabled) .wavy-char-top {
+  transform: translateY(-115%);
+}
+
+:is(a, button):hover:not(:disabled) .wavy-char-bottom,
+:is(a, button):focus-visible:not(:disabled) .wavy-char-bottom {
+  transform: translateY(-105%);
+}
+
+.wavy-arrow {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(a, button):hover:not(:disabled) .wavy-arrow,
+:is(a, button):focus-visible:not(:disabled) .wavy-arrow {
+  transform: translate(2px, -2px) scale(1.06);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

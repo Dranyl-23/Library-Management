@@ -7,6 +7,7 @@ import StatusBadge from '@/components/ui/StatusBadge.vue';
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue';
 import NotificationBell from '@/components/ui/NotificationBell.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
@@ -167,7 +168,7 @@ async function confirmLogout() {
           @click="requestLogout"
         >
           <AppIcon name="logout" size-class="w-3.5 h-3.5" />
-          <span>Sign Out</span>
+          <WavyText text="Sign Out" />
         </button>
       </div>
     </aside>
@@ -199,7 +200,7 @@ async function confirmLogout() {
             class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#f5f5f5] hover:bg-[#ebebeb] px-3.5 py-1.5 text-xs font-semibold text-[#0b0b0c] transition-colors"
           >
             <AppIcon name="globe" size-class="w-3.5 h-3.5" />
-            <span>Public OPAC</span>
+            <WavyText text="Public OPAC" />
           </RouterLink>
           <NotificationBell />
           <StatusBadge :status="authStore.roleSlug" />

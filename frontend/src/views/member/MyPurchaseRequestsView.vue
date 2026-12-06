@@ -6,6 +6,7 @@ import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import type { PaginationMeta, PurchaseRequest } from '@/types/library';
 
 const toastStore = useToastStore();
@@ -83,7 +84,7 @@ onMounted(() => loadRequests(1));
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="modalOpen = true"
       >
-        + Suggest a Book
+        <WavyText text="+ Suggest a Book" />
       </button>
     </div>
 

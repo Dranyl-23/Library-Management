@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const toastStore = useToastStore();
 
@@ -275,8 +276,8 @@ async function handleResend() {
               :disabled="submitting"
               class="btn-overtake-dark px-6 py-2.5 text-sm"
             >
-              <span>{{ submitting ? 'Submitting Application...' : 'Submit Membership Application' }}</span>
-              <span class="w-6 h-6 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center">
+              <WavyText :text="submitting ? 'Submitting Application...' : 'Submit Membership Application'" />
+              <span class="wavy-arrow w-6 h-6 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center" aria-hidden="true">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
                 </svg>

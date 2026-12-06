@@ -5,6 +5,7 @@ import { useFormatters } from '@/composables/useFormatters';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import DonutChart from '@/components/charts/DonutChart.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import type { AnalyticsSummary } from '@/types/library';
 
 const { formatCurrency } = useFormatters();
@@ -71,7 +72,7 @@ onMounted(loadSummary);
         @click="loadSummary"
       >
         <AppIcon name="dashboard" size-class="w-4 h-4 text-[#122020]" />
-        <span>Refresh Metrics</span>
+        <WavyText text="Refresh Metrics" />
       </button>
     </div>
 

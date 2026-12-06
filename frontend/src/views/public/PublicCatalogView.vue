@@ -5,6 +5,7 @@ import { libraryApi } from '@/services/api/library.api';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import type { Author, Category, PaginationMeta, PublicBook, Publisher } from '@/types/library';
 
 const route = useRoute();
@@ -204,13 +205,13 @@ onMounted(async () => {
             class="btn-overtake-outline px-4 py-2 text-xs"
             @click="resetFilters"
           >
-            Reset
+            <WavyText text="Reset" />
           </button>
           <button
             type="submit"
             class="btn-overtake-dark px-5 py-2 text-xs"
           >
-            Apply Search
+            <WavyText text="Apply Search" />
           </button>
         </div>
       </div>

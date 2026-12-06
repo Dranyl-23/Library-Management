@@ -8,6 +8,7 @@ import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const authStore = useAuthStore();
@@ -238,7 +239,7 @@ onMounted(() => loadFines(1));
           class="btn-overtake-dark px-5 py-2 text-xs"
           @click="openAssessModal"
         >
-          + Assess Manual Fine
+          <WavyText text="+ Assess Manual Fine" />
         </button>
       </div>
     </div>

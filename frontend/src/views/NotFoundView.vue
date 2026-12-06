@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth.store';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const authStore = useAuthStore();
 </script>
@@ -23,13 +24,13 @@ const authStore = useAuthStore();
           to="/"
           class="rounded-full border border-white/20 hover:bg-white/10 text-white px-5 py-2.5 text-xs font-semibold transition-colors"
         >
-          Public Catalog
+          <WavyText text="Public Catalog" />
         </RouterLink>
         <RouterLink
           :to="authStore.isAuthenticated ? authStore.portalHomeRoute : '/login'"
           class="btn-overtake-lime px-6 py-2.5 text-xs"
         >
-          {{ authStore.isAuthenticated ? 'Return to My Portal' : 'Go to Sign In' }}
+          <WavyText :text="authStore.isAuthenticated ? 'Return to My Portal' : 'Go to Sign In'" />
         </RouterLink>
       </div>
     </div>

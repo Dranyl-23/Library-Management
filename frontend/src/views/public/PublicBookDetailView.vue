@@ -5,6 +5,7 @@ import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import type { PublicBook } from '@/types/library';
 
 const route = useRoute();
@@ -168,15 +169,15 @@ onMounted(fetchBook);
               class="btn-overtake-dark pl-6 pr-2.5 py-2.5 text-sm"
               @click="handleMemberReserve"
             >
-              <span>{{ reserving ? 'Placing Reservation...' : 'Reserve This Title' }}</span>
-              <span class="w-7 h-7 rounded-full bg-[#9efc65] text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold">&#8599;</span>
+              <WavyText :text="reserving ? 'Placing Reservation...' : 'Reserve This Title'" />
+              <span class="wavy-arrow w-7 h-7 rounded-full bg-[#9efc65] text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </button>
             <RouterLink
               v-else-if="authStore.isAuthenticated"
               :to="authStore.portalHomeRoute"
               class="btn-overtake-dark px-6 py-3 text-sm"
             >
-              Manage in Staff Portal
+              <WavyText text="Manage in Staff Portal" />
             </RouterLink>
             <template v-else>
               <button
@@ -184,11 +185,11 @@ onMounted(fetchBook);
                 class="btn-overtake-dark pl-6 pr-2.5 py-2.5 text-sm"
                 @click="goSignInToReserve"
               >
-                <span>Sign In to Reserve</span>
-                <span class="w-7 h-7 rounded-full bg-[#9efc65] text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold">&#8599;</span>
+                <WavyText text="Sign In to Reserve" />
+                <span class="wavy-arrow w-7 h-7 rounded-full bg-[#9efc65] text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
               </button>
               <RouterLink to="/register" class="btn-overtake-outline px-5 py-3 text-sm">
-                Apply for Membership
+                <WavyText text="Apply for Membership" />
               </RouterLink>
             </template>
           </div>

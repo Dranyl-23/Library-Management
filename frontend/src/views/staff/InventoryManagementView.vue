@@ -5,6 +5,7 @@ import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import CopyLabelPrintModal from '@/components/shared/CopyLabelPrintModal.vue';
 
@@ -152,7 +153,7 @@ onMounted(() => loadCopies(1));
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openRegister"
       >
-        + Register Physical Copy
+        <WavyText text="+ Register Physical Copy" />
       </button>
     </div>
 

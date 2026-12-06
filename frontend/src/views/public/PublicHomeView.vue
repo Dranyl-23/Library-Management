@@ -6,6 +6,7 @@ import { useSettingsStore } from '@/stores/settings.store';
 import { useAuthStore } from '@/stores/auth.store';
 import { useFormatters } from '@/composables/useFormatters';
 import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
+import WavyText from '@/components/ui/WavyText.vue';
 import type { Category, PublicBook } from '@/types/library';
 
 const router = useRouter();
@@ -92,8 +93,8 @@ onMounted(async () => {
               type="submit"
               class="btn-overtake-dark pl-5 pr-2 py-2 text-xs shrink-0"
             >
-              <span>Search Catalog</span>
-              <span class="w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
+              <WavyText text="Search Catalog" />
+              <span class="wavy-arrow w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </button>
           </form>
         </div>
@@ -123,7 +124,7 @@ onMounted(async () => {
                 to="/policies"
                 class="rounded-full bg-white/18 hover:bg-white/28 backdrop-blur-md border border-white/25 px-4 py-1.5 text-xs font-semibold text-white transition-colors"
               >
-                Hours &amp; Rules &rarr;
+                <WavyText text="Hours & Rules →" />
               </RouterLink>
             </div>
           </div>
@@ -192,7 +193,7 @@ onMounted(async () => {
           <h2 class="font-display text-3xl sm:text-4xl font-medium text-[#0b0b0c]">Browse by Subject Category</h2>
         </div>
         <RouterLink to="/catalog" class="btn-overtake-outline px-4 py-2 text-xs self-start sm:self-auto">
-          View All Titles &rarr;
+          <WavyText text="View All Titles →" />
         </RouterLink>
       </div>
 
@@ -235,8 +236,8 @@ onMounted(async () => {
           <h2 class="font-display text-3xl sm:text-4xl font-medium text-[#0b0b0c]">Recent Additions to the Collection</h2>
         </div>
         <RouterLink to="/catalog?sort_by=created_at&sort_dir=desc" class="btn-overtake-dark pl-5 pr-2 py-2 text-xs self-start sm:self-auto">
-          <span>Explore Catalog</span>
-          <span class="w-6 h-6 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-[11px] font-bold">&#8599;</span>
+          <WavyText text="Explore Catalog" />
+          <span class="wavy-arrow w-6 h-6 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-[11px] font-bold" aria-hidden="true">&#8599;</span>
         </RouterLink>
       </div>
 
@@ -312,20 +313,20 @@ onMounted(async () => {
                 :to="authStore.portalHomeRoute"
                 class="btn-overtake-lime px-5 py-2.5 text-xs"
               >
-                Open My Portal &rarr;
+                <WavyText text="Open My Portal →" />
               </RouterLink>
               <RouterLink
                 v-else
                 to="/register"
                 class="btn-overtake-lime px-5 py-2.5 text-xs"
               >
-                Apply for Membership &rarr;
+                <WavyText text="Apply for Membership →" />
               </RouterLink>
               <RouterLink
                 to="/policies"
                 class="rounded-full border border-white/20 hover:bg-white/10 px-5 py-2.5 text-xs font-semibold text-white transition-colors"
               >
-                Read Full Policies
+                <WavyText text="Read Full Policies" />
               </RouterLink>
             </div>
           </div>

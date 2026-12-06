@@ -9,6 +9,7 @@ import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomDatePicker from '@/components/ui/CustomDatePicker.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import SearchableSelect, { type SelectOption } from '@/components/shared/SearchableSelect.vue';
 
@@ -241,7 +242,7 @@ onMounted(() => loadCirculation(1));
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCheckout"
       >
-        + Checkout Physical Copy
+        <WavyText text="+ Checkout Physical Copy" />
       </button>
     </div>
 

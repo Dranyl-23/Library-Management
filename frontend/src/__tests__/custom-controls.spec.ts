@@ -4,6 +4,7 @@ import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomMultiSelect from '@/components/ui/CustomMultiSelect.vue';
 import CustomDatePicker from '@/components/ui/CustomDatePicker.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 
 describe('Custom Overtake Form Controls', () => {
   it('opens CustomSelect menu, filters options, and emits selected value', async () => {
@@ -98,5 +99,19 @@ describe('Custom Overtake Form Controls', () => {
 
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([true]);
     expect(wrapper.emitted('change')?.[0]).toEqual([true]);
+  });
+
+  it('splits characters with staggered wave delays in WavyText while keeping accessible label intact', () => {
+    const wrapper = mount(WavyText, {
+      props: {
+        text: 'Sign In',
+        staggerMs: 20,
+      },
+    });
+
+    expect(wrapper.find('.sr-only').text()).toBe('Sign In');
+    const slots = wrapper.findAll('.wavy-char-slot');
+    expect(slots.length).toBe(7);
+    expect(slots[2].attributes('style')).toContain('--wavy-delay: 40ms');
   });
 });

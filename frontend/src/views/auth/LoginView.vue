@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { libraryApi } from '@/services/api/library.api';
 import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
@@ -77,10 +78,10 @@ async function resendVerificationEmail() {
 
       <div class="flex items-center gap-2">
         <RouterLink to="/catalog" class="btn-overtake-outline px-4 py-2 text-xs">
-          Public Catalog
+          <WavyText text="Public Catalog" />
         </RouterLink>
         <RouterLink to="/register" class="btn-overtake-lime px-4 py-2 text-xs hidden sm:inline-flex">
-          Join Library
+          <WavyText text="Join Library" />
         </RouterLink>
       </div>
     </header>
@@ -307,8 +308,10 @@ async function resendVerificationEmail() {
                 :disabled="authStore.loading"
                 class="btn-overtake-dark w-full py-3 pl-6 pr-2.5 text-sm justify-between"
               >
-                <span class="mx-auto pl-6">{{ authStore.loading ? 'Signing in...' : 'Sign In' }}</span>
-                <span class="w-8 h-8 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center shrink-0">
+                <span class="mx-auto pl-6">
+                  <WavyText :text="authStore.loading ? 'Signing in...' : 'Sign In'" />
+                </span>
+                <span class="wavy-arrow w-8 h-8 rounded-full bg-[#9efc65] text-[#0b0b0c] flex items-center justify-center shrink-0" aria-hidden="true">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
                   </svg>

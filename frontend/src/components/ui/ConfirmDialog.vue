@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -63,7 +64,7 @@ watch(
             class="btn-overtake-outline px-4 py-2 text-xs disabled:opacity-50"
             @click="emit('cancel')"
           >
-            {{ cancelLabel }}
+            <WavyText :text="cancelLabel" />
           </button>
           <button
             type="button"
@@ -76,7 +77,7 @@ watch(
             "
             @click="emit('confirm')"
           >
-            {{ loading ? 'Processing...' : confirmLabel }}
+            <WavyText :text="loading ? 'Processing...' : confirmLabel" />
           </button>
         </div>
       </div>

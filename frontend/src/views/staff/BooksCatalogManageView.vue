@@ -8,6 +8,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomMultiSelect from '@/components/ui/CustomMultiSelect.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 
 const authStore = useAuthStore();
@@ -376,14 +377,14 @@ onMounted(() => loadCatalog(1));
           class="btn-overtake-outline px-4 py-2 text-xs"
           @click="openRefManager('category')"
         >
-          Manage Categories / Authors / Publishers
+          <WavyText text="Manage Categories / Authors / Publishers" />
         </button>
         <button
           type="button"
           class="btn-overtake-dark px-5 py-2 text-xs"
           @click="openCreateBook"
         >
-          + New Book Title
+          <WavyText text="+ New Book Title" />
         </button>
       </div>
     </div>

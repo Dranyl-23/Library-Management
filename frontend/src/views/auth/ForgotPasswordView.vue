@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const email = ref('');
 const submitting = ref(false);
@@ -82,7 +83,7 @@ async function handleSubmit() {
           :disabled="submitting"
           class="btn-overtake-dark w-full py-3 text-sm"
         >
-          {{ submitting ? 'Sending Reset Link...' : 'Send Password Reset Link' }}
+          <WavyText :text="submitting ? 'Sending Reset Link...' : 'Send Password Reset Link'" />
         </button>
       </form>
 

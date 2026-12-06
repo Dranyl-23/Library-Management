@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -128,7 +129,7 @@ async function handleSubmit() {
           :disabled="submitting"
           class="btn-overtake-dark w-full py-3 text-sm"
         >
-          {{ submitting ? 'Resetting Password...' : 'Reset Password' }}
+          <WavyText :text="submitting ? 'Resetting Password...' : 'Reset Password'" />
         </button>
       </form>
 

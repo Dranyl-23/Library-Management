@@ -6,6 +6,7 @@ import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import PaginationBar from '@/components/shared/PaginationBar.vue';
 import type { MemberSummary } from '@/types/library';
 
@@ -191,7 +192,7 @@ onMounted(() => loadMembers(1));
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCreate"
       >
-        + Register New Member
+        <WavyText text="+ Register New Member" />
       </button>
     </div>
 

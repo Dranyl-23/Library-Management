@@ -5,6 +5,7 @@ import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import CustomCheckbox from '@/components/ui/CustomCheckbox.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 import type { Permission, Role } from '@/types/library';
 
 const toastStore = useToastStore();
@@ -120,7 +121,7 @@ onMounted(loadMatrix);
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="createModalOpen = true"
       >
-        + Create Custom Role
+        <WavyText text="+ Create Custom Role" />
       </button>
     </div>
 

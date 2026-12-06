@@ -2,6 +2,7 @@
 import { onMounted } from 'vue';
 import { useSettingsStore } from '@/stores/settings.store';
 import { useFormatters } from '@/composables/useFormatters';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const settingsStore = useSettingsStore();
 const { formatCurrency } = useFormatters();
@@ -106,7 +107,7 @@ onMounted(() => {
         </p>
         <div class="pt-3">
           <RouterLink to="/register" class="btn-overtake-lime px-5 py-2.5 text-xs">
-            Apply for Membership Online &rarr;
+            <WavyText text="Apply for Membership Online →" />
           </RouterLink>
         </div>
       </div>

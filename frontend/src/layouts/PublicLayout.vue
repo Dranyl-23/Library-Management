@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { useSettingsStore } from '@/stores/settings.store';
 import AppIcon from '@/components/ui/AppIcon.vue';
+import WavyText from '@/components/ui/WavyText.vue';
 
 const authStore = useAuthStore();
 const settingsStore = useSettingsStore();
@@ -76,8 +77,8 @@ onMounted(() => {
               :to="authStore.portalHomeRoute"
               class="btn-overtake-dark pl-5 pr-2 py-2 text-xs"
             >
-              <span>Go to My Portal</span>
-              <span class="w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
+              <WavyText text="Go to My Portal" />
+              <span class="wavy-arrow w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
           </template>
           <template v-else>
@@ -85,14 +86,14 @@ onMounted(() => {
               to="/register"
               class="btn-overtake-outline px-4 py-2.5 text-xs"
             >
-              Apply for Membership
+              <WavyText text="Apply for Membership" />
             </RouterLink>
             <RouterLink
               to="/login"
               class="btn-overtake-dark pl-5 pr-2 py-2 text-xs"
             >
-              <span>Sign In</span>
-              <span class="w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
+              <WavyText text="Sign In" />
+              <span class="wavy-arrow w-7 h-7 rounded-full bg-white text-[#0b0b0c] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
           </template>
         </div>
@@ -173,15 +174,15 @@ onMounted(() => {
               to="/catalog"
               class="btn-overtake-lime pl-6 pr-2.5 py-2.5 text-sm -rotate-2 hover:rotate-0"
             >
-              <span>Browse Full Catalog</span>
-              <span class="w-8 h-8 rounded-full bg-[#0b0b0c] text-[#9efc65] inline-flex items-center justify-center text-xs font-bold">&#8599;</span>
+              <WavyText text="Browse Full Catalog" />
+              <span class="wavy-arrow w-8 h-8 rounded-full bg-[#0b0b0c] text-[#9efc65] inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
             <RouterLink
               v-if="!authStore.isAuthenticated"
               to="/register"
               class="rounded-full border border-white/20 hover:bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors"
             >
-              Apply for Membership
+              <WavyText text="Apply for Membership" />
             </RouterLink>
           </div>
         </div>
