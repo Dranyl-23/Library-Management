@@ -11,13 +11,16 @@ use App\Enums\ReservationStatus;
 use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Borrowing;
+use App\Models\Category;
 use App\Models\Fine;
 use App\Models\Member;
 use App\Models\Payment;
 use App\Models\Reservation;
+use App\Models\ReturnRecord;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class ReportService
 {
@@ -90,6 +93,139 @@ class ReportService
                     '.',
                     ''
                 ),
+            ],
+        ];
+    }
+
+    /**
+     * Generate cross-database-compatible analytics series for dashboard & report charts.
+     *
+     * @return array<string, mixed>
+     */
+    public function analyticsSummary(int $months = 6): array
+    {
+        $months = min(max($months, 3), 12);
+        $start = now()->startOfMonth()->subMonths($months - 1);
+
+        $monthKeys = [];
+        for ($i = 0; $i < $months; $i++) {
+            $dt = $start->copy()->addMonths($i);
+            $monthKeys[$dt->format('Y-m')] = [
+                'month' => $dt->format('Y-m'),
+                'label' => $dt->format('M Y'),
+                'borrowings' => 0,
+                'returns' => 0,
+                'collections' => 0.0,
+            ];
+        }
+
+        $recentBorrowings = Borrowing::query()
+            ->where('borrow_date', '>=', $start)
+            ->get(['id', 'borrow_date']);
+
+        foreach ($recentBorrowings as $borrowing) {
+            $key = $borrowing->borrow_date?->format('Y-m');
+            if ($key && isset($monthKeys[$key])) {
+                $monthKeys[$key]['borrowings']++;
+            }
+        }
+
+        $recentReturns = ReturnRecord::query()
+            ->where('return_date', '>=', $start)
+            ->get(['id', 'return_date']);
+
+        foreach ($recentReturns as $ret) {
+            $key = $ret->return_date?->format('Y-m');
+            if ($key && isset($monthKeys[$key])) {
+                $monthKeys[$key]['returns']++;
+            }
+        }
+
+        $recentPayments = Payment::query()
+            ->where('status', PaymentStatus::Completed)
+            ->where('paid_at', '>=', $start)
+            ->get(['id', 'amount', 'paid_at']);
+
+        foreach ($recentPayments as $payment) {
+            $key = $payment->paid_at?->format('Y-m');
+            if ($key && isset($monthKeys[$key])) {
+                $monthKeys[$key]['collections'] = round($monthKeys[$key]['collections'] + (float) $payment->amount, 2);
+            }
+        }
+
+        $topBorrowedBooks = Borrowing::query()
+            ->join('book_copies', 'borrowings.copy_id', '=', 'book_copies.id')
+            ->join('books', 'book_copies.book_id', '=', 'books.id')
+            ->select('books.id as book_id', 'books.title', DB::raw('COUNT(borrowings.id) as borrowings_count'))
+            ->groupBy('books.id', 'books.title')
+            ->orderByDesc('borrowings_count')
+            ->limit(6)
+            ->get()
+            ->map(fn ($row): array => [
+                'book_id' => (int) $row->book_id,
+                'title' => (string) $row->title,
+                'borrowings_count' => (int) $row->borrowings_count,
+            ])
+            ->values()
+            ->all();
+
+        $inventoryCounts = BookCopy::query()
+            ->select('status', DB::raw('COUNT(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->all();
+
+        $inventoryByStatus = [];
+        foreach (CopyStatus::cases() as $statusCase) {
+            $inventoryByStatus[] = [
+                'status' => $statusCase->value,
+                'label' => ucwords(str_replace('_', ' ', $statusCase->value)),
+                'count' => (int) ($inventoryCounts[$statusCase->value] ?? 0),
+            ];
+        }
+
+        $booksByCategory = Category::query()
+            ->withCount(['books as active_books_count' => fn (Builder $q) => $q->active()])
+            ->orderByDesc('active_books_count')
+            ->limit(8)
+            ->get()
+            ->map(fn (Category $cat): array => [
+                'category_id' => $cat->id,
+                'name' => $cat->name,
+                'books_count' => (int) $cat->active_books_count,
+            ])
+            ->values()
+            ->all();
+
+        $outstandingCents = Fine::query()
+            ->whereIn('status', [FineStatus::Unpaid, FineStatus::PartiallyPaid])
+            ->with('payments')
+            ->get()
+            ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
+
+        $collectedTotal = number_format(
+            (float) Payment::where('status', PaymentStatus::Completed)->sum('amount'),
+            2,
+            '.',
+            ''
+        );
+
+        $waivedTotal = number_format(
+            (float) Fine::where('status', FineStatus::Waived)->sum('amount'),
+            2,
+            '.',
+            ''
+        );
+
+        return [
+            'monthly_trends' => array_values($monthKeys),
+            'top_borrowed_books' => $topBorrowedBooks,
+            'inventory_by_status' => $inventoryByStatus,
+            'books_by_category' => $booksByCategory,
+            'finance_breakdown' => [
+                'collected_total' => $collectedTotal,
+                'outstanding_total' => number_format($outstandingCents / 100, 2, '.', ''),
+                'waived_total' => $waivedTotal,
             ],
         ];
     }

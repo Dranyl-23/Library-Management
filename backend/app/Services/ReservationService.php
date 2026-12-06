@@ -12,6 +12,7 @@ use App\Models\Borrowing;
 use App\Models\Member;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Notifications\ReservationHoldExpiringNotification;
 use App\Notifications\ReservationReadyForPickupNotification;
 use Illuminate\Support\Facades\DB;
 
@@ -259,6 +260,34 @@ class ReservationService
         }
 
         return $count;
+    }
+
+    public function sendHoldExpiringReminders(int $withinHours = 12): int
+    {
+        $now = now();
+        $horizon = $now->copy()->addHours($withinHours);
+
+        $expiringHolds = Reservation::query()
+            ->with(['member.user', 'book'])
+            ->where('status', ReservationStatus::ReadyForPickup)
+            ->whereNull('expiry_reminded_at')
+            ->whereNotNull('expires_at')
+            ->whereBetween('expires_at', [$now, $horizon])
+            ->get();
+
+        if ($expiringHolds->isEmpty()) {
+            return 0;
+        }
+
+        Reservation::query()
+            ->whereIn('id', $expiringHolds->pluck('id'))
+            ->update(['expiry_reminded_at' => $now]);
+
+        foreach ($expiringHolds as $reservation) {
+            $reservation->member?->user?->notify(new ReservationHoldExpiringNotification($reservation));
+        }
+
+        return $expiringHolds->count();
     }
 
     private function releaseOrReassignHeldCopy(int $copyId, int $bookId): void

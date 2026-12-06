@@ -6,8 +6,11 @@ use App\Enums\CopyStatus;
 use App\Exceptions\DomainException;
 use App\Models\Book;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CatalogService
 {
@@ -101,6 +104,91 @@ class CatalogService
             $this->auditLogService->record(
                 actor: $actor,
                 action: 'book.archived',
+                subjectType: Book::class,
+                subjectId: $book->id,
+                before: $before,
+                after: $book->fresh()?->toArray(),
+            );
+
+            return $book->load(['category', 'publisher', 'authors'])->loadCount(['copies as total_copies_count', 'availableCopies as available_copies_count']);
+        });
+    }
+
+    public function restoreBook(Book $book, ?User $actor = null): Book
+    {
+        return DB::transaction(function () use ($book, $actor): Book {
+            if ($book->archived_at === null) {
+                throw new DomainException(
+                    message: 'This book title is already active and not archived.',
+                    errorCode: 'BOOK_NOT_ARCHIVED',
+                    statusCode: 409,
+                );
+            }
+
+            $before = $book->toArray();
+            $book->update(['archived_at' => null]);
+
+            $book->copies()
+                ->where('status', CopyStatus::Archived)
+                ->update(['status' => CopyStatus::Available]);
+
+            $this->auditLogService->record(
+                actor: $actor,
+                action: 'book.restored',
+                subjectType: Book::class,
+                subjectId: $book->id,
+                before: $before,
+                after: $book->fresh()?->toArray(),
+            );
+
+            return $book->load(['category', 'publisher', 'authors'])->loadCount(['copies as total_copies_count', 'availableCopies as available_copies_count']);
+        });
+    }
+
+    public function uploadCover(Book $book, UploadedFile $file, ?User $actor = null): Book
+    {
+        return DB::transaction(function () use ($book, $file, $actor): Book {
+            $before = $book->toArray();
+            $oldPath = $book->cover_image_path;
+
+            $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+            $filename = sprintf('book-%d-%s.%s', $book->id, Str::uuid()->toString(), $extension);
+            $path = $file->storeAs('book-covers', $filename, 'public');
+
+            $book->update(['cover_image_path' => $path]);
+
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+
+            $this->auditLogService->record(
+                actor: $actor,
+                action: 'book.cover_updated',
+                subjectType: Book::class,
+                subjectId: $book->id,
+                before: $before,
+                after: $book->fresh()?->toArray(),
+            );
+
+            return $book->load(['category', 'publisher', 'authors'])->loadCount(['copies as total_copies_count', 'availableCopies as available_copies_count']);
+        });
+    }
+
+    public function removeCover(Book $book, ?User $actor = null): Book
+    {
+        return DB::transaction(function () use ($book, $actor): Book {
+            $before = $book->toArray();
+            $oldPath = $book->cover_image_path;
+
+            $book->update(['cover_image_path' => null]);
+
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+
+            $this->auditLogService->record(
+                actor: $actor,
+                action: 'book.cover_removed',
                 subjectType: Book::class,
                 subjectId: $book->id,
                 before: $before,

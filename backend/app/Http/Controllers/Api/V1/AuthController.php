@@ -44,6 +44,27 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if ($user->status === UserStatus::Pending) {
+            $this->auditLogService->record(
+                actor: $user,
+                action: 'auth.login_blocked_pending',
+                subjectType: User::class,
+                subjectId: $user->id,
+            );
+
+            if ($user->email_verified_at === null) {
+                return response()->json([
+                    'message' => 'Please verify your email address first. After verification, a librarian will approve your account.',
+                    'error_code' => 'EMAIL_UNVERIFIED',
+                ], 403);
+            }
+
+            return response()->json([
+                'message' => 'Your email is verified, and your library membership is pending librarian approval.',
+                'error_code' => 'ACCOUNT_PENDING_APPROVAL',
+            ], 403);
+        }
+
         if ($user->status !== UserStatus::Active) {
             $this->auditLogService->record(
                 actor: $user,
@@ -52,16 +73,31 @@ class AuthController extends Controller
                 subjectId: $user->id,
             );
 
+            if ($user->isMember() && $user->member?->membership_status === MembershipStatus::Rejected) {
+                return response()->json([
+                    'message' => 'Your library membership application was declined. Please contact the circulation desk.',
+                    'error_code' => 'MEMBERSHIP_REJECTED',
+                ], 403);
+            }
+
             return response()->json([
                 'message' => 'Your account is inactive or suspended. Please contact the library administrator.',
                 'error_code' => 'ACCOUNT_INACTIVE',
             ], 403);
         }
 
-        if ($user->isMember() && $user->member && in_array($user->member->membership_status, [MembershipStatus::Inactive, MembershipStatus::Suspended], true)) {
+        if ($user->isMember() && $user->member && in_array($user->member->membership_status, [MembershipStatus::Pending, MembershipStatus::Inactive, MembershipStatus::Suspended, MembershipStatus::Rejected], true)) {
+            $errorCode = match ($user->member->membership_status) {
+                MembershipStatus::Pending => 'ACCOUNT_PENDING_APPROVAL',
+                MembershipStatus::Rejected => 'MEMBERSHIP_REJECTED',
+                default => 'MEMBERSHIP_INACTIVE',
+            };
+
             return response()->json([
-                'message' => 'Your library membership is inactive or suspended.',
-                'error_code' => 'MEMBERSHIP_INACTIVE',
+                'message' => $errorCode === 'ACCOUNT_PENDING_APPROVAL'
+                    ? 'Your library membership is pending librarian approval.'
+                    : 'Your library membership is inactive, rejected, or suspended.',
+                'error_code' => $errorCode,
             ], 403);
         }
 

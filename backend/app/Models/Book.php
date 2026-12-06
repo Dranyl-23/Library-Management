@@ -26,6 +26,7 @@ class Book extends Model
         'publication_year',
         'edition',
         'language',
+        'cover_image_path',
         'archived_at',
     ];
 

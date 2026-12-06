@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\MembershipStatus;
+use App\Enums\RoleSlug;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreUserRequest;
 use App\Http\Requests\Api\V1\UpdateUserRequest;
 use App\Http\Resources\Api\V1\UserResource;
+use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AuditLogService;
@@ -57,6 +60,26 @@ class UserController extends Controller
             ]);
 
             $user->forceFill(['email_verified_at' => now()])->save();
+            $user->load('role');
+
+            if ($user->role?->slug === RoleSlug::Member->value) {
+                $parts = preg_split('/\s+/', trim($user->name), 2) ?: [$user->name];
+                $firstName = $parts[0] ?: $user->name;
+                $lastName = $parts[1] ?? $firstName;
+
+                Member::create([
+                    'user_id' => $user->id,
+                    'member_number' => sprintf('MBR-%s-%04d', now()->format('Y'), $user->id),
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'contact_number' => 'N/A',
+                    'address' => 'Not provided yet',
+                    'membership_status' => $user->status === UserStatus::Active
+                        ? MembershipStatus::Active
+                        : ($user->status === UserStatus::Suspended ? MembershipStatus::Suspended : MembershipStatus::Inactive),
+                    'registered_at' => now(),
+                ]);
+            }
 
             $this->auditLogService->record(
                 actor: $request->user(),

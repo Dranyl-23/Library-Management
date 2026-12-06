@@ -11,15 +11,47 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\FineController;
 use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OnlinePaymentController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
+use App\Http\Controllers\Api\V1\PublicCatalogController;
+use App\Http\Controllers\Api\V1\PublicRegistrationController;
 use App\Http\Controllers\Api\V1\PublisherController;
+use App\Http\Controllers\Api\V1\PurchaseRequestController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReservationController;
+use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SystemSettingController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
+    // Public OPAC & Institutional Discovery Endpoints (Strictly Active Catalog & Non-PII Policies)
+    Route::prefix('public')->name('public.')->middleware('throttle:public')->group(function (): void {
+        Route::get('/books', [PublicCatalogController::class, 'books'])->name('books.index');
+        Route::get('/books/{book}', [PublicCatalogController::class, 'showBook'])->name('books.show');
+        Route::get('/books/{book}/cover', [PublicCatalogController::class, 'cover'])->name('books.cover');
+        Route::get('/categories', [PublicCatalogController::class, 'categories'])->name('categories.index');
+        Route::get('/authors', [PublicCatalogController::class, 'authors'])->name('authors.index');
+        Route::get('/publishers', [PublicCatalogController::class, 'publishers'])->name('publishers.index');
+        Route::get('/policies', [PublicCatalogController::class, 'policies'])->name('policies');
+    });
+
+    // Public Member Self-Registration & Email Verification
+    Route::post('/public/register', [PublicRegistrationController::class, 'register'])
+        ->middleware('throttle:register')
+        ->name('public.register');
+    Route::get('/auth/email/verify/{id}/{hash}', [PublicRegistrationController::class, 'verifyEmail'])
+        ->middleware('throttle:password-reset')
+        ->name('auth.email.verify');
+    Route::post('/auth/email/resend', [PublicRegistrationController::class, 'resendVerification'])
+        ->middleware('throttle:password-reset')
+        ->name('auth.email.resend');
+
+    // Public Payment Gateway Webhook Receiver (HMAC Signature Verified)
+    Route::post('/webhooks/payments/{driver}', [OnlinePaymentController::class, 'webhook'])
+        ->middleware('throttle:public')
+        ->name('webhooks.payments');
+
     // Public Authentication Endpoints
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
@@ -76,12 +108,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('/books', [BookController::class, 'store'])->name('books.store');
             Route::put('/books/{book}', [BookController::class, 'update'])->name('books.update');
             Route::patch('/books/{book}', [BookController::class, 'update']);
+            Route::post('/books/{book}/cover', [BookController::class, 'uploadCover'])->name('books.cover.upload');
+            Route::delete('/books/{book}/cover', [BookController::class, 'removeCover'])->name('books.cover.delete');
         });
 
-        // Catalog Archival (Admin only)
+        // Catalog Archival & Restore (Admin only)
         Route::patch('/books/{book}/archive', [BookController::class, 'archive'])
             ->middleware('permission:catalog.archive')
             ->name('books.archive');
+        Route::patch('/books/{book}/restore', [BookController::class, 'restore'])
+            ->middleware('permission:catalog.archive')
+            ->name('books.restore');
 
         // Physical Inventory (Admin & Librarian)
         Route::get('/book-copies', [BookCopyController::class, 'index'])->middleware('permission:inventory.view')->name('book-copies.index');
@@ -94,8 +131,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/members', [MemberController::class, 'index'])->middleware('permission:members.view')->name('members.index');
         Route::post('/members', [MemberController::class, 'store'])->middleware('permission:members.manage')->name('members.store');
         Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
+        Route::get('/members/{member}/summary', [MemberController::class, 'summary'])->name('members.summary');
         Route::put('/members/{member}', [MemberController::class, 'update'])->name('members.update');
         Route::patch('/members/{member}', [MemberController::class, 'update']);
+        Route::post('/members/{member}/approve', [MemberController::class, 'approve'])->middleware('permission:members.manage')->name('members.approve');
+        Route::post('/members/{member}/reject', [MemberController::class, 'reject'])->middleware('permission:members.manage')->name('members.reject');
 
         // Circulation: Borrowing, Returning, Renewal
         Route::get('/borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');
@@ -110,23 +150,41 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
         Route::post('/reservations/{reservation}/fulfill', [ReservationController::class, 'fulfill'])->middleware('permission:reservations.manage')->name('reservations.fulfill');
 
-        // Fines & Payments
+        // Fines, Payments, Receipts & Online Payment Checkout
         Route::get('/fines', [FineController::class, 'index'])->name('fines.index');
         Route::post('/fines', [FineController::class, 'store'])->middleware('permission:fines.assess')->name('fines.store');
         Route::get('/fines/{fine}', [FineController::class, 'show'])->name('fines.show');
         Route::post('/fines/{fine}/payments', [FineController::class, 'recordPayment'])->middleware('permission:fines.collect_payment')->name('fines.payments.store');
+        Route::post('/fines/{fine}/online-checkout', [OnlinePaymentController::class, 'checkout'])->name('fines.online-checkout');
+        Route::post('/payments/sandbox/{paymentIntent}/complete', [OnlinePaymentController::class, 'simulateSandbox'])->name('payments.sandbox.complete');
+        Route::get('/payments/{payment}/receipt', [FineController::class, 'receipt'])->name('payments.receipt');
         Route::post('/payments/{payment}/void', [FineController::class, 'voidPayment'])->middleware('permission:fines.void_payment')->name('payments.void');
         Route::post('/fines/{fine}/waive', [FineController::class, 'waive'])->middleware('permission:fines.waive')->name('fines.waive');
 
-        // Operational Reports & CSV Exports (Admin & Librarian)
+        // Book Acquisitions & Purchase Requests
+        Route::get('/purchase-requests', [PurchaseRequestController::class, 'index'])->name('purchase-requests.index');
+        Route::post('/purchase-requests', [PurchaseRequestController::class, 'store'])->name('purchase-requests.store');
+        Route::get('/purchase-requests/{purchase_request}', [PurchaseRequestController::class, 'show'])->name('purchase-requests.show');
+        Route::post('/purchase-requests/{purchase_request}/approve', [PurchaseRequestController::class, 'approve'])->middleware('permission:acquisitions.manage')->name('purchase-requests.approve');
+        Route::post('/purchase-requests/{purchase_request}/order', [PurchaseRequestController::class, 'order'])->middleware('permission:acquisitions.manage')->name('purchase-requests.order');
+        Route::post('/purchase-requests/{purchase_request}/receive', [PurchaseRequestController::class, 'receive'])->middleware('permission:acquisitions.manage')->name('purchase-requests.receive');
+        Route::post('/purchase-requests/{purchase_request}/reject', [PurchaseRequestController::class, 'reject'])->middleware('permission:acquisitions.manage')->name('purchase-requests.reject');
+
+        // Operational Reports, Analytics & Exports (CSV/XLSX/PDF)
+        Route::get('/reports/analytics', [ReportController::class, 'analytics'])
+            ->middleware('permission:reports.view')
+            ->name('reports.analytics');
         Route::get('/reports/{type}/export', [ReportController::class, 'export'])
             ->middleware(['permission:reports.view', 'throttle:exports'])
             ->name('reports.export');
         Route::get('/reports/{type}', [ReportController::class, 'show'])->middleware('permission:reports.view')->name('reports.show');
 
-        // Administrator-Only Governance: Users, Roles, Settings, Audit Logs
+        // Administrator-Only Governance: Users, Roles, Permissions, Settings, Audit Logs
         Route::middleware('role:admin')->group(function (): void {
             Route::get('/roles', [UserController::class, 'roles'])->name('roles.index');
+            Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+            Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.permissions.update');
+            Route::get('/permissions', [RoleController::class, 'permissions'])->name('permissions.index');
             Route::apiResource('users', UserController::class)->except(['destroy']);
             Route::get('/settings', [SystemSettingController::class, 'index'])->name('settings.index');
             Route::put('/settings', [SystemSettingController::class, 'update'])->name('settings.update');

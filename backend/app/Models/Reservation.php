@@ -23,6 +23,7 @@ class Reservation extends Model
         'expires_at',
         'status',
         'queue_position',
+        'expiry_reminded_at',
     ];
 
     /**
@@ -35,6 +36,7 @@ class Reservation extends Model
             'expires_at' => 'datetime',
             'status' => ReservationStatus::class,
             'queue_position' => 'integer',
+            'expiry_reminded_at' => 'datetime',
         ];
     }
 

@@ -1,6 +1,6 @@
 # LibraCore — Library Management System
 
-A full-stack Library Management System built with **Laravel 12** (REST API v1 + official Laravel Sanctum), **Vue 3 + TypeScript + Tailwind CSS v4** (LibraCore SPA), and **MySQL**. Features role-based portals for **Administrators**, **Librarians**, and **Members**, covering bibliographic catalog management, physical copy inventory tracking, transactional borrowing/returning/renewals, FIFO reservation queues, decimal-accurate fines & payments, date-filtered operational reports with server-side CSV exports, and immutable audit logging.
+A full-stack Library Management System built with **Laravel 12** (REST API v1 + official Laravel Sanctum), **Vue 3 + TypeScript + Tailwind CSS v4** (LibraCore SPA), and **MySQL**. Features an unauthenticated **Public View / OPAC** (`/`), self-registration with email verification & staff approval, and role-based portals for **Administrators**, **Librarians**, and **Members**, covering bibliographic catalog & cover management, physical copy inventory with Code 39 barcode/QR label printing, transactional borrowing/returning/renewals with barcode quick-scan and live accruing overdue fines, FIFO reservation queues with proactive reminders, decimal-accurate fines, PDF payment receipts, a provider-agnostic online payment gateway with HMAC webhooks, book acquisitions/purchase requests, editable RBAC permissions, visual SVG analytics charts with CSV/XLSX/PDF exports, and immutable audit logging with JSON diff inspection.
 
 ## Project Structure
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\CopyStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreBookCopyRequest;
 use App\Http\Requests\Api\V1\UpdateBookCopyRequest;
@@ -27,7 +28,11 @@ class BookCopyController extends Controller
         }
 
         if ($status = $request->query('status')) {
-            $query->where('status', $status);
+            if ($status === 'checkoutable') {
+                $query->whereIn('status', [CopyStatus::Available, CopyStatus::ReservedHold]);
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         if ($condition = $request->query('condition')) {

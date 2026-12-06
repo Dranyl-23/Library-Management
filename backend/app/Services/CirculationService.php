@@ -16,6 +16,7 @@ use App\Models\Member;
 use App\Models\Reservation;
 use App\Models\ReturnRecord;
 use App\Models\User;
+use App\Notifications\DueSoonReminderNotification;
 use App\Notifications\OverdueLoanReminderNotification;
 use App\Notifications\ReservationReadyForPickupNotification;
 use Carbon\Carbon;
@@ -354,5 +355,32 @@ class CirculationService
         }
 
         return $overdueLoans->count();
+    }
+
+    public function sendDueSoonReminders(int $withinHours = 24): int
+    {
+        $now = now();
+        $horizon = $now->copy()->addHours($withinHours);
+
+        $dueSoonLoans = Borrowing::query()
+            ->with(['member.user', 'copy.book'])
+            ->where('status', BorrowingStatus::Active)
+            ->whereNull('due_soon_reminded_at')
+            ->whereBetween('due_date', [$now, $horizon])
+            ->get();
+
+        if ($dueSoonLoans->isEmpty()) {
+            return 0;
+        }
+
+        Borrowing::query()
+            ->whereIn('id', $dueSoonLoans->pluck('id'))
+            ->update(['due_soon_reminded_at' => $now]);
+
+        foreach ($dueSoonLoans as $loan) {
+            $loan->member?->user?->notify(new DueSoonReminderNotification($loan));
+        }
+
+        return $dueSoonLoans->count();
     }
 }

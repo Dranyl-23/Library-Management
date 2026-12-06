@@ -27,6 +27,15 @@ return [
         'currency_symbol' => (string) env('LIBRARY_CURRENCY_SYMBOL', '₱'),
     ],
 
+    'public_info' => [
+        'library_name' => (string) env('LIBRARY_PUBLIC_NAME', 'LibraCore Institutional Library'),
+        'tagline' => (string) env('LIBRARY_PUBLIC_TAGLINE', 'Discover academic, technical, and reference titles across our physical collection.'),
+        'opening_hours' => (string) env('LIBRARY_OPENING_HOURS', 'Monday - Friday: 8:00 AM - 7:00 PM | Saturday: 9:00 AM - 4:00 PM | Sunday: Closed'),
+        'contact_email' => (string) env('LIBRARY_CONTACT_EMAIL', 'circulation@library.local'),
+        'contact_phone' => (string) env('LIBRARY_CONTACT_PHONE', '+63 (02) 8123-4567'),
+        'address' => (string) env('LIBRARY_ADDRESS', 'Main Academic Library Building, Ground Floor'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Baseline Roles & Permissions Matrix
@@ -55,6 +64,7 @@ return [
         // Users & RBAC
         ['slug' => 'users.view', 'name' => 'View Users', 'module' => 'users', 'roles' => ['admin']],
         ['slug' => 'users.manage', 'name' => 'Manage Users & Roles', 'module' => 'users', 'roles' => ['admin']],
+        ['slug' => 'roles.manage', 'name' => 'Manage Role Permissions', 'module' => 'users', 'roles' => ['admin']],
 
         // System Settings & Audit
         ['slug' => 'settings.manage', 'name' => 'Manage System Settings', 'module' => 'settings', 'roles' => ['admin']],
@@ -96,6 +106,11 @@ return [
 
         // Reports & Analytics
         ['slug' => 'reports.view', 'name' => 'View & Export Operational Reports', 'module' => 'reports', 'roles' => ['admin', 'librarian']],
+
+        // Acquisitions & Purchase Requests
+        ['slug' => 'acquisitions.view', 'name' => 'View All Purchase Requests', 'module' => 'acquisitions', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'acquisitions.manage', 'name' => 'Review & Process Purchase Requests', 'module' => 'acquisitions', 'roles' => ['admin', 'librarian']],
+        ['slug' => 'acquisitions.request', 'name' => 'Submit Book Purchase Requests', 'module' => 'acquisitions', 'roles' => ['admin', 'librarian', 'member']],
     ],
 
 ];

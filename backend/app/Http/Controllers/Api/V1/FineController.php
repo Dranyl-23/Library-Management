@@ -16,14 +16,20 @@ use App\Models\Fine;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\FinePaymentService;
+use App\Services\PolicyService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class FineController extends Controller
 {
-    public function __construct(public FinePaymentService $finePaymentService) {}
+    public function __construct(
+        public FinePaymentService $finePaymentService,
+        public PolicyService $policyService,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -120,5 +126,33 @@ class FineController extends Controller
         );
 
         return new PaymentResource($voided);
+    }
+
+    public function receipt(Payment $payment): Response
+    {
+        $payment->load([
+            'fine.member.user',
+            'fine.borrowing.copy.book',
+            'fine.payments',
+            'receivedByUser',
+            'voidedByUser',
+        ]);
+
+        Gate::authorize('view', $payment->fine);
+
+        $currencyCode = (string) $this->policyService->get('currency_code', 'PHP');
+        $currencySymbol = (string) $this->policyService->get('currency_symbol', '₱');
+
+        // DomPDF DejaVu Sans supports ₱ and UTF-8 cleanly
+        $pdf = Pdf::loadView('pdf.payment-receipt', [
+            'payment' => $payment,
+            'currencyCode' => $currencyCode,
+            'currencySymbol' => $currencySymbol,
+            'library' => config('library.public_info'),
+        ])->setPaper('a4', 'portrait');
+
+        $filename = sprintf('receipt-%s.pdf', preg_replace('/[^A-Za-z0-9\-_]/', '', (string) $payment->reference_number) ?: $payment->id);
+
+        return $pdf->download($filename);
     }
 }

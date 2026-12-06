@@ -15,9 +15,13 @@ composer install
 cp .env.example .env
 php artisan key:generate
 # Configure DB_* values in .env for your local MySQL database
-php artisan migrate --seed
+php artisan migrate
+php artisan db:seed --class=CoreSetupSeeder
+php artisan library:create-admin
 php artisan serve --port=8000
 ```
+
+> **Optional Demo Seed:** For automated tests or a local demo sandbox with sample books and accounts, you can run `php artisan db:seed` (`DatabaseSeeder`). Never run `DatabaseSeeder` in staging or production — use `CoreSetupSeeder` + `php artisan library:create-admin` instead, then create Librarian and Member accounts from the Admin Portal (`/admin/users` and `/admin/members`).
 
 ### Frontend (`frontend/`)
 ```bash
@@ -26,12 +30,7 @@ npm ci
 cp .env.example .env
 npm run dev
 ```
-Open `http://localhost:5173`. Demo accounts seeded by `DatabaseSeeder` (local development only):
-- Admin: `admin@library.local` / `password`
-- Librarian: `librarian@library.local` / `password`
-- Member: `member@library.local` / `password`
-
-> **Security Warning:** Never run `DatabaseSeeder` demo credentials in staging or production. Provision production admin credentials out-of-band and immediately rotate passwords.
+Open `http://localhost:5173`. Sign in with the Administrator account created via `php artisan library:create-admin`, then create Librarian and Member accounts from `/admin/users` and `/admin/members`.
 
 ---
 
@@ -48,6 +47,9 @@ Open `http://localhost:5173`. Demo accounts seeded by `DatabaseSeeder` (local de
 | `FRONTEND_URL` | Allowed CORS origins (comma-separated) | `https://library.example.edu` (no `*`) |
 | `SANCTUM_TOKEN_EXPIRATION` | Token lifetime in minutes | `480` (8 hours) or shorter per institutional policy |
 | `SANCTUM_TOKEN_PREFIX` | Token prefix for secret scanners | `lc_` |
+| `PAYMENT_GATEWAY` | Active online payment gateway driver | `sandbox` for dev/staging; plug in live driver for production |
+| `PAYMENT_SANDBOX_WEBHOOK_SECRET` | HMAC-SHA256 webhook verification secret | Strong random 32+ char secret (never commit) |
+| `PAYMENT_SANDBOX_SIMULATOR` | Enable in-app sandbox payment simulator button | `true` in dev/staging, `false` in production |
 | `LOG_CHANNEL` / `LOG_LEVEL` | Logging sink & severity | `daily` / `warning` or `info` |
 
 ### Frontend (`frontend/.env`)
@@ -128,7 +130,7 @@ docker compose exec backend php artisan migrate --force
 2. Serve `frontend/dist/` from static hosting/CDN with SPA history fallback to `/index.html`:
    - Static hosts (Netlify / Cloudflare Pages): `frontend/public/_redirects` is included (`/* /index.html 200`).
    - Nginx example: `try_files $uri $uri/ /index.html;`
-3. Verify CORS headers and verify `LoginView` does **not** render Quick Access demo buttons (gated by `import.meta.env.DEV`).
+3. Verify CORS headers and confirm `LoginView` authenticates cleanly against your API URL.
 
 ---
 

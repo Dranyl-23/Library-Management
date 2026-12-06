@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Models\Borrowing;
 use App\Models\Fine;
 use App\Models\Member;
+use App\Models\PurchaseRequest;
 use App\Models\Reservation;
 use App\Policies\BorrowingPolicy;
 use App\Policies\FinePolicy;
 use App\Policies\MemberPolicy;
+use App\Policies\PurchaseRequestPolicy;
 use App\Policies\ReservationPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Borrowing::class, BorrowingPolicy::class);
         Gate::policy(Reservation::class, ReservationPolicy::class);
         Gate::policy(Fine::class, FinePolicy::class);
+        Gate::policy(PurchaseRequest::class, PurchaseRequestPolicy::class);
     }
 
     private function configureRateLimiting(): void
@@ -67,6 +70,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('exports', function (Request $request): Limit {
             return Limit::perMinute(5)->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('public', function (Request $request): Limit {
+            return Limit::perMinute(120)->by($request->ip());
+        });
+
+        RateLimiter::for('register', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($request->ip());
         });
     }
 }

@@ -25,6 +25,7 @@ class Borrowing extends Model
         'due_date',
         'status',
         'renewed_count',
+        'due_soon_reminded_at',
     ];
 
     /**
@@ -37,6 +38,7 @@ class Borrowing extends Model
             'due_date' => 'datetime',
             'status' => BorrowingStatus::class,
             'renewed_count' => 'integer',
+            'due_soon_reminded_at' => 'datetime',
         ];
     }
 

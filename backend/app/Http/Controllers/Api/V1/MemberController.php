@@ -5,8 +5,12 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreMemberRequest;
 use App\Http\Requests\Api\V1\UpdateMemberRequest;
+use App\Http\Resources\Api\V1\BorrowingResource;
+use App\Http\Resources\Api\V1\FineResource;
 use App\Http\Resources\Api\V1\MemberResource;
+use App\Http\Resources\Api\V1\ReservationResource;
 use App\Models\Member;
+use App\Models\User;
 use App\Services\MemberService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,7 +29,7 @@ class MemberController extends Controller
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
         $query = Member::query()
-            ->with('user:id,email,status')
+            ->with('user:id,email,status,email_verified_at')
             ->withCount('activeBorrowings');
 
         if ($status = $request->query('membership_status')) {
@@ -58,7 +62,53 @@ class MemberController extends Controller
     {
         Gate::authorize('view', $member);
 
-        return new MemberResource($member->load('user:id,email,status')->loadCount('activeBorrowings'));
+        return new MemberResource($member->load('user:id,email,status,email_verified_at')->loadCount('activeBorrowings'));
+    }
+
+    public function summary(Member $member): JsonResponse
+    {
+        Gate::authorize('view', $member);
+
+        $summary = $this->memberService->memberSummary($member);
+
+        return response()->json([
+            'data' => [
+                'member' => new MemberResource($summary['member']),
+                'active_borrowings' => BorrowingResource::collection($summary['active_borrowings']),
+                'recent_borrowings' => BorrowingResource::collection($summary['recent_borrowings']),
+                'reservations' => ReservationResource::collection($summary['reservations']),
+                'fines' => FineResource::collection($summary['fines']),
+                'unpaid_fines_total' => $summary['unpaid_fines_total'],
+            ],
+        ]);
+    }
+
+    public function approve(Request $request, Member $member): MemberResource
+    {
+        Gate::authorize('create', Member::class);
+
+        /** @var User $staff */
+        $staff = $request->user();
+
+        $approved = $this->memberService->approveMember($member, $staff);
+
+        return new MemberResource($approved);
+    }
+
+    public function reject(Request $request, Member $member): MemberResource
+    {
+        Gate::authorize('create', Member::class);
+
+        $validated = $request->validate([
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        /** @var User $staff */
+        $staff = $request->user();
+
+        $rejected = $this->memberService->rejectMember($member, $staff, $validated['reason'] ?? null);
+
+        return new MemberResource($rejected);
     }
 
     public function update(UpdateMemberRequest $request, Member $member): MemberResource

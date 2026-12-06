@@ -27,7 +27,8 @@ class BookController extends Controller
                 'availableCopies as available_copies_count',
             ]);
 
-        if (! $request->boolean('include_archived', false)) {
+        $includeArchived = $request->boolean('include_archived', false) && ($request->user()?->isStaff() ?? false);
+        if (! $includeArchived) {
             $query->active();
         }
 
@@ -45,6 +46,10 @@ class BookController extends Controller
 
         if ($authorId = $request->integer('author_id')) {
             $query->whereHas('authors', fn ($aq) => $aq->where('authors.id', $authorId));
+        }
+
+        if ($publisherId = $request->integer('publisher_id')) {
+            $query->where('publisher_id', $publisherId);
         }
 
         if ($request->boolean('available_only', false)) {
@@ -65,8 +70,12 @@ class BookController extends Controller
         return (new BookResource($book))->response()->setStatusCode(201);
     }
 
-    public function show(Book $book): BookResource
+    public function show(Request $request, Book $book): BookResource
     {
+        if ($book->archived_at !== null && ! ($request->user()?->isStaff() ?? false)) {
+            abort(404);
+        }
+
         $book->load(['category:id,name', 'publisher:id,name', 'authors:id,name', 'copies'])
             ->loadCount([
                 'copies as total_copies_count',
@@ -88,5 +97,30 @@ class BookController extends Controller
         $archived = $this->catalogService->archiveBook($book, $request->user());
 
         return new BookResource($archived);
+    }
+
+    public function restore(Request $request, Book $book): BookResource
+    {
+        $restored = $this->catalogService->restoreBook($book, $request->user());
+
+        return new BookResource($restored);
+    }
+
+    public function uploadCover(Request $request, Book $book): BookResource
+    {
+        $request->validate([
+            'cover' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $updated = $this->catalogService->uploadCover($book, $request->file('cover'), $request->user());
+
+        return new BookResource($updated);
+    }
+
+    public function removeCover(Request $request, Book $book): BookResource
+    {
+        $updated = $this->catalogService->removeCover($book, $request->user());
+
+        return new BookResource($updated);
     }
 }

@@ -54,6 +54,27 @@ class BorrowingController extends Controller
             });
         }
 
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search): void {
+                $q->whereHas('member', fn ($mq) => $mq
+                    ->where('member_number', 'like', "%{$search}%")
+                    ->orWhere('first_name', 'like', "%{$search}%")
+                    ->orWhere('last_name', 'like', "%{$search}%"))
+                    ->orWhereHas('copy', fn ($cq) => $cq
+                        ->where('accession_number', 'like', "%{$search}%")
+                        ->orWhere('barcode', 'like', "%{$search}%")
+                        ->orWhereHas('book', fn ($bq) => $bq->where('title', 'like', "%{$search}%")));
+            });
+        }
+
+        if ($from = $request->query('from')) {
+            $query->whereDate('borrow_date', '>=', $from);
+        }
+
+        if ($to = $request->query('to')) {
+            $query->whereDate('borrow_date', '<=', $to);
+        }
+
         return BorrowingResource::collection($query->latest('borrow_date')->paginate($perPage));
     }
 

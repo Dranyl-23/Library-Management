@@ -30,6 +30,7 @@ class MemberResource extends JsonResource
                 'id' => $this->user->id,
                 'email' => $this->user->email,
                 'status' => $this->user->status?->value ?? $this->user->status,
+                'email_verified_at' => $this->user->email_verified_at?->toIso8601String(),
             ]),
             'active_borrowings_count' => $this->whenCounted('activeBorrowings'),
             'created_at' => $this->created_at?->toIso8601String(),

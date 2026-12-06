@@ -22,6 +22,9 @@ class BookResource extends JsonResource
             'publication_year' => $this->publication_year,
             'edition' => $this->edition,
             'language' => $this->language,
+            'cover_image_url' => $this->cover_image_path
+                ? '/api/v1/public/books/'.$this->id.'/cover?v='.($this->updated_at?->timestamp ?? 1)
+                : null,
             'archived_at' => $this->archived_at?->toIso8601String(),
             'category' => $this->whenLoaded('category', fn () => [
                 'id' => $this->category->id,

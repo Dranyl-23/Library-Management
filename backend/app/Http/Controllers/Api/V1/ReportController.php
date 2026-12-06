@@ -12,7 +12,12 @@ use App\Models\Borrowing;
 use App\Models\Fine;
 use App\Services\AuditLogService;
 use App\Services\ReportService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Shuchkin\SimpleXLSXGen;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -21,6 +26,15 @@ class ReportController extends Controller
         public ReportService $reportService,
         public AuditLogService $auditLogService,
     ) {}
+
+    public function analytics(Request $request): JsonResponse
+    {
+        $months = $request->integer('months', 6);
+
+        return response()->json([
+            'data' => $this->reportService->analyticsSummary($months),
+        ]);
+    }
 
     public function show(ReportFilterRequest $request, string $type): AnonymousResourceCollection
     {
@@ -42,7 +56,7 @@ class ReportController extends Controller
         };
     }
 
-    public function export(ReportFilterRequest $request, string $type): StreamedResponse
+    public function export(ReportFilterRequest $request, string $type): StreamedResponse|Response
     {
         if (! in_array($type, ReportService::ALLOWED_TYPES, true)) {
             abort(404, "Unknown report type [{$type}].");
@@ -51,6 +65,7 @@ class ReportController extends Controller
         $validated = $request->validated();
         $from = $validated['from'] ?? null;
         $to = $validated['to'] ?? null;
+        $format = (string) ($validated['format'] ?? 'csv');
 
         $this->auditLogService->record(
             actor: $request->user(),
@@ -58,14 +73,77 @@ class ReportController extends Controller
             subjectType: 'Report',
             after: [
                 'type' => $type,
+                'format' => $format,
                 'from' => $from,
                 'to' => $to,
             ],
         );
 
-        $filename = sprintf('libracore-%s-report-%s.csv', $type, now()->format('Ymd-His'));
+        $timestamp = now()->format('Ymd-His');
         $query = $this->reportService->reportQuery($type, $from, $to);
         $headers = $this->reportService->csvHeaders($type);
+
+        if ($format === 'xlsx') {
+            $rows = [$headers];
+            $written = 0;
+
+            $query->chunk(200, function ($records) use (&$rows, $type, &$written): bool {
+                foreach ($records as $record) {
+                    if ($written >= ReportService::MAX_EXPORT_ROWS) {
+                        return false;
+                    }
+
+                    /** @var Borrowing|Fine|BookCopy $record */
+                    $rows[] = $this->reportService->csvRow($type, $record);
+                    $written++;
+                }
+
+                return true;
+            });
+
+            $binary = SimpleXLSXGen::fromArray($rows)->__toString();
+            $filename = sprintf('libracore-%s-report-%s.xlsx', $type, $timestamp);
+
+            return response($binary, 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            ]);
+        }
+
+        if ($format === 'pdf') {
+            $rows = [];
+            $written = 0;
+            $pdfCap = min(ReportService::MAX_EXPORT_ROWS, 500);
+
+            $query->chunk(200, function ($records) use (&$rows, $type, &$written, $pdfCap): bool {
+                foreach ($records as $record) {
+                    if ($written >= $pdfCap) {
+                        return false;
+                    }
+
+                    /** @var Borrowing|Fine|BookCopy $record */
+                    $rows[] = $this->reportService->csvRow($type, $record);
+                    $written++;
+                }
+
+                return true;
+            });
+
+            $pdf = Pdf::loadView('pdf.report', [
+                'type' => $type,
+                'headers' => $headers,
+                'rows' => $rows,
+                'from' => $from,
+                'to' => $to,
+                'library' => config('library.public_info'),
+            ])->setPaper('a4', 'landscape');
+
+            $filename = sprintf('libracore-%s-report-%s.pdf', $type, $timestamp);
+
+            return $pdf->download($filename);
+        }
+
+        $filename = sprintf('libracore-%s-report-%s.csv', $type, $timestamp);
 
         return response()->streamDownload(function () use ($query, $headers, $type): void {
             $handle = fopen('php://output', 'w');
