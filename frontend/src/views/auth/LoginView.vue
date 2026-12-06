@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { libraryApi } from '@/services/api/library.api';
 import libraryBg from '@/assets/Modern Library with Sunlit Reading Space.png';
+import BrandMark from '@/components/ui/BrandMark.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 
 const authStore = useAuthStore();
@@ -34,9 +35,9 @@ async function handleSubmit() {
     await authStore.login({
       email: form.email,
       password: form.password,
-      device_name: 'libracore-vue-spa',
+      device_name: 'folio-vue-spa',
     });
-    toastStore.success(`Welcome back to LibraCore, ${authStore.user?.name || 'User'}!`);
+    toastStore.success(`Welcome back to Folio, ${authStore.user?.name || 'User'}!`);
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '';
     const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : authStore.portalHomeRoute;
     router.push(safeRedirect);
@@ -66,13 +67,9 @@ async function resendVerificationEmail() {
     <!-- Top Compact Editorial Bar -->
     <header class="w-full flex items-center justify-between gap-4 pb-4 px-1">
       <RouterLink to="/" class="inline-flex items-center gap-2.5 group">
-        <span class="w-9 h-9 rounded-full bg-[#122020] text-[#9efc65] flex items-center justify-center shadow-xs transition-transform group-hover:scale-105">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-          </svg>
-        </span>
+        <BrandMark size-class="w-9 h-9 shadow-xs transition-transform group-hover:scale-105" />
         <span class="font-display text-lg font-bold tracking-tight text-[#0b0b0c]">
-          LibraCore<sup class="text-[10px] font-semibold ml-0.5 text-[#6a6e6e]">®</sup>
+          Folio<sup class="text-[10px] font-semibold ml-0.5 text-[#6a6e6e]">®</sup>
         </span>
       </RouterLink>
 
@@ -164,7 +161,7 @@ async function resendVerificationEmail() {
                 Welcome back
               </h2>
               <p class="text-sm text-[#6a6e6e] mt-1.5">
-                Sign in with your LibraCore account credentials.
+                Sign in with your Folio account credentials.
               </p>
             </div>
 
@@ -325,7 +322,7 @@ async function resendVerificationEmail() {
 
     <!-- Bottom Minimal Editorial Footer -->
     <footer class="w-full pt-4 px-1 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6a6e6e]">
-      <div>© 2026 LibraCore®. All rights reserved.</div>
+      <div>© 2026 Folio®. All rights reserved.</div>
       <div class="flex items-center gap-4">
         <RouterLink to="/" class="hover:text-[#0b0b0c] transition-colors">Public Catalog (OPAC)</RouterLink>
         <RouterLink to="/policies" class="hover:text-[#0b0b0c] transition-colors">Policies &amp; Hours</RouterLink>

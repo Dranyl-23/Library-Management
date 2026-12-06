@@ -126,7 +126,7 @@ async function handleExport() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `libracore-${reportType.value}-report.${format}`);
+    link.setAttribute('download', `folio-${reportType.value}-report.${format}`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

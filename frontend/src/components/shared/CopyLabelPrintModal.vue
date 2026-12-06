@@ -28,9 +28,9 @@ const CODE39_MAP: Record<string, string> = {
 };
 
 const barcodeValue = computed(() => {
-  const raw = (props.copy?.barcode || props.copy?.accession_number || 'LIBRACORE').toUpperCase();
+  const raw = (props.copy?.barcode || props.copy?.accession_number || 'FOLIO').toUpperCase();
   const sanitized = raw.replace(/[^0-9A-Z\-. $/+%]/g, '');
-  return sanitized || 'LIBRACORE';
+  return sanitized || 'FOLIO';
 });
 
 const barcodeBars = computed(() => {
@@ -126,7 +126,7 @@ function handlePrint() {
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0 flex-1">
             <div class="text-[10px] font-bold uppercase tracking-widest text-[#122020]">
-              LibraCore Institutional Library
+              Folio Library
             </div>
             <h4 class="font-display text-sm font-bold text-[#0b0b0c] leading-snug mt-0.5 line-clamp-2">
               {{ copy.book?.title || `Book #${copy.book_id}` }}

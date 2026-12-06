@@ -77,6 +77,10 @@ async function loadCopies(page = 1) {
     copies.value = copiesRes.data || [];
     meta.value = copiesRes.meta || null;
     books.value = booksRes.data || [];
+
+    if (modalOpen.value && !editingCopy.value && !form.book_id && books.value[0]) {
+      form.book_id = books.value[0].id;
+    }
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
@@ -291,7 +295,11 @@ onMounted(() => loadCopies(1));
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="btn-overtake-dark px-5 py-2 text-xs">
+          <button
+            type="submit"
+            :disabled="saving || (!editingCopy && loading && !books.length)"
+            class="btn-overtake-dark px-5 py-2 text-xs"
+          >
             {{ saving ? 'Saving...' : 'Save Copy' }}
           </button>
         </div>

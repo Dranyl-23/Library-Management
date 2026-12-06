@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue';
+import BrandMark from '@/components/ui/BrandMark.vue';
 import NotificationBell from '@/components/ui/NotificationBell.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import WavyText from '@/components/ui/WavyText.vue';
@@ -87,7 +88,7 @@ async function confirmLogout() {
   try {
     await authStore.logout();
     logoutModalOpen.value = false;
-    toastStore.success('Signed out of LibraCore.');
+    toastStore.success('Signed out of Folio.');
     router.push('/login');
   } finally {
     loggingOut.value = false;
@@ -111,17 +112,13 @@ async function confirmLogout() {
       <div class="flex-1 flex flex-col min-h-0">
         <!-- Brand Header -->
         <div class="px-5 py-6 border-b border-white/10">
-          <RouterLink to="/" class="flex items-center gap-3">
-            <span class="w-10 h-10 rounded-2xl bg-white/10 border border-white/12 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 84 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M42 18C32 13 18 13 8 17V57C18 53 32 53 42 58C52 53 66 53 76 57V17C66 13 52 13 42 18Z" stroke="white" stroke-width="6" stroke-linejoin="round" />
-                <path d="M42 18V58" stroke="white" stroke-width="5" stroke-linecap="round" />
-                <path d="M55 15V33L60 29L65 33V15" fill="#9efc65" />
-              </svg>
+          <RouterLink to="/" class="flex items-center gap-3 group">
+            <span class="rounded-2xl ring-1 ring-white/15 overflow-hidden shrink-0 transition-transform group-hover:scale-105">
+              <BrandMark size-class="w-10 h-10" />
             </span>
             <div>
               <div class="font-display text-xl font-bold tracking-tight leading-none text-white">
-                LibraCore<span class="text-[#9efc65]">&reg;</span>
+                Folio<span class="text-[#9efc65]">&reg;</span>
               </div>
               <div class="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#b7bcbc] mt-1">
                 {{ portalLabel }}
@@ -245,7 +242,7 @@ async function confirmLogout() {
 
       <!-- Minimal Editorial Portal Footer -->
       <footer class="bg-white border-t border-black/[0.06] px-6 py-3.5 text-xs text-[#6a6e6e] flex items-center justify-between">
-        <span>&copy; 2026 <strong class="font-display text-[#0b0b0c]">LibraCore&reg;</strong> Library Management System</span>
+        <span>&copy; 2026 <strong class="font-display text-[#0b0b0c]">Folio&reg;</strong> Library Management System</span>
         <span class="hidden sm:inline">Manage. Borrow. <strong class="text-[#0b0b0c]">Learn.</strong></span>
       </footer>
     </div>
@@ -253,7 +250,7 @@ async function confirmLogout() {
     <!-- Sign Out Confirmation Modal -->
     <ConfirmDialog
       :open="logoutModalOpen"
-      title="Sign Out of LibraCore?"
+      title="Sign Out of Folio?"
       :message="`You are currently signed in as ${authStore.user?.name || 'this user'}. Are you sure you want to end your current session?`"
       confirm-label="Yes, Sign Out"
       cancel-label="Stay Signed In"

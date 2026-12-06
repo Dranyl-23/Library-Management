@@ -7,14 +7,14 @@ async function signIn(page: Page, email: string, password = 'password') {
     await page.getByRole('button', { name: /sign in/i }).click();
 }
 
-test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
+test.describe('Folio Critical Role-Based E2E Workflows', () => {
     test('enforces authentication guards, forgot-password flow, and 404 route', async ({ page }) => {
         const consoleErrors: string[] = [];
         page.on('pageerror', (err) => consoleErrors.push(err.message));
 
         // Unauthenticated protected route redirects to /login
         await page.goto('/admin/dashboard');
-        await expect(page).toHaveURL(/\/login\?redirect=%2Fadmin%2Fdashboard/);
+        await expect(page).toHaveURL(/\/login\?redirect=(?:%2F|\/)admin(?:%2F|\/)dashboard/);
 
         // Forgot Password self-service page
         await page.getByRole('link', { name: /forgot password/i }).click();
@@ -42,19 +42,23 @@ test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
         await expect(page.locator('a[href="#main-content"]')).toBeAttached();
         await expect(page.getByRole('button', { name: /notifications/i })).toBeVisible();
 
-        // Create book title
+        // Create book title (wait for initial catalog + reference data load before opening modal)
         await page.goto('/admin/books');
+        await expect(page.getByRole('button', { name: /^edit$/i }).first()).toBeVisible();
         await page.getByRole('button', { name: /\+ new book title/i }).click();
-        await page.locator('form input[type="text"]').first().fill(bookTitle);
+        await page.locator('[role="dialog"] form input[type="text"]').first().fill(bookTitle);
         await page.getByRole('button', { name: /save title/i }).click();
+        await expect(page.getByRole('dialog')).toBeHidden();
         await expect(page.getByText(bookTitle)).toBeVisible();
 
-        // Register physical copy
+        // Register physical copy (wait for initial inventory + catalog titles load before opening modal)
         await page.goto('/admin/inventory');
+        await expect(page.getByRole('button', { name: /print label/i }).first()).toBeVisible();
         await page.getByRole('button', { name: /\+ register physical copy/i }).click();
         const modalInputs = page.locator('[role="dialog"] input[type="text"]');
         await modalInputs.first().fill(accession);
         await page.getByRole('button', { name: /save copy/i }).click();
+        await expect(page.getByRole('dialog')).toBeHidden();
         await expect(page.getByText(accession)).toBeVisible();
 
         // Verify reports & audit logs load cleanly
@@ -105,14 +109,23 @@ test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
         await expect(page).toHaveURL(/\/login/);
 
         await signIn(page, 'admin@library.local');
+        await expect(page).toHaveURL(/\/admin\/dashboard/);
         await page.goto('/admin/fines');
+        await expect(page.getByText(/loading fines/i)).toBeHidden();
         const voidBtn = page.getByRole('button', { name: /^void$/i }).first();
-        if (await voidBtn.isVisible()) {
-            await voidBtn.click();
-            await page.locator('[role="dialog"] textarea').fill('E2E payment reversal verification');
-            await page.getByRole('button', { name: /confirm void payment/i }).click();
-            await expect(page.getByText(/payment voided/i)).toBeVisible();
-        }
+        await expect(voidBtn).toBeVisible();
+        await voidBtn.click();
+        await page.locator('[role="dialog"] textarea').fill('E2E payment reversal verification');
+        await page.getByRole('button', { name: /confirm void payment/i }).click();
+        await expect(page.getByText(/payment voided/i)).toBeVisible();
+
+        // Waive the reopened fine so member balance returns to zero for subsequent projects
+        const waiveBtn = page.getByRole('button', { name: /^waive$/i }).first();
+        await expect(waiveBtn).toBeVisible();
+        await waiveBtn.click();
+        await page.locator('[role="dialog"] textarea').fill('E2E cleanup waiver after payment reversal');
+        await page.getByRole('button', { name: /confirm waiver/i }).click();
+        await expect(page.getByText(/fine waived/i)).toBeVisible();
     });
 
     test('member browses catalog, places & cancels reservation, checks notifications, and is blocked from staff routes', async ({ page }) => {
@@ -137,13 +150,13 @@ test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
 
         // Cancel own reservation via ConfirmDialog
         await page.goto('/member/reservations');
+        await expect(page.getByText(/loading your reservations/i)).toBeHidden();
         const cancelBtn = page.getByRole('button', { name: /^cancel$/i }).first();
-        if (await cancelBtn.isVisible()) {
-            await cancelBtn.click();
-            await expect(page.getByRole('alertdialog')).toBeVisible();
-            await page.getByRole('button', { name: /cancel reservation/i }).click();
-            await expect(page.getByText(/reservation cancelled/i)).toBeVisible();
-        }
+        await expect(cancelBtn).toBeVisible();
+        await cancelBtn.click();
+        await expect(page.getByRole('alertdialog')).toBeVisible();
+        await page.getByRole('button', { name: /cancel reservation/i }).click();
+        await expect(page.getByText(/reservation cancelled/i)).toBeVisible();
     });
 
     test('guests can browse public OPAC catalog, view policies, and submit member self-registration', async ({ page }) => {

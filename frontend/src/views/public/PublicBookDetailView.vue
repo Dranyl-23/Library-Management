@@ -84,7 +84,7 @@ onMounted(fetchBook);
             />
             <div v-else class="p-6 text-center space-y-3">
               <span class="inline-block rounded-full bg-[#9efc65] text-[#0b0b0c] px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                LibraCore
+                Folio
               </span>
               <div class="font-display text-lg font-semibold text-white leading-snug">{{ book.title }}</div>
             </div>

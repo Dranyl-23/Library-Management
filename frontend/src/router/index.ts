@@ -24,7 +24,7 @@ const routes: RouteRecordRaw[] = [
                 path: '',
                 name: 'public.home',
                 component: () => import('@/views/public/PublicHomeView.vue'),
-                meta: { title: 'LibraCore Public Catalog' },
+                meta: { title: 'Folio Public Catalog' },
             },
             {
                 path: 'catalog',

@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
 import { useSettingsStore } from '@/stores/settings.store';
 import AppIcon from '@/components/ui/AppIcon.vue';
+import BrandMark from '@/components/ui/BrandMark.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 
 const authStore = useAuthStore();
@@ -41,15 +42,9 @@ onMounted(() => {
       <div class="w-full px-3 sm:px-5 lg:px-6 h-20 flex items-center justify-between gap-4">
         <!-- Brand Mark Left -->
         <RouterLink to="/" class="flex items-center gap-2.5 shrink-0 group">
-          <span class="w-9 h-9 rounded-xl bg-[#122020] flex items-center justify-center shadow-xs group-hover:bg-[#0b0b0c] transition-colors">
-            <svg class="w-5 h-5" viewBox="0 0 84 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M42 18C32 13 18 13 8 17V57C18 53 32 53 42 58C52 53 66 53 76 57V17C66 13 52 13 42 18Z" stroke="white" stroke-width="6" stroke-linejoin="round" />
-              <path d="M42 18V58" stroke="white" stroke-width="5" stroke-linecap="round" />
-              <path d="M55 15V33L60 29L65 33V15" fill="#9efc65" />
-            </svg>
-          </span>
+          <BrandMark size-class="w-9 h-9 shadow-xs transition-transform group-hover:scale-105" />
           <div class="leading-none">
-            <span class="font-display text-xl font-bold tracking-tight text-[#0b0b0c]">LibraCore</span><sup class="text-[10px] font-bold text-[#2fa179] ml-0.5">&reg;</sup>
+            <span class="font-display text-xl font-bold tracking-tight text-[#0b0b0c]">Folio</span><sup class="text-[10px] font-bold text-[#2fa179] ml-0.5">&reg;</sup>
           </div>
         </RouterLink>
 
@@ -191,7 +186,7 @@ onMounted(() => {
         <div class="px-6 sm:px-12 py-12 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs">
           <div class="md:col-span-5 space-y-3">
             <div class="text-sm font-semibold text-white">
-              {{ settingsStore.libraryInfo?.library_name || 'LibraCore Institutional Library' }}
+              {{ settingsStore.libraryInfo?.library_name || 'Folio Library' }}
             </div>
             <p class="text-[#b7bcbc] leading-relaxed max-w-sm">
               {{ settingsStore.libraryInfo?.tagline || 'Discover academic, technical, and reference titles across our physical collection with real-time shelf tracking.' }}
@@ -253,10 +248,10 @@ onMounted(() => {
         <!-- Oversized Editorial Footer Wordmark -->
         <div class="px-6 sm:px-12 pb-8 pt-2 border-t border-white/10">
           <div class="font-display font-bold tracking-[-0.04em] text-white/95 text-[clamp(2.75rem,9vw,7.5rem)] leading-none select-none">
-            LibraCore<span class="text-[#9efc65]">&reg;</span>
+            Folio<span class="text-[#9efc65]">&reg;</span>
           </div>
           <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#b7bcbc]">
-            <span>&copy; 2026 LibraCore Library Management System. All rights reserved.</span>
+            <span>&copy; 2026 Folio. All rights reserved.</span>
             <span>Manage. Borrow. Learn.</span>
           </div>
         </div>

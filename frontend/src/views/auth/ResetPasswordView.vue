@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import BrandMark from '@/components/ui/BrandMark.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 
 const route = useRoute();
@@ -43,12 +44,8 @@ async function handleSubmit() {
     <div class="w-full max-w-md rounded-[30px] bg-[#f5f5f5] bg-editorial-grid-light border border-black/[0.08] p-8 sm:p-9 space-y-5">
       <div class="text-center space-y-2">
         <RouterLink to="/" class="inline-flex items-center gap-2">
-          <span class="w-8 h-8 rounded-full bg-[#122020] text-[#9efc65] flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-            </svg>
-          </span>
-          <span class="font-display text-lg font-bold tracking-tight text-[#0b0b0c]">LibraCore®</span>
+          <BrandMark size-class="w-8 h-8" />
+          <span class="font-display text-lg font-bold tracking-tight text-[#0b0b0c]">Folio®</span>
         </RouterLink>
         <h1 class="font-display text-2xl font-semibold text-[#0b0b0c] pt-1">Set New Password</h1>
         <p class="text-xs text-[#6a6e6e] leading-relaxed">

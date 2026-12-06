@@ -69,7 +69,7 @@ onMounted(async () => {
 
           <!-- Subtitle with Signature Inline Colored Keyword Pills -->
           <p class="text-base sm:text-lg text-[#6a6e6e] max-w-2xl mx-auto leading-[1.7] font-medium">
-            Explore {{ settingsStore.libraryInfo?.library_name || 'LibraCore Institutional Library' }} with
+            Explore {{ settingsStore.libraryInfo?.library_name || 'Folio Library' }} with
             <span class="inline-block rounded-lg bg-[#ffbcfc] text-[#0b0b0c] font-semibold px-2.5 py-0.5 mx-0.5">instant search,</span>
             <span class="inline-block rounded-lg bg-white border border-black/10 text-[#0b0b0c] font-semibold px-2.5 py-0.5 mx-0.5">real-time shelf availability,</span>
             and
@@ -105,7 +105,7 @@ onMounted(async () => {
           <div class="lg:col-span-7 relative rounded-[24px] overflow-hidden min-h-[280px] sm:min-h-[360px] border border-black/8 shadow-xs group">
             <img
               :src="libraryBg"
-              alt="LibraCore Institutional Reading Space"
+              alt="Folio Reading Space"
               class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0c]/75 via-[#0b0b0c]/15 to-transparent" />

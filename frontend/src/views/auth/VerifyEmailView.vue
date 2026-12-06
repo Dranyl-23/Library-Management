@@ -58,7 +58,7 @@ onMounted(verifyFromQuery);
       <div class="bg-[#122020] bg-editorial-grid-dark text-white px-7 py-6 space-y-2">
         <div class="eyebrow-pill-dark">
           <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
-          <span>LibraCore Verification</span>
+          <span>Folio Verification</span>
         </div>
         <h1 class="font-display text-2xl font-semibold tracking-tight">Email Verification</h1>
       </div>

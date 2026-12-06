@@ -45,7 +45,7 @@ export const useSettingsStore = defineStore('settings', () => {
                     currency_symbol: symbol || '₱',
                 },
                 library: {
-                    library_name: 'LibraCore Institutional Library',
+                    library_name: 'Folio Library',
                     tagline: '',
                     opening_hours: '',
                     contact_email: '',

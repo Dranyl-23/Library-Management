@@ -136,6 +136,18 @@ async function loadCatalog(page = 1) {
     categories.value = catRes.data || [];
     authors.value = authRes.data || [];
     publishers.value = pubRes.data || [];
+
+    if (bookModalOpen.value && !editingBook.value) {
+      if (!bookForm.category_id && categories.value[0]) {
+        bookForm.category_id = categories.value[0].id;
+      }
+      if (!bookForm.publisher_id && publishers.value[0]) {
+        bookForm.publisher_id = publishers.value[0].id;
+      }
+      if (!bookForm.author_ids.length && authors.value[0]) {
+        bookForm.author_ids = [authors.value[0].id];
+      }
+    }
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
@@ -685,7 +697,7 @@ onMounted(() => loadCatalog(1));
           </button>
           <button
             type="submit"
-            :disabled="saving"
+            :disabled="saving || (!editingBook && loading && !categories.length)"
             class="btn-overtake-dark px-5 py-2 text-xs"
           >
             {{ saving ? 'Saving...' : 'Save Title' }}

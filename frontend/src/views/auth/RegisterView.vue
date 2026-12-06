@@ -72,7 +72,7 @@ async function handleResend() {
           <div class="space-y-2">
             <div class="eyebrow-pill-dark">
               <span class="w-1.5 h-1.5 rounded-full bg-[#9efc65]" />
-              <span>LibraCore Membership</span>
+              <span>Folio Membership</span>
             </div>
             <h1 class="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
               Apply for Library Membership
