@@ -34,12 +34,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
 
 beforeEach(function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 });
 
 test('sandbox payment driver and simulator fail closed outside local/testing and enforce webhook amount, replay, and terminal guards', function () {
+    /** @var TestCase $this */
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
     $memberUser = User::where('email', 'member@library.local')->firstOrFail();
     $member = $memberUser->member()->firstOrFail();
@@ -174,6 +177,7 @@ test('sandbox payment driver and simulator fail closed outside local/testing and
 });
 
 test('cover uploads reject non-image extensions and derive stored filenames strictly from server MIME type', function () {
+    /** @var TestCase $this */
     Storage::fake('public');
 
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
@@ -197,6 +201,7 @@ test('cover uploads reject non-image extensions and derive stored filenames stri
 });
 
 test('dynamic RBAC policies enforce revoked permissions and dashboard fails closed for unauthorized or profile-less roles', function () {
+    /** @var TestCase $this */
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
     $librarianRole = Role::where('slug', 'librarian')->firstOrFail();
     $member = Member::firstOrFail();
@@ -247,6 +252,7 @@ test('dynamic RBAC policies enforce revoked permissions and dashboard fails clos
 });
 
 test('expired members are blocked from login and tokens, unverified approvals are blocked, and email changes require password', function () {
+    /** @var TestCase $this */
     Notification::fake();
 
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -327,6 +333,7 @@ test('expired members are blocked from login and tokens, unverified approvals ar
 });
 
 test('governance, state machines, and password-reset anti-enumeration protections hold under edge cases', function () {
+    /** @var TestCase $this */
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
     $librarianRole = Role::where('slug', 'librarian')->firstOrFail();
@@ -440,6 +447,31 @@ test('governance, state machines, and password-reset anti-enumeration protection
     expect($res->headers->get('X-Content-Type-Options'))->toBe('nosniff')
         ->and($res->headers->get('X-Frame-Options'))->toBe('DENY')
         ->and($res->headers->get('Permissions-Policy'))->toContain('camera=()')
-        ->and($res->headers->get('Content-Security-Policy'))->toContain("default-src 'none'")
-        ->and($res->headers->get('Cache-Control'))->toContain('no-store');
+        ->and($res->headers->get('Content-Security-Policy'))->toBe("default-src 'none'; frame-ancestors 'none'")
+        ->and($res->headers->get('Cache-Control'))->toContain('no-store')
+        ->and($res->headers->has('Strict-Transport-Security'))->toBeFalse();
+});
+
+test('security headers emit HSTS on HTTPS requests and raster-safe CSP on public book cover images', function () {
+    /** @var TestCase $this */
+    $publicDisk = Storage::fake('public');
+
+    $book = Book::query()->active()->firstOrFail();
+    $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true);
+    $path = 'book-covers/test-cover.png';
+    $publicDisk->put($path, (string) $tinyPng);
+    $book->update(['cover_image_path' => $path]);
+
+    $coverRes = $this->get("https://library.chainbudget.cc/api/v1/public/books/{$book->id}/cover")->assertOk();
+    expect($coverRes->headers->get('Content-Type'))->toStartWith('image/png')
+        ->and($coverRes->headers->get('Content-Security-Policy'))
+        ->toBe("default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+        ->and($coverRes->headers->get('Strict-Transport-Security'))
+        ->toBe('max-age=31536000; includeSubDomains')
+        ->and($coverRes->headers->get('Cache-Control'))->toContain('public')
+        ->and($coverRes->headers->get('Cache-Control'))->toContain('max-age=86400');
+
+    $jsonRes = $this->getJson('https://library.chainbudget.cc/api/v1/public/policies')->assertOk();
+    expect($jsonRes->headers->get('Content-Security-Policy'))->toBe("default-src 'none'; frame-ancestors 'none'")
+        ->and($jsonRes->headers->get('Strict-Transport-Security'))->toBe('max-age=31536000; includeSubDomains');
 });

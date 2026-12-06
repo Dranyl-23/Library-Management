@@ -19,7 +19,15 @@ class SecurityHeadersMiddleware
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
 
         if ($request->is('api/*')) {
-            $response->headers->set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+            $contentType = strtolower((string) $response->headers->get('Content-Type', ''));
+            $isSafeRasterImage = str_starts_with($contentType, 'image/') && ! str_contains($contentType, 'svg');
+
+            $response->headers->set(
+                'Content-Security-Policy',
+                $isSafeRasterImage
+                    ? "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'"
+                    : "default-src 'none'; frame-ancestors 'none'",
+            );
 
             if ($request->user() !== null && ! $response->headers->has('Cache-Control')) {
                 $response->headers->set('Cache-Control', 'no-store, private');

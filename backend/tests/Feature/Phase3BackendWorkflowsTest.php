@@ -16,8 +16,10 @@ use App\Services\FinePaymentService;
 use App\Services\MemberService;
 use App\Services\ReservationService;
 use Database\Seeders\DatabaseSeeder;
+use Tests\TestCase;
 
 test('complete borrowing, renewal, reservation queue, overdue return, fine assessment, and payment lifecycle works atomically', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();

@@ -21,6 +21,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
 
 test('all 17 domain and governance tables exist with expected columns', function () {
     $expectedTables = [
@@ -53,6 +54,7 @@ test('all 17 domain and governance tables exist with expected columns', function
 });
 
 test('database seeder is idempotent and populates roles, permissions, settings, and catalog copies', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class); // Run twice to verify idempotency
 

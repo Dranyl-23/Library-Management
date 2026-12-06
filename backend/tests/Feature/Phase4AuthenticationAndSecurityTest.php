@@ -13,8 +13,10 @@ use App\Services\CirculationService;
 use App\Services\MemberService;
 use App\Services\ReservationService;
 use Database\Seeders\DatabaseSeeder;
+use Tests\TestCase;
 
 test('user can login with valid credentials, access /auth/me with bearer token, and logout', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $loginResponse = $this->postJson('/api/v1/auth/login', [
@@ -47,6 +49,7 @@ test('user can login with valid credentials, access /auth/me with bearer token, 
 });
 
 test('suspended or inactive accounts cannot login or use existing tokens', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $user = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -67,6 +70,7 @@ test('suspended or inactive accounts cannot login or use existing tokens', funct
 });
 
 test('role and permission boundaries block librarians from admin routes and members from staff routes', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -96,6 +100,7 @@ test('role and permission boundaries block librarians from admin routes and memb
 });
 
 test('IDOR / BOLA protection prevents Member A from viewing or modifying Member B records', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();

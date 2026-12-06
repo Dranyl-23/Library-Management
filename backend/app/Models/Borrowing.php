@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BorrowingStatus;
+use Database\Factories\BorrowingFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Borrowing extends Model
 {
+    /** @use HasFactory<BorrowingFactory> */
     use HasFactory;
 
     /**

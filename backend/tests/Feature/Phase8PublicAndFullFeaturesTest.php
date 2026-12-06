@@ -34,12 +34,15 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
 
 beforeEach(function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 });
 
 test('public OPAC endpoints serve active catalog and policies without auth while protecting archived books and internal fields', function () {
+    /** @var TestCase $this */
     $activeBook = Book::query()->active()->firstOrFail();
     $copy = $activeBook->copies()->firstOrFail();
     $copy->update(['notes' => 'CONFIDENTIAL STAFF NOTE']);
@@ -75,7 +78,8 @@ test('public OPAC endpoints serve active catalog and policies without auth while
 });
 
 test('catalog enforces archived privacy for members, supports restore, and validates cover image uploads', function () {
-    Storage::fake('public');
+    /** @var TestCase $this */
+    $publicDisk = Storage::fake('public');
 
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
     $member = User::where('email', 'member@library.local')->firstOrFail();
@@ -102,7 +106,7 @@ test('catalog enforces archived privacy for members, supports restore, and valid
 
     $book->refresh();
     expect($book->cover_image_path)->not->toBeNull();
-    Storage::disk('public')->assertExists($book->cover_image_path);
+    $publicDisk->assertExists($book->cover_image_path);
     expect($uploadRes->json('data.cover_image_url'))->toContain("/api/v1/public/books/{$book->id}/cover");
 
     // Public cover endpoint serves image while active
@@ -124,10 +128,11 @@ test('catalog enforces archived privacy for members, supports restore, and valid
     $oldPath = $book->cover_image_path;
     $this->deleteJson("/api/v1/books/{$book->id}/cover")->assertOk();
     expect($book->fresh()->cover_image_path)->toBeNull();
-    Storage::disk('public')->assertMissing($oldPath);
+    $publicDisk->assertMissing($oldPath);
 });
 
 test('member self-registration requires email verification and librarian approval before login', function () {
+    /** @var TestCase $this */
     Notification::fake();
 
     // 1. Public self-registration creates pending user + pending member
@@ -235,6 +240,7 @@ test('member self-registration requires email verification and librarian approva
 });
 
 test('online payment gateway enforces HMAC signature verification, idempotency, and serves PDF payment receipts', function () {
+    /** @var TestCase $this */
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
     $memberUser = User::where('email', 'member@library.local')->firstOrFail();
     $member = $memberUser->member()->firstOrFail();
@@ -323,6 +329,7 @@ test('online payment gateway enforces HMAC signature verification, idempotency, 
 });
 
 test('admin can edit role permissions, create custom roles, and cannot remove protected admin permissions', function () {
+    /** @var TestCase $this */
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
     $adminRole = Role::where('slug', 'admin')->firstOrFail();
@@ -358,6 +365,7 @@ test('admin can edit role permissions, create custom roles, and cannot remove pr
 });
 
 test('reports provide analytics, XLSX and PDF exports, accruing fine estimates, and deduplicated proactive reminders', function () {
+    /** @var TestCase $this */
     Notification::fake();
 
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -438,6 +446,7 @@ test('reports provide analytics, XLSX and PDF exports, accruing fine estimates, 
 });
 
 test('purchase requests workflow supports member submission, staff review, and automatic catalog book creation', function () {
+    /** @var TestCase $this */
     Notification::fake();
 
     $memberUser = User::where('email', 'member@library.local')->firstOrFail();
@@ -486,6 +495,7 @@ test('purchase requests workflow supports member submission, staff review, and a
 });
 
 test('library:create-admin command creates an admin and admin can provision librarian and member accounts via users API', function () {
+    /** @var TestCase $this */
     $exitCode = Artisan::call('library:create-admin', [
         '--name' => 'Custom Head Admin',
         '--email' => 'owner@myschool.edu',

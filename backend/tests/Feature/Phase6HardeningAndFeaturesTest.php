@@ -27,8 +27,10 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
+use Tests\TestCase;
 
 test('official sanctum issues expiring bearer tokens and rejects expired tokens', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $response = $this->postJson('/api/v1/auth/login', [
@@ -59,6 +61,7 @@ test('official sanctum issues expiring bearer tokens and rejects expired tokens'
 });
 
 test('password update revokes other active tokens and account suspension revokes all tokens immediately', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
@@ -105,6 +108,7 @@ test('password update revokes other active tokens and account suspension revokes
 });
 
 test('creating users and registering members sets email_verified_at and revokes tokens on member suspension', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
@@ -150,6 +154,7 @@ test('creating users and registering members sets email_verified_at and revokes 
 });
 
 test('hyphenated duplicate ISBNs are normalized before validation and rejected with 422', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -177,6 +182,7 @@ test('hyphenated duplicate ISBNs are normalized before validation and rejected w
 });
 
 test('category, author, and publisher CRUD operations write audit logs and protect in-use records', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
     $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
 
@@ -221,6 +227,7 @@ test('category, author, and publisher CRUD operations write audit logs and prote
 });
 
 test('fulfilling a reservation rejects a physical copy belonging to another book title', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -241,6 +248,7 @@ test('fulfilling a reservation rejects a physical copy belonging to another book
 });
 
 test('staff can assess manual fines, members are forbidden, and fine listing avoids N+1 payment queries', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -310,6 +318,7 @@ test('staff can assess manual fines, members are forbidden, and fine listing avo
 });
 
 test('system settings enforce allowlist, bounds validation, and before/after audit snapshots', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
 
@@ -349,6 +358,7 @@ test('system settings enforce allowlist, bounds validation, and before/after aud
 });
 
 test('reports validate type and date range, stream sanitized CSV exports, and log audit events', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -399,6 +409,7 @@ test('reports validate type and date range, stream sanitized CSV exports, and lo
 });
 
 test('member open borrowings filter includes both active and overdue loans and audit logs support filters', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
@@ -434,6 +445,7 @@ test('member open borrowings filter includes both active and overdue loans and a
 });
 
 test('scheduled circulation command marks overdue loans and expires uncollected pickup holds', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();

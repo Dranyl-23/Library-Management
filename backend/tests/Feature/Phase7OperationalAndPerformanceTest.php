@@ -27,8 +27,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Tests\TestCase;
 
 test('reservation holds and overdue loans dispatch queued database & mail notifications and enforce ownership isolation', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();
@@ -96,6 +98,7 @@ test('reservation holds and overdue loans dispatch queued database & mail notifi
 });
 
 test('self-service password reset prevents user enumeration, resets password, and revokes existing sanctum tokens', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
     Notification::fake();
 
@@ -156,10 +159,11 @@ test('self-service password reset prevents user enumeration, resets password, an
 });
 
 test('suspended user accounts cannot complete a password reset', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $memberUser = User::where('email', 'member@library.local')->firstOrFail();
-    $suspendedToken = Password::broker()->createToken($memberUser);
+    $suspendedToken = Password::createToken($memberUser);
     $memberUser->update(['status' => UserStatus::Suspended]);
 
     $this->postJson('/api/v1/auth/reset-password', [
@@ -172,6 +176,7 @@ test('suspended user accounts cannot complete a password reset', function () {
 });
 
 test('admin can void a payment and fine status recalculates atomically while non-admins are forbidden', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
@@ -229,6 +234,7 @@ test('admin can void a payment and fine status recalculates atomically while non
 });
 
 test('catalog, circulation, fines, and reports stay free of N+1 query regressions under realistic volume', function () {
+    /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 
     $staff = User::where('email', 'librarian@library.local')->firstOrFail();
