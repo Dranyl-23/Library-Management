@@ -6,12 +6,15 @@ import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue';
 import NotificationBell from '@/components/ui/NotificationBell.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 
 const authStore = useAuthStore();
 const toastStore = useToastStore();
 const router = useRouter();
 const route = useRoute();
 const mobileMenuOpen = ref(false);
+const logoutModalOpen = ref(false);
+const loggingOut = ref(false);
 
 interface NavItem {
   label: string;
@@ -74,10 +77,20 @@ const portalLabel = computed(() => {
   return 'Member Portal';
 });
 
-async function handleLogout() {
-  await authStore.logout();
-  toastStore.success('Signed out of LibraCore.');
-  router.push('/login');
+function requestLogout() {
+  logoutModalOpen.value = true;
+}
+
+async function confirmLogout() {
+  loggingOut.value = true;
+  try {
+    await authStore.logout();
+    logoutModalOpen.value = false;
+    toastStore.success('Signed out of LibraCore.');
+    router.push('/login');
+  } finally {
+    loggingOut.value = false;
+  }
 }
 </script>
 
@@ -90,9 +103,9 @@ async function handleLogout() {
       Skip to main content
     </a>
 
-    <!-- Overtake Deep Forest-Charcoal Sidebar (#122020) -->
+    <!-- Overtake Deep Forest-Charcoal Sticky Sidebar (#122020) -->
     <aside
-      class="w-68 shrink-0 bg-[#122020] text-[#f0f0f0] flex-col justify-between hidden lg:flex border-r border-white/8"
+      class="sticky top-0 h-screen w-68 shrink-0 bg-[#122020] text-[#f0f0f0] flex-col justify-between hidden lg:flex border-r border-white/8 overflow-hidden"
     >
       <div class="flex-1 flex flex-col min-h-0">
         <!-- Brand Header -->
@@ -117,7 +130,7 @@ async function handleLogout() {
         </div>
 
         <!-- Navigation Links with Signature Neon-Lime Active Pill -->
-        <nav class="p-3 space-y-1 overflow-y-auto flex-1">
+        <nav class="p-3 space-y-1 overflow-y-auto flex-1 sidebar-scrollbar">
           <RouterLink
             v-for="item in navigationItems"
             :key="item.to"
@@ -151,7 +164,7 @@ async function handleLogout() {
         <button
           type="button"
           class="mt-3.5 w-full flex items-center justify-center gap-2 rounded-full bg-white/10 hover:bg-white/18 border border-white/12 px-3.5 py-2 text-xs font-semibold text-white transition-all cursor-pointer"
-          @click="handleLogout"
+          @click="requestLogout"
         >
           <AppIcon name="logout" size-class="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -195,8 +208,8 @@ async function handleLogout() {
           </span>
           <button
             type="button"
-            class="lg:hidden inline-flex items-center gap-1 rounded-full bg-[#0b0b0c] text-white px-3 py-1.5 text-xs font-semibold"
-            @click="handleLogout"
+            class="lg:hidden inline-flex items-center gap-1 rounded-full bg-[#0b0b0c] text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            @click="requestLogout"
           >
             <AppIcon name="logout" size-class="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -235,5 +248,18 @@ async function handleLogout() {
         <span class="hidden sm:inline">Manage. Borrow. <strong class="text-[#0b0b0c]">Learn.</strong></span>
       </footer>
     </div>
+
+    <!-- Sign Out Confirmation Modal -->
+    <ConfirmDialog
+      :open="logoutModalOpen"
+      title="Sign Out of LibraCore?"
+      :message="`You are currently signed in as ${authStore.user?.name || 'this user'}. Are you sure you want to end your current session?`"
+      confirm-label="Yes, Sign Out"
+      cancel-label="Stay Signed In"
+      variant="danger"
+      :loading="loggingOut"
+      @confirm="confirmLogout"
+      @cancel="logoutModalOpen = false"
+    />
   </div>
 </template>

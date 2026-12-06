@@ -98,8 +98,10 @@ test.describe('LibraCore Critical Role-Based E2E Workflows', () => {
         await page.getByRole('button', { name: /confirm payment/i }).click();
         await expect(page.getByText(/payment recorded/i)).toBeVisible();
 
-        // Sign out and verify Admin can void the recorded payment
+        // Sign out via confirmation modal and verify Admin can void the recorded payment
         await page.getByRole('button', { name: /sign out/i }).first().click();
+        await expect(page.getByRole('alertdialog')).toBeVisible();
+        await page.getByRole('button', { name: /yes, sign out/i }).click();
         await expect(page).toHaveURL(/\/login/);
 
         await signIn(page, 'admin@library.local');

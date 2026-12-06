@@ -48,6 +48,7 @@ watch(
     aria-modal="true"
     :aria-label="title"
     @keydown.esc="emit('cancel')"
+    @click.self="!loading && emit('cancel')"
   >
     <div class="w-full max-w-md bg-white rounded-[24px] shadow-[0_24px_64px_rgba(11,11,12,0.28)] border border-black/8 overflow-hidden">
       <div class="px-6 py-4 border-b border-black/[0.07] bg-[#f7f7f7]">
