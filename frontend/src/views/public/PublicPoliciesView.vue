@@ -12,7 +12,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+  <div class="w-full px-3 sm:px-5 lg:px-6 py-10 space-y-8">
     <div class="max-w-2xl">
       <div class="eyebrow-pill mb-3">
         <span class="w-1.5 h-1.5 rounded-full bg-[#0b0b0c]" />

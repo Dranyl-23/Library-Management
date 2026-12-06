@@ -162,7 +162,7 @@ async function handleLogout() {
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0">
       <!-- Crisp White Editorial Topbar -->
-      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-black/[0.07] px-5 sm:px-7 py-3.5 flex items-center justify-between">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-black/[0.07] px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <button
             type="button"
@@ -225,7 +225,7 @@ async function handleLogout() {
       </nav>
 
       <!-- Page View -->
-      <main id="main-content" tabindex="-1" class="flex-1 p-5 sm:p-7 max-w-7xl w-full mx-auto focus:outline-none">
+      <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-5 lg:p-6 w-full focus:outline-none">
         <RouterView />
       </main>
 

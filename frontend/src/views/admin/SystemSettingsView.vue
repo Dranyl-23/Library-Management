@@ -51,7 +51,7 @@ onMounted(loadSettings);
 </script>
 
 <template>
-  <div class="space-y-5 max-w-3xl">
+  <div class="space-y-5 w-full">
     <div>
       <h2 class="font-display text-2xl font-semibold text-[#0b0b0c]">Institutional System Settings &amp; Policies</h2>
       <p class="text-sm text-[#6a6e6e] mt-0.5">Configure borrowing limits, loan durations, renewal rules, overdue fine rates, and reservation hold durations.</p>

@@ -37,7 +37,7 @@ onMounted(() => {
 
     <!-- Overtake-Style Clean White Top Navbar -->
     <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-black/[0.07]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <div class="w-full px-3 sm:px-5 lg:px-6 h-20 flex items-center justify-between gap-4">
         <!-- Brand Mark Left -->
         <RouterLink to="/" class="flex items-center gap-2.5 shrink-0 group">
           <span class="w-9 h-9 rounded-xl bg-[#122020] flex items-center justify-center shadow-xs group-hover:bg-[#0b0b0c] transition-colors">
@@ -156,8 +156,8 @@ onMounted(() => {
     </main>
 
     <!-- Overtake-Style Deep Forest-Teal Inset Footer (#122020, 30px radius) -->
-    <div class="px-3 sm:px-5 lg:px-6 pb-5 pt-6 bg-white">
-      <footer class="max-w-7xl mx-auto rounded-[30px] bg-[#122020] bg-editorial-grid-dark text-white overflow-hidden">
+    <div class="px-3 sm:px-4 lg:px-5 pb-5 pt-6 bg-white">
+      <footer class="w-full rounded-[30px] bg-[#122020] bg-editorial-grid-dark text-white overflow-hidden">
         <!-- Pre-Footer Editorial CTA -->
         <div class="px-6 sm:px-12 pt-14 pb-12 text-center border-b border-white/10">
           <div class="eyebrow-pill-dark mx-auto mb-5">

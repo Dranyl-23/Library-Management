@@ -139,15 +139,15 @@ onMounted(() => loadBooks(1));
       </button>
     </div>
 
-    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div v-for="n in 6" :key="n" class="h-48 rounded-[24px] bg-black/[0.06] animate-pulse" />
+    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div v-for="n in 8" :key="n" class="h-48 rounded-[24px] bg-black/[0.06] animate-pulse" />
     </div>
 
     <div v-else-if="!books.length" class="card-editorial p-10 text-center text-sm text-[#6a6e6e]">
       No books matched your search criteria.
     </div>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <div
         v-for="b in books"
         :key="b.id"

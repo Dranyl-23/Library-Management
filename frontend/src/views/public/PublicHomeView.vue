@@ -46,8 +46,8 @@ onMounted(async () => {
 <template>
   <div class="bg-white">
     <!-- Overtake-Style Inset Light Hero Canvas (#f5f5f5, 30px radius, vertical architectural grid) -->
-    <section class="px-3 sm:px-5 lg:px-6 pt-4">
-      <div class="max-w-7xl mx-auto rounded-[30px] bg-[#f5f5f5] bg-editorial-grid-light border border-black/[0.06] px-5 sm:px-10 lg:px-14 pt-12 sm:pt-16 pb-10 sm:pb-14">
+    <section class="px-3 sm:px-4 lg:px-5 pt-3">
+      <div class="w-full rounded-[30px] bg-[#f5f5f5] bg-editorial-grid-light border border-black/[0.06] px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-5 sm:pb-7">
         <div class="max-w-4xl mx-auto text-center space-y-6">
           <!-- Eyebrow Pill -->
           <div class="eyebrow-pill mx-auto">
@@ -99,9 +99,9 @@ onMounted(async () => {
         </div>
 
         <!-- Asymmetric 2-Column Hero Bento Row -->
-        <div class="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           <!-- Left Photo Bento Card -->
-          <div class="lg:col-span-7 relative rounded-[24px] overflow-hidden min-h-[260px] sm:min-h-[320px] border border-black/8 shadow-xs group">
+          <div class="lg:col-span-7 relative rounded-[24px] overflow-hidden min-h-[280px] sm:min-h-[360px] border border-black/8 shadow-xs group">
             <img
               :src="libraryBg"
               alt="LibraCore Institutional Reading Space"
@@ -181,7 +181,7 @@ onMounted(async () => {
     </section>
 
     <!-- Featured Subject Categories -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section class="w-full px-3 sm:px-5 lg:px-6 py-14">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <div class="eyebrow-pill mb-3">
@@ -224,7 +224,7 @@ onMounted(async () => {
     </section>
 
     <!-- Recent Additions Editorial Grid -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <section class="w-full px-3 sm:px-5 lg:px-6 pb-14">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
           <div class="eyebrow-pill mb-3">
@@ -291,8 +291,8 @@ onMounted(async () => {
     </section>
 
     <!-- Signature Dark Charcoal Editorial Policy Band (#0b0b0c, 30px radius) -->
-    <section class="px-3 sm:px-5 lg:px-6 pb-8">
-      <div class="max-w-7xl mx-auto rounded-[30px] bg-[#0b0b0c] bg-editorial-grid-dark text-white px-6 sm:px-12 py-12 sm:py-16">
+    <section class="px-3 sm:px-4 lg:px-5 pb-6">
+      <div class="w-full rounded-[30px] bg-[#0b0b0c] bg-editorial-grid-dark text-white px-6 sm:px-12 py-12 sm:py-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-6 space-y-4">
             <div class="eyebrow-pill-dark">

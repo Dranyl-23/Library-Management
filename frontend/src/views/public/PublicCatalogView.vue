@@ -108,7 +108,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+  <div class="w-full px-3 sm:px-5 lg:px-6 py-8 space-y-7">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
         <div class="eyebrow-pill mb-3">
@@ -217,14 +217,14 @@ onMounted(async () => {
     </form>
 
     <!-- Results Grid -->
-    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <div v-for="n in 6" :key="n" class="h-44 rounded-[24px] bg-[#f5f5f5] animate-pulse" />
+    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div v-for="n in 8" :key="n" class="h-44 rounded-[24px] bg-[#f5f5f5] animate-pulse" />
     </div>
     <div v-else-if="!books.length" class="rounded-[26px] bg-[#f5f5f5] border border-black/[0.06] p-14 text-center space-y-2">
       <div class="font-display text-base font-semibold text-[#0b0b0c]">No matching books found</div>
       <p class="text-xs text-[#6a6e6e]">Try clearing your filters or searching with different keywords.</p>
     </div>
-    <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <RouterLink
         v-for="book in books"
         :key="book.id"

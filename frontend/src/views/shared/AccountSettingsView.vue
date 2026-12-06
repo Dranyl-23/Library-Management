@@ -35,7 +35,7 @@ async function handlePasswordUpdate() {
 </script>
 
 <template>
-  <div class="max-w-3xl space-y-6">
+  <div class="w-full space-y-6">
     <!-- Account Summary Card -->
     <div class="card-editorial p-6">
       <h2 class="font-display text-xl font-semibold text-[#0b0b0c]">Staff Account Details</h2>

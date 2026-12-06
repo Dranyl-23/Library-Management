@@ -53,7 +53,7 @@ onMounted(fetchBook);
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+  <div class="w-full px-3 sm:px-5 lg:px-6 py-8 space-y-6">
     <RouterLink to="/catalog" class="btn-overtake-outline px-4 py-2 text-xs">
       &larr; Back to Public Catalog
     </RouterLink>

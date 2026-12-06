@@ -61,9 +61,9 @@ async function resendVerificationEmail() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col justify-between bg-white text-[#0b0b0c] px-3 sm:px-5 lg:px-8 py-4 sm:py-6">
+  <div class="min-h-screen flex flex-col justify-between bg-white text-[#0b0b0c] px-3 sm:px-4 lg:px-5 py-4 sm:py-5">
     <!-- Top Compact Editorial Bar -->
-    <header class="max-w-7xl w-full mx-auto flex items-center justify-between gap-4 pb-4">
+    <header class="w-full flex items-center justify-between gap-4 pb-4 px-1">
       <RouterLink to="/" class="inline-flex items-center gap-2.5 group">
         <span class="w-9 h-9 rounded-full bg-[#122020] text-[#9efc65] flex items-center justify-center shadow-xs transition-transform group-hover:scale-105">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -86,8 +86,8 @@ async function resendVerificationEmail() {
     </header>
 
     <!-- Main Split Editorial Bento -->
-    <main class="flex-1 flex items-center justify-center py-2">
-      <div class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+    <main class="flex-1 flex items-stretch py-1">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <!-- Left Panel: Deep Forest-Teal Editorial Visual Card -->
         <div class="lg:col-span-7 relative rounded-[30px] overflow-hidden bg-[#122020] text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between min-h-[420px] lg:min-h-[600px]">
           <img
@@ -321,7 +321,7 @@ async function resendVerificationEmail() {
     </main>
 
     <!-- Bottom Minimal Editorial Footer -->
-    <footer class="max-w-7xl w-full mx-auto pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6a6e6e]">
+    <footer class="w-full pt-4 px-1 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6a6e6e]">
       <div>© 2026 LibraCore®. All rights reserved.</div>
       <div class="flex items-center gap-4">
         <RouterLink to="/" class="hover:text-[#0b0b0c] transition-colors">Public Catalog (OPAC)</RouterLink>
