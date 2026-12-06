@@ -229,6 +229,7 @@ test('dynamic RBAC policies enforce revoked permissions and dashboard fails clos
         'status' => UserStatus::Active,
         'password' => 'StrongPass123!',
     ]);
+    $customUser->forceFill(['email_verified_at' => now()])->save();
 
     Sanctum::actingAs($customUser);
     $this->getJson('/api/v1/dashboard/summary')
@@ -244,6 +245,7 @@ test('dynamic RBAC policies enforce revoked permissions and dashboard fails clos
         'status' => UserStatus::Active,
         'password' => 'StrongPass123!',
     ]);
+    $orphanMemberUser->forceFill(['email_verified_at' => now()])->save();
 
     Sanctum::actingAs($orphanMemberUser);
     $this->getJson('/api/v1/dashboard/summary')

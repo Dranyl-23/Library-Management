@@ -10,6 +10,7 @@ const toastStore = useToastStore();
 
 const state = ref<'verifying' | 'verified' | 'error' | 'resend'>('resend');
 const statusMessage = ref('');
+const requiresApproval = ref(false);
 const resendEmail = ref('');
 const resending = ref(false);
 
@@ -28,8 +29,12 @@ async function verifyFromQuery() {
   try {
     const res = await libraryApi.verifyEmail(id, hash, { expires, signature });
     state.value = 'verified';
+    requiresApproval.value = Boolean(res.data?.requires_approval);
     statusMessage.value =
-      res.message || 'Your email address has been verified. A librarian will now review your membership application.';
+      res.message ||
+      (requiresApproval.value
+        ? 'Your email address has been verified. A librarian will now review your membership application.'
+        : 'Your email address has been verified! You can now sign in to your Folio account.');
   } catch (err: any) {
     state.value = 'error';
     statusMessage.value = err.message || 'This email verification link is invalid or has expired.';
@@ -72,7 +77,9 @@ onMounted(verifyFromQuery);
 
         <div v-else-if="state === 'verified'" class="space-y-4">
           <div class="rounded-2xl bg-lime/25 border border-teal/30 p-4 text-xs text-forest leading-relaxed" role="status">
-            <strong class="block font-display text-sm mb-1">Email Verified!</strong>
+            <strong class="block font-display text-sm mb-1">
+              {{ requiresApproval ? 'Email Verified — Awaiting Approval' : 'Email Verified — Ready to Sign In!' }}
+            </strong>
             {{ statusMessage }}
           </div>
           <div class="flex items-center justify-between">
@@ -109,8 +116,9 @@ onMounted(verifyFromQuery);
             <button
               type="submit"
               :disabled="resending"
-              class="btn-overtake-dark w-full py-2.5 text-xs"
+              class="btn-overtake-dark inline-flex items-center justify-center gap-1.5 w-full py-2.5 text-xs disabled:opacity-50"
             >
+              <LoadingSpinner v-if="resending" size="xs" />
               {{ resending ? 'Sending Link...' : 'Resend Verification Email' }}
             </button>
           </form>

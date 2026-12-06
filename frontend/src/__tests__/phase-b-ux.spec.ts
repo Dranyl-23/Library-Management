@@ -7,6 +7,8 @@ import EmptyState from '@/components/ui/EmptyState.vue';
 import PasswordStrengthMeter from '@/components/ui/PasswordStrengthMeter.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import CopyLabelPrintModal from '@/components/shared/CopyLabelPrintModal.vue';
+import VerifyEmailView from '@/views/auth/VerifyEmailView.vue';
+import { libraryApi } from '@/services/api/library.api';
 import router from '@/router';
 
 describe('Phase B UX, Resilience & Accessibility Components', () => {
@@ -138,5 +140,27 @@ describe('Phase B UX, Resilience & Accessibility Components', () => {
     await router.isReady();
     expect(document.title).toContain('Policies');
     expect(document.title).toContain('Folio');
+  });
+
+  it('VerifyEmailView adapts headline for immediately active accounts vs pending member approvals', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const pinia = createPinia();
+    setActivePinia(pinia);
+
+    vi.spyOn(libraryApi, 'verifyEmail').mockResolvedValueOnce({
+      message: 'Your email address has been verified! You can now sign in to your Folio account.',
+      data: { email_verified: true, requires_approval: false, status: 'active' },
+    });
+
+    await router.push('/verify-email?id=5&hash=abc&expires=9999999999&signature=sig');
+    await router.isReady();
+
+    const wrapper = mount(VerifyEmailView, {
+      global: { plugins: [pinia, router] },
+    });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Email Verified — Ready to Sign In!');
+    expect(wrapper.text()).toContain('You can now sign in to your Folio account.');
   });
 });

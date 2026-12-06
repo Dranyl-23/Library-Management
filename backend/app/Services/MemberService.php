@@ -16,7 +16,6 @@ use App\Notifications\VerifyEmailNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Laravel\Sanctum\PersonalAccessToken;
 
 class MemberService
 {
@@ -51,12 +50,10 @@ class MemberService
             $user = User::create([
                 'role_id' => $memberRole->id,
                 'name' => $fullName,
-                'email' => $data['email'],
+                'email' => Str::lower(trim((string) $data['email'])),
                 'status' => $userStatus,
                 'password' => $rawPassword,
             ]);
-
-            $user->forceFill(['email_verified_at' => now()])->save();
 
             $memberNumber = $data['member_number'] ?? $this->generateUniqueMemberNumber($user->id);
 
@@ -82,6 +79,10 @@ class MemberService
                 after: $member->toArray(),
             );
 
+            DB::afterCommit(static function () use ($user): void {
+                $user->notify(new VerifyEmailNotification(VerifyEmailNotification::CONTEXT_ACCOUNT_CREATED));
+            });
+
             return $member->load('user');
         });
     }
@@ -104,23 +105,25 @@ class MemberService
             }
 
             $isSelfService = $actor !== null && ! $actor->hasPermission('members.manage');
-            $emailChangedBySelf = false;
+            $emailChanged = false;
 
             if (isset($data['email']) && $member->user) {
                 $normalizedNewEmail = Str::lower(trim((string) $data['email']));
                 $normalizedCurrentEmail = Str::lower(trim((string) $member->user->email));
                 $data['email'] = $normalizedNewEmail;
 
-                if ($normalizedNewEmail !== $normalizedCurrentEmail && $isSelfService) {
-                    $currentPassword = (string) ($data['current_password'] ?? '');
-                    if ($currentPassword === '' || ! Hash::check($currentPassword, $member->user->password)) {
-                        throw new DomainException(
-                            message: 'Please provide your current password to change your email address.',
-                            errorCode: 'INVALID_CURRENT_PASSWORD',
-                            statusCode: 422,
-                        );
+                if ($normalizedNewEmail !== $normalizedCurrentEmail) {
+                    if ($isSelfService) {
+                        $currentPassword = (string) ($data['current_password'] ?? '');
+                        if ($currentPassword === '' || ! Hash::check($currentPassword, $member->user->password)) {
+                            throw new DomainException(
+                                message: 'Please provide your current password to change your email address.',
+                                errorCode: 'INVALID_CURRENT_PASSWORD',
+                                statusCode: 422,
+                            );
+                        }
                     }
-                    $emailChangedBySelf = true;
+                    $emailChanged = true;
                 }
             }
 
@@ -164,15 +167,14 @@ class MemberService
                 if (! empty($userUpdates)) {
                     $member->user->update($userUpdates);
 
-                    if ($emailChangedBySelf) {
+                    if ($emailChanged) {
                         $member->user->forceFill(['email_verified_at' => null])->save();
+                        $member->user->tokens()->delete();
 
-                        $currentToken = $actor?->currentAccessToken();
-                        if ($currentToken instanceof PersonalAccessToken) {
-                            $member->user->tokens()->whereKeyNot($currentToken->getKey())->delete();
-                        }
-
-                        $member->user->notify(new VerifyEmailNotification);
+                        $targetUser = $member->user;
+                        DB::afterCommit(static function () use ($targetUser): void {
+                            $targetUser->notify(new VerifyEmailNotification(VerifyEmailNotification::CONTEXT_EMAIL_CHANGE));
+                        });
                     }
 
                     if (isset($userUpdates['status']) && $userUpdates['status'] !== UserStatus::Active) {
@@ -212,7 +214,7 @@ class MemberService
             $user = User::create([
                 'role_id' => $memberRole->id,
                 'name' => $fullName,
-                'email' => $data['email'],
+                'email' => Str::lower(trim((string) $data['email'])),
                 'status' => UserStatus::Pending,
                 'password' => (string) $data['password'],
             ]);
@@ -241,7 +243,9 @@ class MemberService
                 after: $member->toArray(),
             );
 
-            $user->notify(new VerifyEmailNotification);
+            DB::afterCommit(static function () use ($user): void {
+                $user->notify(new VerifyEmailNotification(VerifyEmailNotification::CONTEXT_REGISTRATION));
+            });
 
             return $member->load('user');
         });

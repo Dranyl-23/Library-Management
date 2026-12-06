@@ -42,6 +42,7 @@ test('reservation holds and overdue loans dispatch queued database & mail notifi
         'contact_number' => '+63 917 888 9999',
         'address' => 'Pasig City',
     ], $staff);
+    $memberB->user->forceFill(['email_verified_at' => now()])->save();
 
     $books = Book::with('copies')->take(2)->get();
 

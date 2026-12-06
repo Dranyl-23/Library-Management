@@ -30,8 +30,10 @@ class AuthController extends Controller
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
+        $email = strtolower(trim($validated['email']));
+
         $user = User::with(['role.permissions', 'member'])
-            ->where('email', $validated['email'])
+            ->where('email', $email)
             ->first();
 
         $passwordMatches = Hash::check(
@@ -93,6 +95,20 @@ class AuthController extends Controller
             return response()->json([
                 'message' => 'Your account is inactive or suspended. Please contact the library administrator.',
                 'error_code' => 'ACCOUNT_INACTIVE',
+            ], 403);
+        }
+
+        if ($user->email_verified_at === null) {
+            $this->auditLogService->record(
+                actor: $user,
+                action: 'auth.login_blocked_unverified',
+                subjectType: User::class,
+                subjectId: $user->id,
+            );
+
+            return response()->json([
+                'message' => 'Please verify your email address before signing in. Check your inbox or request a fresh verification link below.',
+                'error_code' => 'EMAIL_UNVERIFIED',
             ], 403);
         }
 

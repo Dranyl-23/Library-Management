@@ -56,7 +56,21 @@ async function handlePasswordUpdate() {
         </div>
         <div class="rounded-2xl bg-surface p-4">
           <dt class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Email Address</dt>
-          <dd class="font-semibold text-ink mt-1">{{ authStore.user?.email }}</dd>
+          <dd class="mt-1 flex flex-wrap items-center gap-2">
+            <span class="font-semibold text-ink">{{ authStore.user?.email }}</span>
+            <span
+              v-if="authStore.user?.email_verified_at || authStore.user?.email_verified"
+              class="rounded-full bg-lime/35 text-forest px-2.5 py-0.5 text-[11px] font-semibold"
+            >
+              Verified
+            </span>
+            <span
+              v-else
+              class="rounded-full bg-amber-50 text-amber-800 px-2.5 py-0.5 text-[11px] font-semibold"
+            >
+              Unverified
+            </span>
+          </dd>
         </div>
         <div class="rounded-2xl bg-surface p-4">
           <dt class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Assigned Role</dt>

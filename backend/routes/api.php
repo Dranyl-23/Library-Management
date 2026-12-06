@@ -136,6 +136,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::patch('/members/{member}', [MemberController::class, 'update']);
         Route::post('/members/{member}/approve', [MemberController::class, 'approve'])->middleware('permission:members.manage')->name('members.approve');
         Route::post('/members/{member}/reject', [MemberController::class, 'reject'])->middleware('permission:members.manage')->name('members.reject');
+        Route::post('/members/{member}/resend-verification', [MemberController::class, 'resendVerification'])
+            ->middleware(['permission:members.manage', 'throttle:password-reset'])
+            ->name('members.resend-verification');
 
         // Circulation: Borrowing, Returning, Renewal
         Route::get('/borrowings', [BorrowingController::class, 'index'])->name('borrowings.index');
@@ -186,6 +189,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.permissions.update');
             Route::get('/permissions', [RoleController::class, 'permissions'])->name('permissions.index');
             Route::apiResource('users', UserController::class)->except(['destroy']);
+            Route::post('/users/{user}/resend-verification', [UserController::class, 'resendVerification'])
+                ->middleware('throttle:password-reset')
+                ->name('users.resend-verification');
             Route::get('/settings', [SystemSettingController::class, 'index'])->name('settings.index');
             Route::put('/settings', [SystemSettingController::class, 'update'])->name('settings.update');
             Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');

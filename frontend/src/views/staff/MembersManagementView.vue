@@ -20,6 +20,7 @@ const meta = ref<any>(null);
 const loading = ref(true);
 const loadError = ref<string | null>(null);
 const approvingId = ref<number | null>(null);
+const resendingId = ref<number | null>(null);
 
 const membershipFilterOptions = [
   { value: '', label: 'All Statuses' },
@@ -145,12 +146,20 @@ async function saveMember() {
     const payload: Record<string, unknown> = { ...form };
     if (!payload.password) delete payload.password;
 
+    const emailChanged =
+      Boolean(editingMember.value) &&
+      form.email.trim().toLowerCase() !== (editingMember.value?.user?.email || '').trim().toLowerCase();
+
     if (editingMember.value) {
       await libraryApi.updateMember(editingMember.value.id, payload);
-      toastStore.success('Member profile updated.');
+      toastStore.success(
+        emailChanged
+          ? 'Member profile updated. A verification email has been sent to the new address.'
+          : 'Member profile updated.'
+      );
     } else {
       await libraryApi.createMember(payload);
-      toastStore.success('Member registered successfully.');
+      toastStore.success('Member registered. A verification email has been sent to their inbox.');
     }
     modalOpen.value = false;
     await loadMembers(filters.page);
@@ -187,6 +196,18 @@ async function handleApprove(member: any) {
     toastStore.error(err.message || 'Unable to approve member.');
   } finally {
     approvingId.value = null;
+  }
+}
+
+async function handleResendVerification(member: any) {
+  resendingId.value = member.id;
+  try {
+    const res = await libraryApi.resendMemberVerification(member.id);
+    toastStore.success(res.message || 'Verification email sent.');
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to resend verification email.');
+  } finally {
+    resendingId.value = null;
   }
 }
 
@@ -314,12 +335,22 @@ onBeforeUnmount(() => {
                 <td class="px-4 py-3 font-semibold text-ink">{{ m.active_borrowings_count ?? 0 }}</td>
                 <td class="px-4 py-3">
                   <StatusBadge :status="m.membership_status" />
-                  <div v-if="m.membership_status === 'pending'" class="text-[11px] mt-1">
-                    <span v-if="m.user?.email_verified_at" class="text-teal-dark font-semibold">Email verified</span>
+                  <div v-if="m.user" class="text-[11px] mt-1">
+                    <span v-if="m.user.email_verified_at" class="text-teal-dark font-semibold">Email verified</span>
                     <span v-else class="text-amber-700 font-semibold">Email unverified</span>
                   </div>
                 </td>
                 <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <button
+                    v-if="m.user && !m.user.email_verified_at"
+                    type="button"
+                    :disabled="resendingId === m.id"
+                    class="rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    @click="handleResendVerification(m)"
+                  >
+                    <LoadingSpinner v-if="resendingId === m.id" size="xs" />
+                    {{ resendingId === m.id ? 'Sending...' : 'Resend Verify' }}
+                  </button>
                   <button
                     v-if="m.membership_status === 'pending'"
                     type="button"

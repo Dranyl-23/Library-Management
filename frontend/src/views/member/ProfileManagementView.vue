@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import PasswordStrengthMeter from '@/components/ui/PasswordStrengthMeter.vue';
 
+const router = useRouter();
 const authStore = useAuthStore();
 const toastStore = useToastStore();
 
@@ -51,6 +53,7 @@ onMounted(() => {
 async function updateProfile() {
   const memberId = authStore.user?.member?.id;
   if (!memberId) return;
+  const didChangeEmail = emailChanged.value;
   savingProfile.value = true;
   profileErrors.value = {};
   try {
@@ -61,17 +64,19 @@ async function updateProfile() {
       contact_number: profileForm.contact_number,
       address: profileForm.address,
     };
-    if (emailChanged.value) {
+    if (didChangeEmail) {
       payload.current_password = profileForm.current_password;
     }
     await libraryApi.updateMember(memberId, payload);
     profileForm.current_password = '';
+    if (didChangeEmail) {
+      toastStore.success('Email updated. Please verify your new email address before signing back in.');
+      authStore.clearSession();
+      router.push({ path: '/login', query: { email_changed: '1' } });
+      return;
+    }
     await authStore.refreshProfile();
-    toastStore.success(
-      emailChanged.value
-        ? 'Profile updated. Please check your new email inbox to verify your address.'
-        : 'Profile details updated.'
-    );
+    toastStore.success('Profile details updated.');
   } catch (err: any) {
     profileErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
@@ -171,7 +176,7 @@ async function changePassword() {
             </svg>
           </button>
         </div>
-        <p class="text-[11px] text-ink-muted">Changing your email will send a fresh verification link.</p>
+        <p class="text-[11px] text-ink-muted">Changing your email will send a fresh verification link and require you to sign in again after verifying.</p>
       </div>
       <div>
         <label for="profile-contact" class="block text-xs font-semibold text-ink mb-1">Contact Number</label>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\PublicRegistrationRequest;
 use App\Http\Resources\Api\V1\MemberResource;
@@ -58,10 +59,16 @@ class PublicRegistrationController extends Controller
             );
         }
 
+        $requiresApproval = $user->status === UserStatus::Pending;
+        $message = $requiresApproval
+            ? 'Your email address has been verified. Once a librarian approves your membership, you can sign in.'
+            : 'Your email address has been verified! You can now sign in to your Folio account.';
+
         return response()->json([
-            'message' => 'Your email address has been verified. Once a librarian approves your membership, you can sign in.',
+            'message' => $message,
             'data' => [
                 'email_verified' => true,
+                'requires_approval' => $requiresApproval,
                 'status' => $user->status->value,
             ],
         ]);
@@ -73,10 +80,14 @@ class PublicRegistrationController extends Controller
             'email' => ['required', 'string', 'email'],
         ]);
 
-        $user = User::query()->where('email', $validated['email'])->first();
+        $user = User::query()->where('email', strtolower(trim($validated['email'])))->first();
 
         if ($user && $user->email_verified_at === null) {
-            $user->notify(new VerifyEmailNotification);
+            $context = $user->status === UserStatus::Pending
+                ? VerifyEmailNotification::CONTEXT_REGISTRATION
+                : VerifyEmailNotification::CONTEXT_ACCOUNT_CREATED;
+
+            $user->notify(new VerifyEmailNotification($context));
 
             $this->auditLogService->record(
                 actor: $user,

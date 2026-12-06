@@ -34,6 +34,18 @@ class EnsureAccountIsActive
             ], 403);
         }
 
+        if ($user->email_verified_at === null) {
+            $token = $user->currentAccessToken();
+            if ($token instanceof PersonalAccessToken) {
+                $token->delete();
+            }
+
+            return response()->json([
+                'message' => 'Please verify your email address before accessing your account. Check your inbox for your verification link.',
+                'error_code' => 'EMAIL_UNVERIFIED',
+            ], 403);
+        }
+
         $user->loadMissing(['role.permissions', 'member']);
 
         if ($user->isMember() && $user->member && $user->member->membership_status !== MembershipStatus::Active) {

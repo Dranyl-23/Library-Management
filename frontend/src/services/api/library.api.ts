@@ -45,7 +45,7 @@ export const libraryApi = {
     publicRegister: (payload: Record<string, unknown>) =>
         apiClient.post<{ message: string; data: Member }>('/public/register', payload).then((r) => r.data),
     verifyEmail: (id: number | string, hash: string, query: { expires: string; signature: string }) =>
-        apiClient.get<{ message: string; data: { email_verified: boolean; status: string } }>(
+        apiClient.get<{ message: string; data: { email_verified: boolean; requires_approval?: boolean; status: string } }>(
             `/auth/email/verify/${id}/${hash}`,
             { params: query }
         ).then((r) => r.data),
@@ -90,6 +90,8 @@ export const libraryApi = {
         apiClient.post<{ data: User }>('/users', payload).then((r) => r.data),
     updateUser: (id: number, payload: Record<string, unknown>) =>
         apiClient.put<{ data: User }>(`/users/${id}`, payload).then((r) => r.data),
+    resendUserVerification: (id: number) =>
+        apiClient.post<{ message: string }>(`/users/${id}/resend-verification`).then((r) => r.data),
     getRoles: () => apiClient.get<{ data: Role[] }>('/roles').then((r) => r.data),
     getPermissions: () => apiClient.get<{ data: Permission[] }>('/permissions').then((r) => r.data),
     createRole: (payload: { name: string; slug?: string; description?: string; permission_ids?: number[] }) =>
@@ -163,6 +165,8 @@ export const libraryApi = {
         apiClient.post<{ data: Member }>(`/members/${id}/approve`).then((r) => r.data),
     rejectMember: (id: number, payload: { reason?: string } = {}) =>
         apiClient.post<{ data: Member }>(`/members/${id}/reject`, payload).then((r) => r.data),
+    resendMemberVerification: (id: number) =>
+        apiClient.post<{ message: string }>(`/members/${id}/resend-verification`).then((r) => r.data),
 
     // Circulation: Borrowings, Returns, Renewals
     getBorrowings: (params: Record<string, unknown> = {}) =>

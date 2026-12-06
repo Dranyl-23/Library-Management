@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\UserStatus;
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreMemberRequest;
 use App\Http\Requests\Api\V1\UpdateMemberRequest;
@@ -11,6 +13,8 @@ use App\Http\Resources\Api\V1\MemberResource;
 use App\Http\Resources\Api\V1\ReservationResource;
 use App\Models\Member;
 use App\Models\User;
+use App\Notifications\VerifyEmailNotification;
+use App\Services\AuditLogService;
 use App\Services\MemberService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +24,10 @@ use Illuminate\Support\Facades\Gate;
 
 class MemberController extends Controller
 {
-    public function __construct(public MemberService $memberService) {}
+    public function __construct(
+        public MemberService $memberService,
+        public AuditLogService $auditLogService,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -133,5 +140,46 @@ class MemberController extends Controller
         $updated = $this->memberService->updateMember($member, $validated, $request->user());
 
         return new MemberResource($updated);
+    }
+
+    public function resendVerification(Request $request, Member $member): JsonResponse
+    {
+        Gate::authorize('create', Member::class);
+
+        $member->loadMissing('user');
+        $user = $member->user;
+
+        if (! $user) {
+            throw new DomainException(
+                message: 'This member does not have a linked user account.',
+                errorCode: 'MEMBER_USER_MISSING',
+                statusCode: 404,
+            );
+        }
+
+        if ($user->email_verified_at !== null) {
+            throw new DomainException(
+                message: 'This member already has a verified email address.',
+                errorCode: 'EMAIL_ALREADY_VERIFIED',
+                statusCode: 409,
+            );
+        }
+
+        $context = $user->status === UserStatus::Pending
+            ? VerifyEmailNotification::CONTEXT_REGISTRATION
+            : VerifyEmailNotification::CONTEXT_ACCOUNT_CREATED;
+
+        $user->notify(new VerifyEmailNotification($context));
+
+        $this->auditLogService->record(
+            actor: $request->user(),
+            action: 'auth.verification_resent_by_staff',
+            subjectType: User::class,
+            subjectId: $user->id,
+        );
+
+        return response()->json([
+            'message' => "Verification email sent to {$user->email}.",
+        ]);
     }
 }

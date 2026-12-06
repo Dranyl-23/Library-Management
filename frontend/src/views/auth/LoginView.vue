@@ -16,6 +16,7 @@ const route = useRoute();
 
 const sessionExpired = computed(() => route.query.expired === '1');
 const passwordResetDone = computed(() => route.query.reset === '1');
+const emailChangedNotice = computed(() => route.query.email_changed === '1');
 
 const form = reactive({
   email: '',
@@ -172,6 +173,15 @@ async function resendVerificationEmail() {
               </p>
             </div>
 
+            <!-- Email Changed Re-verification Notice -->
+            <div
+              v-if="emailChangedNotice && !errorMessage"
+              class="mb-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-semibold text-amber-900"
+              role="status"
+            >
+              Your email address was updated. Please check your new inbox and click the verification link before signing in.
+            </div>
+
             <!-- Password Reset Success Notice -->
             <div
               v-if="passwordResetDone && !errorMessage"
@@ -201,9 +211,10 @@ async function resendVerificationEmail() {
                 v-if="errorCode === 'EMAIL_UNVERIFIED'"
                 type="button"
                 :disabled="resendingVerification"
-                class="btn-overtake-dark px-3.5 py-1.5 text-[11px]"
+                class="btn-overtake-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] disabled:opacity-50"
                 @click="resendVerificationEmail"
               >
+                <LoadingSpinner v-if="resendingVerification" size="xs" />
                 {{ resendingVerification ? 'Sending link...' : 'Resend Verification Email' }}
               </button>
             </div>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
@@ -11,12 +13,15 @@ import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
+const router = useRouter();
+const authStore = useAuthStore();
 const toastStore = useToastStore();
 const users = ref<any[]>([]);
 const roles = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
 const loadError = ref<string | null>(null);
+const resendingId = ref<number | null>(null);
 
 const roleFilterOptions = computed(() => [
   { value: '', label: 'All Roles' },
@@ -128,20 +133,48 @@ async function saveUser() {
     const payload: Record<string, any> = { ...form };
     if (!payload.password) delete payload.password;
 
+    const emailChanged =
+      Boolean(editingUser.value) &&
+      form.email.trim().toLowerCase() !== (editingUser.value?.email || '').trim().toLowerCase();
+    const editingSelf = Boolean(editingUser.value) && editingUser.value.id === authStore.user?.id;
+
     if (editingUser.value) {
       await libraryApi.updateUser(editingUser.value.id, payload);
-      toastStore.success('User account updated.');
+      modalOpen.value = false;
+      if (editingSelf && emailChanged) {
+        toastStore.success('Email updated. Please verify your new email address before signing back in.');
+        authStore.clearSession();
+        router.push({ path: '/login', query: { email_changed: '1' } });
+        return;
+      }
+      toastStore.success(
+        emailChanged
+          ? 'User account updated. A verification email has been sent to the new address.'
+          : 'User account updated.'
+      );
     } else {
       await libraryApi.createUser(payload);
-      toastStore.success('User account created.');
+      modalOpen.value = false;
+      toastStore.success('User account created. A verification email has been sent to their inbox.');
     }
-    modalOpen.value = false;
     await loadData(filters.page);
   } catch (err: any) {
     formErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
   } finally {
     saving.value = false;
+  }
+}
+
+async function handleResendVerification(user: any) {
+  resendingId.value = user.id;
+  try {
+    const res = await libraryApi.resendUserVerification(user.id);
+    toastStore.success(res.message || 'Verification email sent.');
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to resend verification email.');
+  } finally {
+    resendingId.value = null;
   }
 }
 
@@ -249,14 +282,30 @@ onBeforeUnmount(() => {
             <template v-else>
               <tr v-for="u in users" :key="u.id" class="hover:bg-surface/60 transition-colors">
                 <td class="px-4 py-3 font-medium text-ink">{{ u.name }}</td>
-                <td class="px-4 py-3 text-ink-muted">{{ u.email }}</td>
+                <td class="px-4 py-3 text-ink-muted">
+                  <div>{{ u.email }}</div>
+                  <div class="text-[11px] mt-0.5">
+                    <span v-if="u.email_verified_at || u.email_verified" class="text-teal-dark font-semibold">Email verified</span>
+                    <span v-else class="text-amber-700 font-semibold">Email unverified</span>
+                  </div>
+                </td>
                 <td class="px-4 py-3">
                   <StatusBadge :status="u.role?.slug" />
                 </td>
                 <td class="px-4 py-3">
                   <StatusBadge :status="u.status" />
                 </td>
-                <td class="px-4 py-3 text-right">
+                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                  <button
+                    v-if="!u.email_verified_at && !u.email_verified"
+                    type="button"
+                    :disabled="resendingId === u.id"
+                    class="rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    @click="handleResendVerification(u)"
+                  >
+                    <LoadingSpinner v-if="resendingId === u.id" size="xs" />
+                    {{ resendingId === u.id ? 'Sending...' : 'Resend Verify' }}
+                  </button>
                   <button
                     type="button"
                     class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
@@ -300,6 +349,9 @@ onBeforeUnmount(() => {
             class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
           />
           <p v-if="formErrors.email" class="text-xs text-rose-600 mt-1">{{ formErrors.email[0] }}</p>
+          <p class="text-[11px] text-ink-muted mt-1">
+            {{ editingUser ? 'Changing the email resets verification and sends a fresh confirmation link.' : 'A verification link will be sent immediately before the user can sign in.' }}
+          </p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>

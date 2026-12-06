@@ -21,11 +21,13 @@ use App\Models\Payment;
 use App\Models\Publisher;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\VerifyEmailNotification;
 use App\Services\CirculationService;
 use App\Services\ReservationService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
@@ -107,9 +109,10 @@ test('password update revokes other active tokens and account suspension revokes
         ->assertUnauthorized();
 });
 
-test('creating users and registering members sets email_verified_at and revokes tokens on member suspension', function () {
+test('creating users and registering members triggers email verification and revokes tokens on member suspension', function () {
     /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
+    Notification::fake();
 
     $admin = User::where('email', 'admin@library.local')->firstOrFail();
     $librarianRole = Role::where('slug', 'librarian')->firstOrFail();
@@ -124,7 +127,8 @@ test('creating users and registering members sets email_verified_at and revokes 
 
     $userRes->assertCreated();
     $createdUser = User::where('email', 'verified.staff@library.local')->firstOrFail();
-    expect($createdUser->email_verified_at)->not->toBeNull();
+    expect($createdUser->email_verified_at)->toBeNull();
+    Notification::assertSentTo($createdUser, VerifyEmailNotification::class);
 
     $memberRes = $this->actingAs($admin, 'sanctum')
         ->postJson('/api/v1/members', [
@@ -139,7 +143,8 @@ test('creating users and registering members sets email_verified_at and revokes 
     $member = Member::whereHas('user', fn ($q) => $q->where('email', 'verified.member@library.local'))
         ->with('user')
         ->firstOrFail();
-    expect($member->user->email_verified_at)->not->toBeNull();
+    expect($member->user->email_verified_at)->toBeNull();
+    Notification::assertSentTo($member->user, VerifyEmailNotification::class);
 
     $member->user->createToken('member-spa');
     expect($member->user->tokens()->count())->toBe(1);

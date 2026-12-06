@@ -13,12 +13,14 @@ use App\Http\Resources\Api\V1\UserResource;
 use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\VerifyEmailNotification;
 use App\Services\AuditLogService;
 use App\Services\MemberService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -57,15 +59,16 @@ class UserController extends Controller
         $validated = $request->validated();
 
         $user = DB::transaction(function () use ($validated, $request): User {
+            $normalizedEmail = Str::lower(trim((string) $validated['email']));
+
             $user = User::create([
                 'role_id' => $validated['role_id'],
                 'name' => $validated['name'],
-                'email' => $validated['email'],
+                'email' => $normalizedEmail,
                 'password' => $validated['password'],
                 'status' => $validated['status'] ?? UserStatus::Active,
             ]);
 
-            $user->forceFill(['email_verified_at' => now()])->save();
             $user->load('role');
 
             if ($user->role?->slug === RoleSlug::Member->value) {
@@ -94,6 +97,10 @@ class UserController extends Controller
                 subjectId: $user->id,
                 after: $user->toArray(),
             );
+
+            DB::afterCommit(static function () use ($user): void {
+                $user->notify(new VerifyEmailNotification(VerifyEmailNotification::CONTEXT_ACCOUNT_CREATED));
+            });
 
             return $user;
         });
@@ -154,15 +161,30 @@ class UserController extends Controller
                 }
             }
 
+            $emailChanged = false;
+            if (isset($validated['email'])) {
+                $validated['email'] = Str::lower(trim((string) $validated['email']));
+                $emailChanged = $validated['email'] !== Str::lower(trim((string) $lockedUser->email));
+            }
+
             $roleChanged = isset($validated['role_id']) && (int) $validated['role_id'] !== (int) $lockedUser->role_id;
             $statusChanged = isset($validated['status']) && $targetStatusVal !== $lockedUser->status->value;
 
             $lockedUser->update($validated);
+            if ($emailChanged) {
+                $lockedUser->forceFill(['email_verified_at' => null])->save();
+            }
             $lockedUser->load(['role', 'member']);
 
-            // Revoke tokens whenever account is inactive/suspended, password changes, or role changes
-            if ($lockedUser->status !== UserStatus::Active || $passwordChanged || $roleChanged) {
+            // Revoke tokens whenever account is inactive/suspended, password changes, role changes, or email changes
+            if ($lockedUser->status !== UserStatus::Active || $passwordChanged || $roleChanged || $emailChanged) {
                 $lockedUser->tokens()->delete();
+            }
+
+            if ($emailChanged) {
+                DB::afterCommit(static function () use ($lockedUser): void {
+                    $lockedUser->notify(new VerifyEmailNotification(VerifyEmailNotification::CONTEXT_EMAIL_CHANGE));
+                });
             }
 
             // Provision missing Member profile if switched to member role, and sync status changes
@@ -210,6 +232,34 @@ class UserController extends Controller
         });
 
         return new UserResource($updatedUser->load(['role.permissions', 'member']));
+    }
+
+    public function resendVerification(Request $request, User $user): JsonResponse
+    {
+        if ($user->email_verified_at !== null) {
+            throw new DomainException(
+                message: 'This account already has a verified email address.',
+                errorCode: 'EMAIL_ALREADY_VERIFIED',
+                statusCode: 409,
+            );
+        }
+
+        $context = $user->status === UserStatus::Pending
+            ? VerifyEmailNotification::CONTEXT_REGISTRATION
+            : VerifyEmailNotification::CONTEXT_ACCOUNT_CREATED;
+
+        $user->notify(new VerifyEmailNotification($context));
+
+        $this->auditLogService->record(
+            actor: $request->user(),
+            action: 'auth.verification_resent_by_admin',
+            subjectType: User::class,
+            subjectId: $user->id,
+        );
+
+        return response()->json([
+            'message' => "Verification email sent to {$user->email}.",
+        ]);
     }
 
     public function roles(): JsonResponse
