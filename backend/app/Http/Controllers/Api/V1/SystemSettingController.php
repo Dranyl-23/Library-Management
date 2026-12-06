@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpdateSystemSettingsRequest;
 use App\Models\SystemSetting;
 use App\Services\AuditLogService;
+use App\Services\PolicyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -59,8 +60,12 @@ class SystemSettingController extends Controller
                 after: $afterSnapshot,
             );
 
+            DB::afterCommit(static fn () => PolicyService::flushCache());
+
             return $records;
         });
+
+        PolicyService::flushCache();
 
         return response()->json(['data' => $updated]);
     }

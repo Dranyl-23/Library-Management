@@ -41,7 +41,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         ->middleware('throttle:register')
         ->name('public.register');
     Route::get('/auth/email/verify/{id}/{hash}', [PublicRegistrationController::class, 'verifyEmail'])
-        ->middleware('throttle:password-reset')
+        ->middleware('throttle:email-verify')
         ->name('auth.email.verify');
     Route::post('/auth/email/resend', [PublicRegistrationController::class, 'resendVerification'])
         ->middleware('throttle:password-reset')

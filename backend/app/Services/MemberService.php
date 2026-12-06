@@ -14,7 +14,9 @@ use App\Notifications\MembershipApprovedNotification;
 use App\Notifications\MembershipRejectedNotification;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class MemberService
 {
@@ -34,17 +36,29 @@ class MemberService
             $fullName = trim("{$data['first_name']} {$data['last_name']}");
             $rawPassword = ! empty($data['password']) ? (string) $data['password'] : Str::password(16);
 
+            $membershipStatus = $data['membership_status'] ?? MembershipStatus::Active;
+            $statusVal = $membershipStatus instanceof MembershipStatus
+                ? $membershipStatus->value
+                : (string) $membershipStatus;
+
+            $userStatus = match ($statusVal) {
+                MembershipStatus::Active->value => UserStatus::Active,
+                MembershipStatus::Pending->value => UserStatus::Pending,
+                MembershipStatus::Suspended->value => UserStatus::Suspended,
+                default => UserStatus::Inactive,
+            };
+
             $user = User::create([
                 'role_id' => $memberRole->id,
                 'name' => $fullName,
                 'email' => $data['email'],
-                'status' => UserStatus::Active,
+                'status' => $userStatus,
                 'password' => $rawPassword,
             ]);
 
             $user->forceFill(['email_verified_at' => now()])->save();
 
-            $memberNumber = $data['member_number'] ?? sprintf('MBR-%s-%04d', now()->format('Y'), $user->id);
+            $memberNumber = $data['member_number'] ?? $this->generateUniqueMemberNumber($user->id);
 
             $member = Member::create([
                 'user_id' => $user->id,
@@ -56,7 +70,7 @@ class MemberService
                 'address' => $data['address'],
                 'course' => $data['course'] ?? null,
                 'year_level' => $data['year_level'] ?? null,
-                'membership_status' => $data['membership_status'] ?? MembershipStatus::Active,
+                'membership_status' => $membershipStatus,
                 'registered_at' => now(),
             ]);
 
@@ -78,6 +92,38 @@ class MemberService
     public function updateMember(Member $member, array $data, ?User $actor = null): Member
     {
         return DB::transaction(function () use ($member, $data, $actor): Member {
+            $member->loadMissing('user.role');
+
+            // Prevent non-admin staff from mutating an Admin/Librarian user via a linked Member row
+            if ($member->user && ! $member->user->isMember() && ($actor === null || ! $actor->isAdmin())) {
+                throw new DomainException(
+                    message: 'Only an administrator can modify a member profile linked to a staff account.',
+                    errorCode: 'CROSS_ROLE_MUTATION_FORBIDDEN',
+                    statusCode: 403,
+                );
+            }
+
+            $isSelfService = $actor !== null && ! $actor->hasPermission('members.manage');
+            $emailChangedBySelf = false;
+
+            if (isset($data['email']) && $member->user) {
+                $normalizedNewEmail = Str::lower(trim((string) $data['email']));
+                $normalizedCurrentEmail = Str::lower(trim((string) $member->user->email));
+                $data['email'] = $normalizedNewEmail;
+
+                if ($normalizedNewEmail !== $normalizedCurrentEmail && $isSelfService) {
+                    $currentPassword = (string) ($data['current_password'] ?? '');
+                    if ($currentPassword === '' || ! Hash::check($currentPassword, $member->user->password)) {
+                        throw new DomainException(
+                            message: 'Please provide your current password to change your email address.',
+                            errorCode: 'INVALID_CURRENT_PASSWORD',
+                            statusCode: 422,
+                        );
+                    }
+                    $emailChangedBySelf = true;
+                }
+            }
+
             $before = $member->toArray();
 
             $memberFields = array_intersect_key($data, array_flip([
@@ -94,14 +140,12 @@ class MemberService
 
             $member->update($memberFields);
 
-            $member->loadMissing('user');
-
             if ($member->user) {
                 $userUpdates = [];
                 if (isset($data['first_name']) || isset($data['last_name'])) {
                     $userUpdates['name'] = $member->full_name;
                 }
-                if (isset($data['email'])) {
+                if (isset($data['email']) && $data['email'] !== $member->user->email) {
                     $userUpdates['email'] = $data['email'];
                 }
                 if (isset($data['membership_status'])) {
@@ -119,6 +163,17 @@ class MemberService
 
                 if (! empty($userUpdates)) {
                     $member->user->update($userUpdates);
+
+                    if ($emailChangedBySelf) {
+                        $member->user->forceFill(['email_verified_at' => null])->save();
+
+                        $currentToken = $actor?->currentAccessToken();
+                        if ($currentToken instanceof PersonalAccessToken) {
+                            $member->user->tokens()->whereKeyNot($currentToken->getKey())->delete();
+                        }
+
+                        $member->user->notify(new VerifyEmailNotification);
+                    }
 
                     if (isset($userUpdates['status']) && $userUpdates['status'] !== UserStatus::Active) {
                         $member->user->tokens()->delete();
@@ -162,7 +217,7 @@ class MemberService
                 'password' => (string) $data['password'],
             ]);
 
-            $memberNumber = sprintf('MBR-%s-%04d', now()->format('Y'), $user->id);
+            $memberNumber = $this->generateUniqueMemberNumber($user->id);
 
             $member = Member::create([
                 'user_id' => $user->id,
@@ -201,6 +256,14 @@ class MemberService
                 throw new DomainException(
                     message: 'Only pending membership applications can be approved.',
                     errorCode: 'MEMBER_NOT_PENDING',
+                    statusCode: 409,
+                );
+            }
+
+            if ($lockedMember->user && $lockedMember->user->email_verified_at === null) {
+                throw new DomainException(
+                    message: 'The applicant must verify their email address before membership approval.',
+                    errorCode: 'EMAIL_NOT_VERIFIED',
                     statusCode: 409,
                 );
             }
@@ -319,5 +382,24 @@ class MemberService
             'fines' => $fines,
             'unpaid_fines_total' => number_format($unpaidCents / 100, 2, '.', ''),
         ];
+    }
+
+    public function generateUniqueMemberNumber(int $userId): string
+    {
+        $year = now()->format('Y');
+        $candidate = sprintf('MBR-%s-%04d', $year, $userId);
+
+        if (! Member::where('member_number', $candidate)->exists()) {
+            return $candidate;
+        }
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $fallback = sprintf('MBR-%s-%04d-%s', $year, $userId, strtoupper(Str::random(4)));
+            if (! Member::where('member_number', $fallback)->exists()) {
+                return $fallback;
+            }
+        }
+
+        return sprintf('MBR-%s-%s', $year, strtoupper(Str::ulid()->toBase32()));
     }
 }

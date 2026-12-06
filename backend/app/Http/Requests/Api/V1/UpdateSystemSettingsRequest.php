@@ -21,8 +21,8 @@ class UpdateSystemSettingsRequest extends FormRequest
         $allowedKeys = array_keys((array) config('library.policies', []));
 
         return [
-            'settings' => ['required', 'array', 'min:1'],
-            'settings.*.setting_key' => ['required', 'string', Rule::in($allowedKeys)],
+            'settings' => ['required', 'array', 'min:1', 'max:20'],
+            'settings.*.setting_key' => ['required', 'string', 'distinct', Rule::in($allowedKeys)],
             'settings.*.value' => ['required'],
         ];
     }

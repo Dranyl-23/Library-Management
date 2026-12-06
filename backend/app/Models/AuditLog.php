@@ -39,6 +39,17 @@ class AuditLog extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::updating(static function (): never {
+            throw new \LogicException('Audit logs are immutable and cannot be updated.');
+        });
+
+        static::deleting(static function (): never {
+            throw new \LogicException('Audit logs are immutable and cannot be deleted.');
+        });
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */

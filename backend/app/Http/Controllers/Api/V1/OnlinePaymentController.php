@@ -51,9 +51,15 @@ class OnlinePaymentController extends Controller
     public function webhook(Request $request, string $driver): JsonResponse
     {
         $signature = (string) $request->header('X-Payment-Signature', '');
+        $timestamp = $request->header('X-Payment-Timestamp');
         $rawPayload = (string) $request->getContent();
 
-        $intent = $this->onlinePaymentService->handleWebhook($driver, $rawPayload, $signature);
+        $intent = $this->onlinePaymentService->handleWebhook(
+            driverName: $driver,
+            rawPayload: $rawPayload,
+            signature: $signature,
+            timestamp: is_string($timestamp) ? $timestamp : null,
+        );
 
         return response()->json([
             'message' => 'Webhook processed successfully.',

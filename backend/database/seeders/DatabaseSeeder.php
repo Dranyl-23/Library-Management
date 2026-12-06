@@ -66,55 +66,58 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 3. Seed Demo Accounts (for local/development seeding)
-        $adminUser = User::updateOrCreate(
-            ['email' => 'admin@library.local'],
-            [
-                'role_id' => $roleModels[RoleSlug::Admin->value]->id,
-                'name' => 'System Administrator',
-                'status' => UserStatus::Active,
-                'email_verified_at' => now(),
-                'password' => Hash::make('password'),
-            ]
-        );
+        // 3. Seed Demo Accounts (strictly restricted to non-production environments)
+        $adminUser = null;
+        if (! app()->isProduction()) {
+            $adminUser = User::updateOrCreate(
+                ['email' => 'admin@library.local'],
+                [
+                    'role_id' => $roleModels[RoleSlug::Admin->value]->id,
+                    'name' => 'System Administrator',
+                    'status' => UserStatus::Active,
+                    'email_verified_at' => now(),
+                    'password' => Hash::make('password'),
+                ]
+            );
 
-        User::updateOrCreate(
-            ['email' => 'librarian@library.local'],
-            [
-                'role_id' => $roleModels[RoleSlug::Librarian->value]->id,
-                'name' => 'Head Librarian',
-                'status' => UserStatus::Active,
-                'email_verified_at' => now(),
-                'password' => Hash::make('password'),
-            ]
-        );
+            User::updateOrCreate(
+                ['email' => 'librarian@library.local'],
+                [
+                    'role_id' => $roleModels[RoleSlug::Librarian->value]->id,
+                    'name' => 'Head Librarian',
+                    'status' => UserStatus::Active,
+                    'email_verified_at' => now(),
+                    'password' => Hash::make('password'),
+                ]
+            );
 
-        $memberUser = User::updateOrCreate(
-            ['email' => 'member@library.local'],
-            [
-                'role_id' => $roleModels[RoleSlug::Member->value]->id,
-                'name' => 'Juan Dela Cruz',
-                'status' => UserStatus::Active,
-                'email_verified_at' => now(),
-                'password' => Hash::make('password'),
-            ]
-        );
+            $memberUser = User::updateOrCreate(
+                ['email' => 'member@library.local'],
+                [
+                    'role_id' => $roleModels[RoleSlug::Member->value]->id,
+                    'name' => 'Juan Dela Cruz',
+                    'status' => UserStatus::Active,
+                    'email_verified_at' => now(),
+                    'password' => Hash::make('password'),
+                ]
+            );
 
-        Member::updateOrCreate(
-            ['user_id' => $memberUser->id],
-            [
-                'member_number' => 'MBR-2026-0001',
-                'student_id' => 'STU-2026-00001',
-                'first_name' => 'Juan',
-                'last_name' => 'Dela Cruz',
-                'contact_number' => '+63 917 123 4567',
-                'address' => 'Manila, Philippines',
-                'course' => 'BS Information Technology',
-                'year_level' => '3rd Year',
-                'membership_status' => MembershipStatus::Active,
-                'registered_at' => now(),
-            ]
-        );
+            Member::updateOrCreate(
+                ['user_id' => $memberUser->id],
+                [
+                    'member_number' => 'MBR-2026-0001',
+                    'student_id' => 'STU-2026-00001',
+                    'first_name' => 'Juan',
+                    'last_name' => 'Dela Cruz',
+                    'contact_number' => '+63 917 123 4567',
+                    'address' => 'Manila, Philippines',
+                    'course' => 'BS Information Technology',
+                    'year_level' => '3rd Year',
+                    'membership_status' => MembershipStatus::Active,
+                    'registered_at' => now(),
+                ]
+            );
+        }
 
         // 4. Seed System Settings from config('library.policies')
         foreach (config('library.policies', []) as $key => $value) {
@@ -123,7 +126,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'setting_value' => ['value' => $value],
                     'description' => 'Institutional circulation policy: '.str_replace('_', ' ', $key),
-                    'updated_by' => $adminUser->id,
+                    'updated_by' => $adminUser?->id,
                 ]
             );
         }

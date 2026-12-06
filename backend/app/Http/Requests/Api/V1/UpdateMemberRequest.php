@@ -24,6 +24,7 @@ class UpdateMemberRequest extends FormRequest
 
         return [
             'email' => ['sometimes', 'required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
+            'current_password' => ['nullable', 'string', 'max:255'],
             'member_number' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('members', 'member_number')->ignore($memberId)],
             'student_id' => ['nullable', 'string', 'max:50', Rule::unique('members', 'student_id')->ignore($memberId)],
             'first_name' => ['sometimes', 'required', 'string', 'max:100'],

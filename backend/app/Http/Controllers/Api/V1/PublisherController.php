@@ -19,7 +19,8 @@ class PublisherController extends Controller
         $query = Publisher::query()->withCount('books');
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where('name', 'like', "%{$search}%");
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where('name', 'like', "%{$escapedSearch}%");
         }
 
         return PublisherResource::collection($query->orderBy('name')->get());

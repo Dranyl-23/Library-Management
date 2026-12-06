@@ -35,14 +35,14 @@ class RoleController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'slug' => ['nullable', 'string', 'max:60', 'regex:/^[a-z0-9_\-]+$/', 'unique:roles,slug'],
-            'description' => ['nullable', 'string', 'max:500'],
+            'name' => ['required', 'string', 'max:80', 'unique:roles,name'],
+            'slug' => ['nullable', 'string', 'max:50', 'regex:/^[a-z0-9_\-]+$/', 'unique:roles,slug'],
+            'description' => ['nullable', 'string', 'max:255'],
             'permission_ids' => ['nullable', 'array'],
             'permission_ids.*' => ['integer', 'exists:permissions,id'],
         ]);
 
-        $slug = $validated['slug'] ?? Str::slug($validated['name'], '_');
+        $slug = $validated['slug'] ?? Str::substr(Str::slug($validated['name'], '_'), 0, 50);
         if (Role::where('slug', $slug)->exists()) {
             throw new DomainException(
                 message: "A role with slug [{$slug}] already exists.",

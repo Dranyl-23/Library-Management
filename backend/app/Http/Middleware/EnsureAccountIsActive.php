@@ -34,17 +34,21 @@ class EnsureAccountIsActive
             ], 403);
         }
 
-        $user->loadMissing(['role', 'member']);
+        $user->loadMissing(['role.permissions', 'member']);
 
-        if ($user->isMember() && $user->member && in_array($user->member->membership_status, [MembershipStatus::Pending, MembershipStatus::Inactive, MembershipStatus::Suspended, MembershipStatus::Rejected], true)) {
+        if ($user->isMember() && $user->member && $user->member->membership_status !== MembershipStatus::Active) {
             $token = $user->currentAccessToken();
             if ($token instanceof PersonalAccessToken) {
                 $token->delete();
             }
 
+            $isExpired = $user->member->membership_status === MembershipStatus::Expired;
+
             return response()->json([
-                'message' => 'Your library membership is currently inactive, pending, or suspended.',
-                'error_code' => 'MEMBERSHIP_INACTIVE',
+                'message' => $isExpired
+                    ? 'Your library membership has expired. Please contact the circulation desk to renew.'
+                    : 'Your library membership is currently inactive, pending, or suspended.',
+                'error_code' => $isExpired ? 'MEMBERSHIP_EXPIRED' : 'MEMBERSHIP_INACTIVE',
             ], 403);
         }
 

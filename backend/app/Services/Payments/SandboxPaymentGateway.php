@@ -25,12 +25,13 @@ class SandboxPaymentGateway implements PaymentGatewayInterface
             ]),
             'metadata' => [
                 'mode' => 'sandbox',
-                'simulator_enabled' => (bool) config('payments.drivers.sandbox.allow_simulator', true),
+                'simulator_enabled' => app()->environment(['local', 'testing'])
+                    && (bool) config('payments.drivers.sandbox.allow_simulator', false),
             ],
         ];
     }
 
-    public function verifyWebhookSignature(string $rawPayload, string $signature): bool
+    public function verifyWebhookSignature(string $rawPayload, string $signature, ?string $timestamp = null): bool
     {
         $secret = (string) config('payments.drivers.sandbox.webhook_secret', '');
 
@@ -38,29 +39,51 @@ class SandboxPaymentGateway implements PaymentGatewayInterface
             return false;
         }
 
+        if ($timestamp !== null && $timestamp !== '') {
+            if (! ctype_digit($timestamp)) {
+                return false;
+            }
+
+            $tolerance = (int) config('payments.webhook_tolerance_seconds', 300);
+            if (abs(now()->timestamp - (int) $timestamp) > $tolerance) {
+                return false;
+            }
+
+            $expected = hash_hmac('sha256', $timestamp.'.'.$rawPayload, $secret);
+
+            return hash_equals($expected, $signature);
+        }
+
         $expected = hash_hmac('sha256', $rawPayload, $secret);
 
         return hash_equals($expected, $signature);
     }
 
-    public function signPayload(string $rawPayload): string
+    public function signPayload(string $rawPayload, ?string $timestamp = null): string
     {
         $secret = (string) config('payments.drivers.sandbox.webhook_secret', '');
+
+        if ($timestamp !== null && $timestamp !== '') {
+            return hash_hmac('sha256', $timestamp.'.'.$rawPayload, $secret);
+        }
 
         return hash_hmac('sha256', $rawPayload, $secret);
     }
 
     /**
      * @param  array<string, mixed>  $payload
-     * @return array{event: string, external_reference: string, provider_reference: string, status: string}
+     * @return array{event: string, external_reference: string, provider_reference: string, status: string, amount: ?string}
      */
     public function parseWebhookPayload(array $payload): array
     {
         return [
-            'event' => (string) ($payload['event'] ?? 'payment.succeeded'),
+            'event' => (string) ($payload['event'] ?? ''),
             'external_reference' => (string) ($payload['external_reference'] ?? ''),
             'provider_reference' => (string) ($payload['provider_reference'] ?? ''),
-            'status' => (string) ($payload['status'] ?? 'succeeded'),
+            'status' => (string) ($payload['status'] ?? ''),
+            'amount' => isset($payload['amount']) && is_numeric($payload['amount'])
+                ? number_format((float) $payload['amount'], 2, '.', '')
+                : null,
         ];
     }
 }

@@ -9,12 +9,13 @@ class PurchaseRequestPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isStaff() || $user->isMember();
+        return $user->hasAnyPermission(['acquisitions.view', 'acquisitions.manage', 'acquisitions.request']);
     }
 
     public function view(User $user, PurchaseRequest $purchaseRequest): bool
     {
-        return $user->isStaff() || $purchaseRequest->requested_by_user_id === $user->id;
+        return $user->hasAnyPermission(['acquisitions.view', 'acquisitions.manage'])
+            || ($user->hasPermission('acquisitions.request') && $purchaseRequest->requested_by_user_id === $user->id);
     }
 
     public function create(User $user): bool

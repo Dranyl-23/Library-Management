@@ -53,7 +53,18 @@ class PasswordResetController extends Controller
         $email = Str::lower(trim($validated['email']));
         $targetUser = User::where('email', $email)->first();
 
-        if ($targetUser && $targetUser->status !== UserStatus::Active) {
+        // Always verify token existence BEFORE revealing account status to prevent unauthenticated enumeration
+        if (! $targetUser || ! Password::broker()->tokenExists($targetUser, $validated['token'])) {
+            return response()->json([
+                'message' => 'This password reset link is invalid or has expired.',
+                'error_code' => 'INVALID_RESET_TOKEN',
+                'errors' => [
+                    'email' => ['This password reset link is invalid or has expired.'],
+                ],
+            ], 422);
+        }
+
+        if ($targetUser->status !== UserStatus::Active) {
             return response()->json([
                 'message' => 'This account is inactive or suspended and cannot reset its password.',
                 'error_code' => 'ACCOUNT_INACTIVE',
@@ -87,10 +98,10 @@ class PasswordResetController extends Controller
 
         if ($status !== Password::PASSWORD_RESET) {
             return response()->json([
-                'message' => __($status),
+                'message' => 'This password reset link is invalid or has expired.',
                 'error_code' => 'INVALID_RESET_TOKEN',
                 'errors' => [
-                    'email' => [__($status)],
+                    'email' => ['This password reset link is invalid or has expired.'],
                 ],
             ], 422);
         }

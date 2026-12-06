@@ -129,6 +129,7 @@ class User extends Authenticatable
 
     public function hasRole(RoleSlug|string $role): bool
     {
+        $this->loadMissing('role');
         $slug = $role instanceof RoleSlug ? $role->value : $role;
 
         return $this->role?->slug === $slug;
@@ -156,6 +157,8 @@ class User extends Authenticatable
 
     public function hasPermission(string $permissionSlug): bool
     {
+        $this->loadMissing('role.permissions');
+
         if ($this->isAdmin()) {
             return true;
         }
@@ -165,6 +168,20 @@ class User extends Authenticatable
         }
 
         return $this->role->permissions->contains('slug', $permissionSlug);
+    }
+
+    /**
+     * @param  list<string>  $permissionSlugs
+     */
+    public function hasAnyPermission(array $permissionSlugs): bool
+    {
+        foreach ($permissionSlugs as $slug) {
+            if ($this->hasPermission($slug)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function sendPasswordResetNotification($token): void

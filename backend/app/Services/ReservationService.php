@@ -27,6 +27,23 @@ class ReservationService
     public function placeReservation(Member $member, Book $book, ?User $actor = null): Reservation
     {
         return DB::transaction(function () use ($member, $book, $actor): Reservation {
+            // Canonical lock order: Book -> BookCopy -> Member -> Reservation
+            $lockedBook = Book::whereKey($book->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedBook->archived_at !== null) {
+                throw new DomainException(
+                    message: 'Archived books cannot be reserved.',
+                    errorCode: 'BOOK_ARCHIVED',
+                    statusCode: 409,
+                );
+            }
+
+            $availableCopy = BookCopy::query()
+                ->where('book_id', $lockedBook->id)
+                ->where('status', CopyStatus::Available)
+                ->lockForUpdate()
+                ->first();
+
             $lockedMember = Member::with('user')->whereKey($member->id)->lockForUpdate()->firstOrFail();
 
             if (! $lockedMember->isActive() || ($lockedMember->user && ! $lockedMember->user->isActive())) {
@@ -37,18 +54,10 @@ class ReservationService
                 );
             }
 
-            if ($book->archived_at !== null) {
-                throw new DomainException(
-                    message: 'Archived books cannot be reserved.',
-                    errorCode: 'BOOK_ARCHIVED',
-                    statusCode: 409,
-                );
-            }
-
             // Prevent duplicate active reservation for the same book
             $alreadyReserved = Reservation::query()
                 ->where('member_id', $lockedMember->id)
-                ->where('book_id', $book->id)
+                ->where('book_id', $lockedBook->id)
                 ->whereIn('status', [ReservationStatus::Pending, ReservationStatus::ReadyForPickup])
                 ->lockForUpdate()
                 ->exists();
@@ -65,7 +74,7 @@ class ReservationService
             $alreadyBorrowed = Borrowing::query()
                 ->where('member_id', $lockedMember->id)
                 ->whereIn('status', [BorrowingStatus::Active, BorrowingStatus::Overdue])
-                ->whereHas('copy', fn ($q) => $q->where('book_id', $book->id))
+                ->whereHas('copy', fn ($q) => $q->where('book_id', $lockedBook->id))
                 ->exists();
 
             if ($alreadyBorrowed) {
@@ -87,15 +96,8 @@ class ReservationService
                 );
             }
 
-            // Check if an available physical copy can be immediately held for pickup
-            $availableCopy = BookCopy::query()
-                ->where('book_id', $book->id)
-                ->where('status', CopyStatus::Available)
-                ->lockForUpdate()
-                ->first();
-
             $maxQueuePos = (int) Reservation::query()
-                ->where('book_id', $book->id)
+                ->where('book_id', $lockedBook->id)
                 ->where('status', ReservationStatus::Pending)
                 ->lockForUpdate()
                 ->max('queue_position');
@@ -105,7 +107,7 @@ class ReservationService
 
                 $reservation = Reservation::create([
                     'member_id' => $lockedMember->id,
-                    'book_id' => $book->id,
+                    'book_id' => $lockedBook->id,
                     'fulfilled_copy_id' => $availableCopy->id,
                     'reservation_date' => now(),
                     'expires_at' => now()->addHours($this->policyService->reservationHoldHours()),
@@ -115,7 +117,7 @@ class ReservationService
             } else {
                 $reservation = Reservation::create([
                     'member_id' => $lockedMember->id,
-                    'book_id' => $book->id,
+                    'book_id' => $lockedBook->id,
                     'fulfilled_copy_id' => null,
                     'reservation_date' => now(),
                     'expires_at' => null,
@@ -145,6 +147,13 @@ class ReservationService
     public function cancelReservation(Reservation $reservation, User $actor): Reservation
     {
         return DB::transaction(function () use ($reservation, $actor): Reservation {
+            // Canonical lock order: Book -> BookCopy -> Reservation
+            Book::whereKey($reservation->book_id)->lockForUpdate()->firstOrFail();
+
+            if ($reservation->fulfilled_copy_id) {
+                BookCopy::whereKey($reservation->fulfilled_copy_id)->lockForUpdate()->first();
+            }
+
             $lockedReservation = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
 
             if (! in_array($lockedReservation->status, [ReservationStatus::Pending, ReservationStatus::ReadyForPickup], true)) {
@@ -186,6 +195,16 @@ class ReservationService
     public function fulfillReservation(Reservation $reservation, User $staff, ?BookCopy $copy = null): Borrowing
     {
         return DB::transaction(function () use ($reservation, $staff, $copy): Borrowing {
+            // Canonical lock order: Book -> BookCopy -> Reservation
+            Book::whereKey($reservation->book_id)->lockForUpdate()->firstOrFail();
+
+            if ($copy !== null) {
+                BookCopy::whereKey($copy->id)->lockForUpdate()->first();
+            }
+            if ($reservation->fulfilled_copy_id) {
+                BookCopy::whereKey($reservation->fulfilled_copy_id)->lockForUpdate()->first();
+            }
+
             $lockedReservation = Reservation::with('member')->whereKey($reservation->id)->lockForUpdate()->firstOrFail();
 
             if (! in_array($lockedReservation->status, [ReservationStatus::Pending, ReservationStatus::ReadyForPickup], true)) {
@@ -204,11 +223,14 @@ class ReservationService
                 );
             }
 
+            $previouslyHeldCopyId = $lockedReservation->fulfilled_copy_id;
+
             $targetCopy = $copy
-                ?? ($lockedReservation->fulfilled_copy_id ? BookCopy::find($lockedReservation->fulfilled_copy_id) : null)
+                ?? ($previouslyHeldCopyId ? BookCopy::whereKey($previouslyHeldCopyId)->lockForUpdate()->first() : null)
                 ?? BookCopy::query()
                     ->where('book_id', $lockedReservation->book_id)
                     ->where('status', CopyStatus::Available)
+                    ->lockForUpdate()
                     ->first();
 
             if (! $targetCopy) {
@@ -219,11 +241,18 @@ class ReservationService
                 );
             }
 
-            return $this->circulationService->checkout(
+            $borrowing = $this->circulationService->checkout(
                 member: $lockedReservation->member,
                 copy: $targetCopy,
                 staff: $staff,
             );
+
+            // Prevent orphaning a previously held copy when fulfilling with a different available copy
+            if ($previouslyHeldCopyId !== null && $previouslyHeldCopyId !== $targetCopy->id) {
+                $this->releaseOrReassignHeldCopy($previouslyHeldCopyId, $lockedReservation->book_id);
+            }
+
+            return $borrowing;
         });
     }
 
@@ -239,6 +268,12 @@ class ReservationService
 
         foreach ($expiredReservations as $reservation) {
             DB::transaction(function () use ($reservation, &$count): void {
+                // Canonical lock order: Book -> BookCopy -> Reservation
+                Book::whereKey($reservation->book_id)->lockForUpdate()->first();
+                if ($reservation->fulfilled_copy_id) {
+                    BookCopy::whereKey($reservation->fulfilled_copy_id)->lockForUpdate()->first();
+                }
+
                 $locked = Reservation::whereKey($reservation->id)->lockForUpdate()->first();
                 if (! $locked || $locked->status !== ReservationStatus::ReadyForPickup) {
                     return;
@@ -279,15 +314,22 @@ class ReservationService
             return 0;
         }
 
-        Reservation::query()
-            ->whereIn('id', $expiringHolds->pluck('id'))
-            ->update(['expiry_reminded_at' => $now]);
+        $remindedCount = 0;
 
         foreach ($expiringHolds as $reservation) {
-            $reservation->member?->user?->notify(new ReservationHoldExpiringNotification($reservation));
+            $updated = Reservation::query()
+                ->whereKey($reservation->id)
+                ->where('status', ReservationStatus::ReadyForPickup)
+                ->whereNull('expiry_reminded_at')
+                ->update(['expiry_reminded_at' => $now]);
+
+            if ($updated === 1) {
+                $reservation->member?->user?->notify(new ReservationHoldExpiringNotification($reservation));
+                $remindedCount++;
+            }
         }
 
-        return $expiringHolds->count();
+        return $remindedCount;
     }
 
     private function releaseOrReassignHeldCopy(int $copyId, int $bookId): void

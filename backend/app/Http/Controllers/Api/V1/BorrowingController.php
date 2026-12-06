@@ -33,8 +33,9 @@ class BorrowingController extends Controller
         $query = Borrowing::query()
             ->with(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines.payments']);
 
-        if ($user && $user->isMember()) {
-            $query->where('member_id', $user->member?->id ?? 0);
+        if (! $user || ! $user->hasPermission('circulation.view_all')) {
+            $user?->loadMissing('member');
+            $query->where('member_id', $user?->member?->id ?? 0);
         } elseif ($memberId = $request->integer('member_id')) {
             $query->where('member_id', $memberId);
         }
@@ -55,24 +56,30 @@ class BorrowingController extends Controller
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search): void {
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
                 $q->whereHas('member', fn ($mq) => $mq
-                    ->where('member_number', 'like', "%{$search}%")
-                    ->orWhere('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%"))
+                    ->where('member_number', 'like', "%{$escapedSearch}%")
+                    ->orWhere('first_name', 'like', "%{$escapedSearch}%")
+                    ->orWhere('last_name', 'like', "%{$escapedSearch}%"))
                     ->orWhereHas('copy', fn ($cq) => $cq
-                        ->where('accession_number', 'like', "%{$search}%")
-                        ->orWhere('barcode', 'like', "%{$search}%")
-                        ->orWhereHas('book', fn ($bq) => $bq->where('title', 'like', "%{$search}%")));
+                        ->where('accession_number', 'like', "%{$escapedSearch}%")
+                        ->orWhere('barcode', 'like', "%{$escapedSearch}%")
+                        ->orWhereHas('book', fn ($bq) => $bq->where('title', 'like', "%{$escapedSearch}%")));
             });
         }
 
-        if ($from = $request->query('from')) {
-            $query->whereDate('borrow_date', '>=', $from);
+        $dateFilters = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+
+        if (! empty($dateFilters['from'])) {
+            $query->whereDate('borrow_date', '>=', $dateFilters['from']);
         }
 
-        if ($to = $request->query('to')) {
-            $query->whereDate('borrow_date', '<=', $to);
+        if (! empty($dateFilters['to'])) {
+            $query->whereDate('borrow_date', '<=', $dateFilters['to']);
         }
 
         return BorrowingResource::collection($query->latest('borrow_date')->paginate($perPage));

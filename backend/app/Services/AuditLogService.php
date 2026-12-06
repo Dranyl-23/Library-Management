@@ -14,8 +14,16 @@ class AuditLogService
      */
     private const REDACTED_KEYS = [
         'password',
+        'password_confirmation',
+        'current_password',
         'remember_token',
         'token',
+        'access_token',
+        'plain_text_token',
+        'secret',
+        'webhook_secret',
+        'api_key',
+        'authorization',
     ];
 
     /**
@@ -55,10 +63,16 @@ class AuditLogService
             return null;
         }
 
-        foreach (self::REDACTED_KEYS as $key) {
-            unset($payload[$key]);
+        $sanitized = [];
+
+        foreach ($payload as $key => $value) {
+            if (is_string($key) && in_array(strtolower($key), self::REDACTED_KEYS, true)) {
+                continue;
+            }
+
+            $sanitized[$key] = is_array($value) ? $this->sanitize($value) : $value;
         }
 
-        return $payload;
+        return $sanitized;
     }
 }

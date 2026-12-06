@@ -39,6 +39,7 @@ return [
     'rate_limits' => [
         'login' => (int) env('RATE_LIMIT_LOGIN', 5),
         'password_reset' => (int) env('RATE_LIMIT_PASSWORD_RESET', 3),
+        'email_verify' => (int) env('RATE_LIMIT_EMAIL_VERIFY', 10),
         'api' => (int) env('RATE_LIMIT_API', 60),
         'exports' => (int) env('RATE_LIMIT_EXPORTS', 5),
         'public' => (int) env('RATE_LIMIT_PUBLIC', 120),

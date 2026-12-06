@@ -8,6 +8,7 @@ use App\Enums\FineStatus;
 use App\Enums\MembershipStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
+use App\Exceptions\DomainException;
 use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Borrowing;
@@ -35,32 +36,37 @@ class ReportService
      */
     public function dashboardSummary(User $user): array
     {
-        $user->loadMissing(['role', 'member']);
+        $user->loadMissing(['role.permissions', 'member']);
 
-        if ($user->isMember() && $user->member) {
-            $member = $user->member;
+        $hasStaffDashboardAccess = $user->hasAnyPermission([
+            'reports.view',
+            'circulation.view_all',
+            'catalog.manage',
+            'members.view',
+            'inventory.view',
+        ]);
 
-            $unpaidCents = $member->unpaidFines()
-                ->with('payments')
-                ->get()
-                ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
+        if (! $hasStaffDashboardAccess) {
+            if ($user->member && $user->hasAnyPermission(['circulation.view_own', 'fines.view_own', 'reservations.self', 'members.self'])) {
+                $member = $user->member;
 
-            return [
-                'role' => 'member',
-                'active_borrowings_count' => $member->activeBorrowings()->count(),
-                'overdue_borrowings_count' => $member->borrowings()->where('status', BorrowingStatus::Overdue)->count(),
-                'total_borrowing_history_count' => $member->borrowings()->count(),
-                'active_reservations_count' => $member->reservations()->active()->count(),
-                'ready_for_pickup_count' => $member->reservations()->where('status', ReservationStatus::ReadyForPickup)->count(),
-                'unpaid_fines_total' => number_format($unpaidCents / 100, 2, '.', ''),
-            ];
+                return [
+                    'role' => $user->role?->slug ?? 'member',
+                    'active_borrowings_count' => $member->activeBorrowings()->count(),
+                    'overdue_borrowings_count' => $member->borrowings()->where('status', BorrowingStatus::Overdue)->count(),
+                    'total_borrowing_history_count' => $member->borrowings()->count(),
+                    'active_reservations_count' => $member->reservations()->active()->count(),
+                    'ready_for_pickup_count' => $member->reservations()->where('status', ReservationStatus::ReadyForPickup)->count(),
+                    'unpaid_fines_total' => $this->sumOutstandingFines($member->id),
+                ];
+            }
+
+            throw new DomainException(
+                message: 'You do not have permission to view dashboard metrics.',
+                errorCode: 'DASHBOARD_FORBIDDEN',
+                statusCode: 403,
+            );
         }
-
-        $outstandingCents = Fine::query()
-            ->whereIn('status', [FineStatus::Unpaid, FineStatus::PartiallyPaid])
-            ->with('payments')
-            ->get()
-            ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
 
         return [
             'role' => $user->role?->slug ?? 'staff',
@@ -86,7 +92,7 @@ class ReportService
                 'active_reservations' => Reservation::active()->count(),
             ],
             'finance' => [
-                'outstanding_fines_amount' => number_format($outstandingCents / 100, 2, '.', ''),
+                'outstanding_fines_amount' => $this->sumOutstandingFines(),
                 'total_collected_payments' => number_format(
                     (float) Payment::where('status', PaymentStatus::Completed)->sum('amount'),
                     2,
@@ -119,37 +125,43 @@ class ReportService
             ];
         }
 
-        $recentBorrowings = Borrowing::query()
+        $borrowMonthExpr = $this->monthBucketExpression('borrow_date');
+        $borrowingCounts = Borrowing::query()
             ->where('borrow_date', '>=', $start)
-            ->get(['id', 'borrow_date']);
+            ->selectRaw("{$borrowMonthExpr} as month_key, COUNT(*) as total")
+            ->groupByRaw($borrowMonthExpr)
+            ->pluck('total', 'month_key');
 
-        foreach ($recentBorrowings as $borrowing) {
-            $key = $borrowing->borrow_date?->format('Y-m');
-            if ($key && isset($monthKeys[$key])) {
-                $monthKeys[$key]['borrowings']++;
+        foreach ($borrowingCounts as $key => $total) {
+            if (isset($monthKeys[$key])) {
+                $monthKeys[$key]['borrowings'] = (int) $total;
             }
         }
 
-        $recentReturns = ReturnRecord::query()
+        $returnMonthExpr = $this->monthBucketExpression('return_date');
+        $returnCounts = ReturnRecord::query()
             ->where('return_date', '>=', $start)
-            ->get(['id', 'return_date']);
+            ->selectRaw("{$returnMonthExpr} as month_key, COUNT(*) as total")
+            ->groupByRaw($returnMonthExpr)
+            ->pluck('total', 'month_key');
 
-        foreach ($recentReturns as $ret) {
-            $key = $ret->return_date?->format('Y-m');
-            if ($key && isset($monthKeys[$key])) {
-                $monthKeys[$key]['returns']++;
+        foreach ($returnCounts as $key => $total) {
+            if (isset($monthKeys[$key])) {
+                $monthKeys[$key]['returns'] = (int) $total;
             }
         }
 
-        $recentPayments = Payment::query()
+        $paidMonthExpr = $this->monthBucketExpression('paid_at');
+        $paymentSums = Payment::query()
             ->where('status', PaymentStatus::Completed)
             ->where('paid_at', '>=', $start)
-            ->get(['id', 'amount', 'paid_at']);
+            ->selectRaw("{$paidMonthExpr} as month_key, SUM(amount) as total")
+            ->groupByRaw($paidMonthExpr)
+            ->pluck('total', 'month_key');
 
-        foreach ($recentPayments as $payment) {
-            $key = $payment->paid_at?->format('Y-m');
-            if ($key && isset($monthKeys[$key])) {
-                $monthKeys[$key]['collections'] = round($monthKeys[$key]['collections'] + (float) $payment->amount, 2);
+        foreach ($paymentSums as $key => $total) {
+            if (isset($monthKeys[$key])) {
+                $monthKeys[$key]['collections'] = round((float) $total, 2);
             }
         }
 
@@ -197,11 +209,7 @@ class ReportService
             ->values()
             ->all();
 
-        $outstandingCents = Fine::query()
-            ->whereIn('status', [FineStatus::Unpaid, FineStatus::PartiallyPaid])
-            ->with('payments')
-            ->get()
-            ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
+        $outstandingTotal = $this->sumOutstandingFines();
 
         $collectedTotal = number_format(
             (float) Payment::where('status', PaymentStatus::Completed)->sum('amount'),
@@ -224,10 +232,39 @@ class ReportService
             'books_by_category' => $booksByCategory,
             'finance_breakdown' => [
                 'collected_total' => $collectedTotal,
-                'outstanding_total' => number_format($outstandingCents / 100, 2, '.', ''),
+                'outstanding_total' => $outstandingTotal,
                 'waived_total' => $waivedTotal,
             ],
         ];
+    }
+
+    private function monthBucketExpression(string $column): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', {$column})"
+            : "DATE_FORMAT({$column}, '%Y-%m')";
+    }
+
+    private function sumOutstandingFines(?int $memberId = null): string
+    {
+        $finesQuery = Fine::query()->whereIn('status', [FineStatus::Unpaid, FineStatus::PartiallyPaid]);
+        if ($memberId !== null) {
+            $finesQuery->where('member_id', $memberId);
+        }
+        $totalAssessed = number_format((float) ($finesQuery->sum('amount') ?? 0), 2, '.', '');
+
+        $paidQuery = Payment::query()
+            ->join('fines', 'payments.fine_id', '=', 'fines.id')
+            ->where('payments.status', PaymentStatus::Completed)
+            ->whereIn('fines.status', [FineStatus::Unpaid, FineStatus::PartiallyPaid]);
+        if ($memberId !== null) {
+            $paidQuery->where('fines.member_id', $memberId);
+        }
+        $totalPaid = number_format((float) ($paidQuery->sum('payments.amount') ?? 0), 2, '.', '');
+
+        $remaining = bcsub($totalAssessed, $totalPaid, 2);
+
+        return bccomp($remaining, '0.00', 2) < 0 ? '0.00' : $remaining;
     }
 
     /**

@@ -60,6 +60,14 @@ class PurchaseRequestService
         return DB::transaction(function () use ($purchaseRequest, $targetStatus, $staff, $data): PurchaseRequest {
             $locked = PurchaseRequest::with('requester')->whereKey($purchaseRequest->id)->lockForUpdate()->firstOrFail();
 
+            if ($locked->requested_by_user_id === $staff->id && ! $staff->isAdmin()) {
+                throw new DomainException(
+                    message: 'Staff members cannot approve, order, receive, or reject their own purchase request.',
+                    errorCode: 'SELF_REVIEW_FORBIDDEN',
+                    statusCode: 403,
+                );
+            }
+
             $allowedFrom = match ($targetStatus) {
                 PurchaseRequestStatus::Approved => [PurchaseRequestStatus::Pending],
                 PurchaseRequestStatus::Ordered => [PurchaseRequestStatus::Pending, PurchaseRequestStatus::Approved],

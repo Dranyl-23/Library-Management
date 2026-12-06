@@ -52,16 +52,32 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('login', function (Request $request): Limit {
-            $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
+        RateLimiter::for('login', function (Request $request): array {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $ip = (string) $request->ip();
+            $perKeyLimit = (int) config('library.rate_limits.login', 5);
 
-            return Limit::perMinute((int) config('library.rate_limits.login', 5))->by($key);
+            return [
+                Limit::perMinute($perKeyLimit)->by($email.'|'.$ip),
+                Limit::perMinute(max($perKeyLimit * 4, 20))->by('login-ip|'.$ip),
+                Limit::perMinute(max($perKeyLimit * 2, 10))->by('login-email|'.$email),
+            ];
         });
 
-        RateLimiter::for('password-reset', function (Request $request): Limit {
-            $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
+        RateLimiter::for('password-reset', function (Request $request): array {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $ip = (string) $request->ip();
+            $perKeyLimit = (int) config('library.rate_limits.password_reset', 3);
 
-            return Limit::perMinute((int) config('library.rate_limits.password_reset', 3))->by($key);
+            return [
+                Limit::perMinute($perKeyLimit)->by($email.'|'.$ip),
+                Limit::perMinute(max($perKeyLimit * 5, 15))->by('pwreset-ip|'.$ip),
+                Limit::perMinute(max($perKeyLimit * 2, 6))->by('pwreset-email|'.$email),
+            ];
+        });
+
+        RateLimiter::for('email-verify', function (Request $request): Limit {
+            return Limit::perMinute((int) config('library.rate_limits.email_verify', 10))->by((string) $request->ip());
         });
 
         RateLimiter::for('api', function (Request $request): Limit {

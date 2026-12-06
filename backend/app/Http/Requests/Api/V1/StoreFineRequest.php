@@ -20,7 +20,7 @@ class StoreFineRequest extends FormRequest
     {
         return [
             'borrowing_id' => ['required', 'integer', 'exists:borrowings,id'],
-            'amount' => ['required', 'numeric', 'gt:0', 'max:999999.99'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99'],
             'reason' => ['required', Rule::enum(FineReason::class)],
         ];
     }

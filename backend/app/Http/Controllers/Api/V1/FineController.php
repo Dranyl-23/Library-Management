@@ -40,8 +40,9 @@ class FineController extends Controller
 
         $query = Fine::query()->with(['member.user:id,email,status', 'borrowing.copy.book', 'payments']);
 
-        if ($user && $user->isMember()) {
-            $query->where('member_id', $user->member?->id ?? 0);
+        if (! $user || ! $user->hasPermission('fines.view_all')) {
+            $user?->loadMissing('member');
+            $query->where('member_id', $user?->member?->id ?? 0);
         } elseif ($memberId = $request->integer('member_id')) {
             $query->where('member_id', $memberId);
         }

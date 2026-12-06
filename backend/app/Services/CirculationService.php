@@ -9,6 +9,7 @@ use App\Enums\FineReason;
 use App\Enums\FineStatus;
 use App\Enums\ReservationStatus;
 use App\Exceptions\DomainException;
+use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Borrowing;
 use App\Models\Fine;
@@ -32,9 +33,18 @@ class CirculationService
     public function checkout(Member $member, BookCopy $copy, User $staff, ?string $customDueDate = null): Borrowing
     {
         return DB::transaction(function () use ($member, $copy, $staff, $customDueDate): Borrowing {
-            // 1. Lock physical copy first, then member (consistent lock order prevents deadlocks)
+            // 1. Canonical lock order: Book -> BookCopy -> Member -> Borrowing -> Reservation
+            $lockedBook = Book::whereKey($copy->book_id)->lockForUpdate()->firstOrFail();
             $lockedCopy = BookCopy::whereKey($copy->id)->lockForUpdate()->firstOrFail();
             $lockedMember = Member::with('user')->whereKey($member->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedBook->archived_at !== null) {
+                throw new DomainException(
+                    message: 'Cannot check out a copy belonging to an archived book title.',
+                    errorCode: 'BOOK_ARCHIVED',
+                    statusCode: 409,
+                );
+            }
 
             // 2. Validate member account & membership status
             if (! $lockedMember->isActive() || ($lockedMember->user && ! $lockedMember->user->isActive())) {
@@ -45,21 +55,8 @@ class CirculationService
                 );
             }
 
-            // 3. Validate member unpaid fine threshold
-            $unpaidBalanceCents = $lockedMember->unpaidFines()
-                ->with('payments')
-                ->get()
-                ->sum(fn (Fine $f): int => (int) round(((float) $f->remainingBalance()) * 100));
-            $unpaidBalance = $unpaidBalanceCents / 100;
-            $threshold = (float) $this->policyService->maxUnpaidFineThreshold();
-
-            if ($unpaidBalance > $threshold) {
-                throw new DomainException(
-                    message: sprintf('Member has unpaid fines (%.2f) exceeding the allowed threshold (%.2f).', $unpaidBalance, $threshold),
-                    errorCode: 'UNPAID_FINES_BLOCK',
-                    statusCode: 409,
-                );
-            }
+            // 3. Validate member unpaid fine threshold using exact decimal arithmetic
+            $this->assertWithinUnpaidFineThreshold($lockedMember);
 
             // 4. Validate active borrowings limit
             $activeLoansCount = $lockedMember->activeBorrowings()->count();
@@ -159,6 +156,9 @@ class CirculationService
         ?string $damageOrLostFineAmount = null,
     ): ReturnRecord {
         return DB::transaction(function () use ($borrowing, $staff, $conditionOnReturn, $remarks, $damageOrLostFineAmount): ReturnRecord {
+            // Canonical lock order: Book -> BookCopy -> Borrowing -> Reservation
+            $copyRef = BookCopy::whereKey($borrowing->copy_id)->firstOrFail(['id', 'book_id']);
+            Book::whereKey($copyRef->book_id)->lockForUpdate()->firstOrFail();
             $lockedCopy = BookCopy::whereKey($borrowing->copy_id)->lockForUpdate()->firstOrFail();
             $lockedLoan = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
 
@@ -270,9 +270,12 @@ class CirculationService
     public function renew(Borrowing $borrowing, User $actor): Borrowing
     {
         return DB::transaction(function () use ($borrowing, $actor): Borrowing {
+            // Canonical lock order: Book -> BookCopy -> Member -> Borrowing
+            $copyRef = BookCopy::whereKey($borrowing->copy_id)->firstOrFail(['id', 'book_id']);
+            Book::whereKey($copyRef->book_id)->lockForUpdate()->firstOrFail();
+            $lockedCopy = BookCopy::whereKey($borrowing->copy_id)->lockForUpdate()->firstOrFail();
+            $lockedMember = Member::with('user')->whereKey($borrowing->member_id)->lockForUpdate()->firstOrFail();
             $lockedLoan = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
-            $lockedCopy = BookCopy::whereKey($lockedLoan->copy_id)->lockForUpdate()->firstOrFail();
-            $lockedMember = Member::whereKey($lockedLoan->member_id)->lockForUpdate()->firstOrFail();
 
             if ($lockedLoan->status !== BorrowingStatus::Active || $lockedLoan->due_date->isPast()) {
                 throw new DomainException(
@@ -282,13 +285,15 @@ class CirculationService
                 );
             }
 
-            if (! $lockedMember->isActive()) {
+            if (! $lockedMember->isActive() || ($lockedMember->user && ! $lockedMember->user->isActive())) {
                 throw new DomainException(
                     message: 'Inactive or suspended members cannot renew loans.',
                     errorCode: 'MEMBER_INACTIVE',
                     statusCode: 409,
                 );
             }
+
+            $this->assertWithinUnpaidFineThreshold($lockedMember);
 
             $maxRenewals = $this->policyService->maxRenewals();
             if ($lockedLoan->renewed_count >= $maxRenewals) {
@@ -345,16 +350,23 @@ class CirculationService
             return 0;
         }
 
-        Borrowing::query()
-            ->whereIn('id', $overdueLoans->pluck('id'))
-            ->update(['status' => BorrowingStatus::Overdue]);
+        $markedCount = 0;
 
         foreach ($overdueLoans as $loan) {
-            $loan->status = BorrowingStatus::Overdue;
-            $loan->member?->user?->notify(new OverdueLoanReminderNotification($loan));
+            // Atomic conditional update prevents overwriting loans concurrently returned
+            $updated = Borrowing::query()
+                ->whereKey($loan->id)
+                ->where('status', BorrowingStatus::Active)
+                ->update(['status' => BorrowingStatus::Overdue]);
+
+            if ($updated === 1) {
+                $loan->status = BorrowingStatus::Overdue;
+                $loan->member?->user?->notify(new OverdueLoanReminderNotification($loan));
+                $markedCount++;
+            }
         }
 
-        return $overdueLoans->count();
+        return $markedCount;
     }
 
     public function sendDueSoonReminders(int $withinHours = 24): int
@@ -373,14 +385,41 @@ class CirculationService
             return 0;
         }
 
-        Borrowing::query()
-            ->whereIn('id', $dueSoonLoans->pluck('id'))
-            ->update(['due_soon_reminded_at' => $now]);
+        $remindedCount = 0;
 
         foreach ($dueSoonLoans as $loan) {
-            $loan->member?->user?->notify(new DueSoonReminderNotification($loan));
+            $updated = Borrowing::query()
+                ->whereKey($loan->id)
+                ->where('status', BorrowingStatus::Active)
+                ->whereNull('due_soon_reminded_at')
+                ->update(['due_soon_reminded_at' => $now]);
+
+            if ($updated === 1) {
+                $loan->member?->user?->notify(new DueSoonReminderNotification($loan));
+                $remindedCount++;
+            }
         }
 
-        return $dueSoonLoans->count();
+        return $remindedCount;
+    }
+
+    private function assertWithinUnpaidFineThreshold(Member $lockedMember): void
+    {
+        $unpaidBalance = '0.00';
+        $unpaidFines = $lockedMember->unpaidFines()->with('payments')->get();
+
+        foreach ($unpaidFines as $fine) {
+            $unpaidBalance = bcadd($unpaidBalance, $fine->remainingBalance(), 2);
+        }
+
+        $threshold = $this->policyService->maxUnpaidFineThreshold();
+
+        if (bccomp($unpaidBalance, $threshold, 2) > 0) {
+            throw new DomainException(
+                message: sprintf('Member has unpaid fines (%s) exceeding the allowed threshold (%s).', $unpaidBalance, $threshold),
+                errorCode: 'UNPAID_FINES_BLOCK',
+                statusCode: 409,
+            );
+        }
     }
 }

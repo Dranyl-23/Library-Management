@@ -2,15 +2,14 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ResetPasswordNotification extends Notification implements ShouldQueue
+/**
+ * Delivered synchronously so plaintext password reset tokens are never persisted in queue job tables.
+ */
+class ResetPasswordNotification extends Notification
 {
-    use Queueable;
-
     public function __construct(public string $token) {}
 
     /**

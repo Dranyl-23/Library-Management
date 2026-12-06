@@ -20,7 +20,7 @@ class BookCopyResource extends JsonResource
             'condition' => $this->condition?->value ?? $this->condition,
             'status' => $this->status?->value ?? $this->status,
             'acquired_at' => $this->acquired_at?->toDateString(),
-            'notes' => $this->when($request->user()?->isStaff() ?? false, $this->notes),
+            'notes' => $this->when($request->user()?->hasPermission('inventory.view') ?? false, $this->notes),
             'book' => new BookResource($this->whenLoaded('book')),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

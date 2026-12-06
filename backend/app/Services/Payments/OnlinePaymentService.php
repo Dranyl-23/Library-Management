@@ -59,6 +59,20 @@ class OnlinePaymentService
             }
 
             $gateway = $this->gatewayManager->driver($driver);
+
+            // Prevent concurrent duplicate Pending intents for the same fine/driver/balance
+            $existingPending = PaymentIntent::query()
+                ->where('fine_id', $lockedFine->id)
+                ->where('driver', $gateway->driver())
+                ->where('status', PaymentIntentStatus::Pending)
+                ->where('amount', $remainingBalance)
+                ->latest('id')
+                ->first();
+
+            if ($existingPending) {
+                return $existingPending->load(['fine.payments', 'payment']);
+            }
+
             $externalRef = 'PI-'.now()->format('Ymd').'-'.strtoupper(Str::random(10));
             $resolvedIdempotencyKey = $idempotencyKey ?: 'idem-'.$lockedFine->id.'-'.Str::uuid()->toString();
 
@@ -92,11 +106,11 @@ class OnlinePaymentService
         });
     }
 
-    public function handleWebhook(string $driverName, string $rawPayload, string $signature): PaymentIntent
+    public function handleWebhook(string $driverName, string $rawPayload, string $signature, ?string $timestamp = null): PaymentIntent
     {
         $gateway = $this->gatewayManager->driver($driverName);
 
-        if (! $gateway->verifyWebhookSignature($rawPayload, $signature)) {
+        if (! $gateway->verifyWebhookSignature($rawPayload, $signature, $timestamp)) {
             throw new DomainException(
                 message: 'Invalid payment webhook signature.',
                 errorCode: 'INVALID_WEBHOOK_SIGNATURE',
@@ -144,6 +158,15 @@ class OnlinePaymentService
                 return $intent->load(['fine.payments', 'payment']);
             }
 
+            // Terminal failed/expired intents cannot transition to completed
+            if (in_array($intent->status, [PaymentIntentStatus::Failed, PaymentIntentStatus::Expired], true)) {
+                throw new DomainException(
+                    message: 'This payment intent is already closed and cannot be updated.',
+                    errorCode: 'PAYMENT_INTENT_TERMINAL',
+                    statusCode: 409,
+                );
+            }
+
             if ($parsed['status'] !== 'succeeded' && $parsed['event'] !== 'payment.succeeded') {
                 $intent->update([
                     'status' => PaymentIntentStatus::Failed,
@@ -151,6 +174,19 @@ class OnlinePaymentService
                 ]);
 
                 return $intent->load(['fine.payments', 'payment']);
+            }
+
+            // When the gateway supplies a settled amount, ensure it matches the server-locked intent amount
+            if ($parsed['amount'] !== null) {
+                $webhookCents = (int) round(((float) $parsed['amount']) * 100);
+                $intentCents = (int) round(((float) $intent->amount) * 100);
+                if ($webhookCents !== $intentCents) {
+                    throw new DomainException(
+                        message: 'Webhook payment amount does not match expected payment intent amount.',
+                        errorCode: 'WEBHOOK_AMOUNT_MISMATCH',
+                        statusCode: 422,
+                    );
+                }
             }
 
             $actor = $intent->initiatedByUser ?? $intent->fine->member->user;
@@ -189,7 +225,11 @@ class OnlinePaymentService
 
     public function simulateSandboxCompletion(PaymentIntent $intent): PaymentIntent
     {
-        if ($intent->driver !== 'sandbox' || ! (bool) config('payments.drivers.sandbox.allow_simulator', true)) {
+        if (
+            $intent->driver !== 'sandbox'
+            || ! app()->environment(['local', 'testing'])
+            || ! (bool) config('payments.drivers.sandbox.allow_simulator', false)
+        ) {
             throw new DomainException(
                 message: 'Sandbox payment simulator is disabled for this driver or environment.',
                 errorCode: 'SANDBOX_SIMULATOR_DISABLED',
@@ -203,12 +243,14 @@ class OnlinePaymentService
         $payload = json_encode([
             'event' => 'payment.succeeded',
             'status' => 'succeeded',
+            'amount' => (string) $intent->amount,
             'external_reference' => $intent->external_reference,
             'provider_reference' => 'SBX-'.now()->format('YmdHis').'-'.$intent->id,
         ], JSON_THROW_ON_ERROR);
 
-        $signature = $sandbox->signPayload($payload);
+        $timestamp = (string) now()->timestamp;
+        $signature = $sandbox->signPayload($payload, $timestamp);
 
-        return $this->handleWebhook('sandbox', $payload, $signature);
+        return $this->handleWebhook('sandbox', $payload, $signature, $timestamp);
     }
 }

@@ -35,11 +35,11 @@ class AuditLogController extends Controller
         }
 
         if (! empty($validated['search'])) {
-            $search = trim($validated['search']);
-            $query->where(function ($q) use ($search): void {
-                $q->where('action', 'like', "%{$search}%")
-                    ->orWhere('subject_type', 'like', "%{$search}%")
-                    ->orWhereHas('actor', fn ($aq) => $aq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+            $escapedSearch = addcslashes(trim($validated['search']), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
+                $q->where('action', 'like', "%{$escapedSearch}%")
+                    ->orWhere('subject_type', 'like', "%{$escapedSearch}%")
+                    ->orWhereHas('actor', fn ($aq) => $aq->where('name', 'like', "%{$escapedSearch}%")->orWhere('email', 'like', "%{$escapedSearch}%"));
             });
         }
 

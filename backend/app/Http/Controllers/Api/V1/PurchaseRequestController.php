@@ -29,8 +29,8 @@ class PurchaseRequestController extends Controller
         $query = PurchaseRequest::query()
             ->with(['requester:id,name,email', 'reviewer:id,name', 'createdBook:id,title,isbn']);
 
-        if ($user && ! $user->isStaff()) {
-            $query->where('requested_by_user_id', $user->id);
+        if (! $user || ! $user->hasAnyPermission(['acquisitions.view', 'acquisitions.manage'])) {
+            $query->where('requested_by_user_id', $user?->id ?? 0);
         }
 
         if ($status = $request->query('status')) {
@@ -38,10 +38,11 @@ class PurchaseRequestController extends Controller
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search): void {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%")
-                    ->orWhere('isbn', 'like', "%{$search}%");
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
+                $q->where('title', 'like', "%{$escapedSearch}%")
+                    ->orWhere('author', 'like', "%{$escapedSearch}%")
+                    ->orWhere('isbn', 'like', "%{$escapedSearch}%");
             });
         }
 

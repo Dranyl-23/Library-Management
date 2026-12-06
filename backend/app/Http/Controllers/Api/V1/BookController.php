@@ -27,16 +27,18 @@ class BookController extends Controller
                 'availableCopies as available_copies_count',
             ]);
 
-        $includeArchived = $request->boolean('include_archived', false) && ($request->user()?->isStaff() ?? false);
+        $canViewArchived = $request->user()?->hasAnyPermission(['catalog.manage', 'catalog.archive']) ?? false;
+        $includeArchived = $request->boolean('include_archived', false) && $canViewArchived;
         if (! $includeArchived) {
             $query->active();
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search): void {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('isbn', 'like', "%{$search}%")
-                    ->orWhereHas('authors', fn ($aq) => $aq->where('name', 'like', "%{$search}%"));
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
+                $q->where('title', 'like', "%{$escapedSearch}%")
+                    ->orWhere('isbn', 'like', "%{$escapedSearch}%")
+                    ->orWhereHas('authors', fn ($aq) => $aq->where('name', 'like', "%{$escapedSearch}%"));
             });
         }
 
@@ -72,7 +74,7 @@ class BookController extends Controller
 
     public function show(Request $request, Book $book): BookResource
     {
-        if ($book->archived_at !== null && ! ($request->user()?->isStaff() ?? false)) {
+        if ($book->archived_at !== null && ! ($request->user()?->hasAnyPermission(['catalog.manage', 'catalog.archive']) ?? false)) {
             abort(404);
         }
 
@@ -109,7 +111,7 @@ class BookController extends Controller
     public function uploadCover(Request $request, Book $book): BookResource
     {
         $request->validate([
-            'cover' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'cover' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $updated = $this->catalogService->uploadCover($book, $request->file('cover'), $request->user());

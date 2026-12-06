@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PolicyService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SystemSetting extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::saved(static fn () => PolicyService::flushCache());
+        static::deleted(static fn () => PolicyService::flushCache());
+    }
 
     /**
      * @var list<string>

@@ -21,7 +21,7 @@ class ReturnBorrowingRequest extends FormRequest
         return [
             'condition_on_return' => ['required', Rule::enum(CopyCondition::class)],
             'remarks' => ['nullable', 'string', 'max:1000'],
-            'damage_or_lost_fine_amount' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'damage_or_lost_fine_amount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
         ];
     }
 }

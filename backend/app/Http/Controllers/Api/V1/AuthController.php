@@ -15,13 +15,18 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
+    /**
+     * Static bcrypt hash used for constant-time verification when an account does not exist.
+     */
+    private const DUMMY_PASSWORD_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+
     public function __construct(public AuditLogService $auditLogService) {}
 
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -29,7 +34,12 @@ class AuthController extends Controller
             ->where('email', $validated['email'])
             ->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        $passwordMatches = Hash::check(
+            $validated['password'],
+            $user !== null ? $user->password : self::DUMMY_PASSWORD_HASH
+        );
+
+        if (! $user || ! $passwordMatches) {
             $this->auditLogService->record(
                 actor: $user,
                 action: 'auth.login_failed',
@@ -86,17 +96,22 @@ class AuthController extends Controller
             ], 403);
         }
 
-        if ($user->isMember() && $user->member && in_array($user->member->membership_status, [MembershipStatus::Pending, MembershipStatus::Inactive, MembershipStatus::Suspended, MembershipStatus::Rejected], true)) {
+        if ($user->isMember() && $user->member && $user->member->membership_status !== MembershipStatus::Active) {
             $errorCode = match ($user->member->membership_status) {
                 MembershipStatus::Pending => 'ACCOUNT_PENDING_APPROVAL',
                 MembershipStatus::Rejected => 'MEMBERSHIP_REJECTED',
+                MembershipStatus::Expired => 'MEMBERSHIP_EXPIRED',
                 default => 'MEMBERSHIP_INACTIVE',
             };
 
+            $message = match ($errorCode) {
+                'ACCOUNT_PENDING_APPROVAL' => 'Your library membership is pending librarian approval.',
+                'MEMBERSHIP_EXPIRED' => 'Your library membership has expired. Please contact the circulation desk to renew.',
+                default => 'Your library membership is inactive, rejected, or suspended.',
+            };
+
             return response()->json([
-                'message' => $errorCode === 'ACCOUNT_PENDING_APPROVAL'
-                    ? 'Your library membership is pending librarian approval.'
-                    : 'Your library membership is inactive, rejected, or suspended.',
+                'message' => $message,
                 'error_code' => $errorCode,
             ], 403);
         }
@@ -160,8 +175,8 @@ class AuthController extends Controller
     public function updatePassword(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'current_password' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
         ]);
 
         $user = $request->user();

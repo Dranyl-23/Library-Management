@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\CopyStatus;
 use App\Exceptions\DomainException;
+use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -18,12 +19,33 @@ class InventoryService
     public function registerCopy(array $data, ?User $actor = null): BookCopy
     {
         return DB::transaction(function () use ($data, $actor): BookCopy {
+            $book = Book::whereKey($data['book_id'])->lockForUpdate()->firstOrFail();
+
+            if ($book->archived_at !== null) {
+                throw new DomainException(
+                    message: 'Cannot register a new physical copy for an archived book title.',
+                    errorCode: 'BOOK_ARCHIVED',
+                    statusCode: 409,
+                );
+            }
+
+            $requestedStatus = $data['status'] ?? CopyStatus::Available->value;
+            $statusVal = $requestedStatus instanceof CopyStatus ? $requestedStatus->value : (string) $requestedStatus;
+
+            if (in_array($statusVal, [CopyStatus::Borrowed->value, CopyStatus::ReservedHold->value], true)) {
+                throw new DomainException(
+                    message: 'New physical copies cannot be created directly in borrowed or reserved_hold status.',
+                    errorCode: 'INVALID_COPY_STATUS_TRANSITION',
+                    statusCode: 409,
+                );
+            }
+
             $copy = BookCopy::create([
-                'book_id' => $data['book_id'],
+                'book_id' => $book->id,
                 'accession_number' => trim((string) $data['accession_number']),
                 'barcode' => isset($data['barcode']) ? trim((string) $data['barcode']) : null,
                 'condition' => $data['condition'] ?? 'good',
-                'status' => $data['status'] ?? CopyStatus::Available->value,
+                'status' => $statusVal,
                 'acquired_at' => $data['acquired_at'] ?? now()->toDateString(),
                 'notes' => $data['notes'] ?? null,
             ]);
@@ -62,6 +84,22 @@ class InventoryService
                 if ($newStatus === CopyStatus::Borrowed->value && $lockedCopy->status !== CopyStatus::Borrowed) {
                     throw new DomainException(
                         message: 'Copy status cannot be set to borrowed manually. Use the checkout workflow.',
+                        errorCode: 'INVALID_COPY_STATUS_TRANSITION',
+                        statusCode: 409,
+                    );
+                }
+
+                if ($lockedCopy->status === CopyStatus::ReservedHold && $newStatus !== CopyStatus::ReservedHold->value) {
+                    throw new DomainException(
+                        message: 'Cannot manually change status of a copy held for reservation. Cancel or fulfill the reservation first.',
+                        errorCode: 'COPY_CURRENTLY_RESERVED',
+                        statusCode: 409,
+                    );
+                }
+
+                if ($newStatus === CopyStatus::ReservedHold->value && $lockedCopy->status !== CopyStatus::ReservedHold) {
+                    throw new DomainException(
+                        message: 'Copy status cannot be set to reserved_hold manually. Use the reservations workflow.',
                         errorCode: 'INVALID_COPY_STATUS_TRANSITION',
                         statusCode: 409,
                     );

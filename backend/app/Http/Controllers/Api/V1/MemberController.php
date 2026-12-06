@@ -37,12 +37,13 @@ class MemberController extends Controller
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search): void {
-                $q->where('member_number', 'like', "%{$search}%")
-                    ->orWhere('student_id', 'like', "%{$search}%")
-                    ->orWhere('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn ($uq) => $uq->where('email', 'like', "%{$search}%"));
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
+                $q->where('member_number', 'like', "%{$escapedSearch}%")
+                    ->orWhere('student_id', 'like', "%{$escapedSearch}%")
+                    ->orWhere('first_name', 'like', "%{$escapedSearch}%")
+                    ->orWhere('last_name', 'like', "%{$escapedSearch}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('email', 'like', "%{$escapedSearch}%"));
             });
         }
 
@@ -117,14 +118,15 @@ class MemberController extends Controller
 
         $validated = $request->validated();
 
-        // Prevent a self-service member from escalating their own status or identifiers
-        if ($request->user()?->isMember()) {
+        // Prevent self-service users without members.manage from escalating status or identifiers
+        if (! $request->user()?->hasPermission('members.manage')) {
             $validated = Arr::only($validated, [
                 'first_name',
                 'last_name',
                 'contact_number',
                 'address',
                 'email',
+                'current_password',
             ]);
         }
 

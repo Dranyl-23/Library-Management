@@ -30,8 +30,9 @@ class ReservationController extends Controller
 
         $query = Reservation::query()->with(['member.user:id,email,status', 'book', 'fulfilledCopy']);
 
-        if ($user && $user->isMember()) {
-            $query->where('member_id', $user->member?->id ?? 0);
+        if (! $user || ! $user->hasPermission('reservations.view_all')) {
+            $user?->loadMissing('member');
+            $query->where('member_id', $user?->member?->id ?? 0);
         } elseif ($memberId = $request->integer('member_id')) {
             $query->where('member_id', $memberId);
         }
@@ -56,8 +57,9 @@ class ReservationController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        // Members can only place reservations for their own member record
-        if ($user->isMember()) {
+        // Users without reservations.manage can only place reservations for their own member record
+        if (! $user->hasPermission('reservations.manage')) {
+            $user->loadMissing('member');
             if (isset($validated['member_id']) && (int) $validated['member_id'] !== (int) $user->member?->id) {
                 abort(403, 'You may only place reservations for your own account.');
             }

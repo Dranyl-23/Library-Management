@@ -29,13 +29,13 @@ class StoreBookRequest extends FormRequest
         return [
             'isbn' => ['nullable', 'string', 'max:20', 'unique:books,isbn'],
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:10000'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'publisher_id' => ['nullable', 'integer', 'exists:publishers,id'],
             'publication_year' => ['nullable', 'integer', 'min:1450', 'max:'.((int) date('Y') + 1)],
             'edition' => ['nullable', 'string', 'max:80'],
             'language' => ['nullable', 'string', 'max:60'],
-            'author_ids' => ['nullable', 'array'],
+            'author_ids' => ['nullable', 'array', 'max:25'],
             'author_ids.*' => ['integer', 'exists:authors,id'],
         ];
     }

@@ -28,11 +28,11 @@ class StorePurchaseRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'author' => ['nullable', 'string', 'max:255'],
+            'author' => ['nullable', 'string', 'max:180'],
             'isbn' => ['nullable', 'string', 'max:20'],
-            'publisher' => ['nullable', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:180'],
             'publication_year' => ['nullable', 'integer', 'min:1450', 'max:'.((int) date('Y') + 1)],
-            'estimated_price' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'estimated_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
             'justification' => ['nullable', 'string', 'max:1500'],
         ];
     }

@@ -4,18 +4,59 @@ namespace App\Services;
 
 use App\Models\SystemSetting;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Cache;
 
 class PolicyService
 {
+    public const CACHE_KEY = 'folio:system_settings_map';
+
+    /**
+     * @var array<string, mixed>|null
+     */
+    private static ?array $memoizedMap = null;
+
+    public static function flushCache(): void
+    {
+        self::$memoizedMap = null;
+        Cache::forget(self::CACHE_KEY);
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
-        $setting = SystemSetting::query()->where('setting_key', $key)->first();
+        $map = $this->loadSettingsMap();
 
-        if ($setting && is_array($setting->setting_value) && array_key_exists('value', $setting->setting_value)) {
-            return $setting->setting_value['value'];
+        if (array_key_exists($key, $map)) {
+            return $map[$key];
         }
 
         return config("library.policies.{$key}", $default);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function loadSettingsMap(): array
+    {
+        if (self::$memoizedMap !== null) {
+            return self::$memoizedMap;
+        }
+
+        /** @var array<string, mixed> $cached */
+        $cached = Cache::remember(self::CACHE_KEY, now()->addMinutes(5), static function (): array {
+            $result = [];
+
+            foreach (SystemSetting::query()->get(['setting_key', 'setting_value']) as $setting) {
+                if (is_array($setting->setting_value) && array_key_exists('value', $setting->setting_value)) {
+                    $result[$setting->setting_key] = $setting->setting_value['value'];
+                }
+            }
+
+            return $result;
+        });
+
+        self::$memoizedMap = $cached;
+
+        return $cached;
     }
 
     public function maxActiveLoans(): int

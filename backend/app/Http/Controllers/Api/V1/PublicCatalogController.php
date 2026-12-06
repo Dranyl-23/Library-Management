@@ -34,10 +34,11 @@ class PublicCatalogController extends Controller
             ]);
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search): void {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('isbn', 'like', "%{$search}%")
-                    ->orWhereHas('authors', fn ($aq) => $aq->where('name', 'like', "%{$search}%"));
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
+                $q->where('title', 'like', "%{$escapedSearch}%")
+                    ->orWhere('isbn', 'like', "%{$escapedSearch}%")
+                    ->orWhereHas('authors', fn ($aq) => $aq->where('name', 'like', "%{$escapedSearch}%"));
             });
         }
 
@@ -100,6 +101,7 @@ class PublicCatalogController extends Controller
             ->select(['id', 'name', 'description'])
             ->withCount(['books as active_books_count' => fn ($q) => $q->active()])
             ->orderBy('name')
+            ->limit(250)
             ->get();
 
         return response()->json(['data' => $categories]);
@@ -108,8 +110,9 @@ class PublicCatalogController extends Controller
     public function authors(): JsonResponse
     {
         $authors = Author::query()
-            ->select(['id', 'name', 'biography'])
+            ->select(['id', 'name'])
             ->orderBy('name')
+            ->limit(500)
             ->get();
 
         return response()->json(['data' => $authors]);
@@ -120,6 +123,7 @@ class PublicCatalogController extends Controller
         $publishers = Publisher::query()
             ->select(['id', 'name'])
             ->orderBy('name')
+            ->limit(500)
             ->get();
 
         return response()->json(['data' => $publishers]);

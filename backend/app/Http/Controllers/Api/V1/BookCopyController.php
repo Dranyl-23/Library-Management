@@ -40,10 +40,11 @@ class BookCopyController extends Controller
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search): void {
-                $q->where('accession_number', 'like', "%{$search}%")
-                    ->orWhere('barcode', 'like', "%{$search}%")
-                    ->orWhereHas('book', fn ($bq) => $bq->where('title', 'like', "%{$search}%"));
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
+                $q->where('accession_number', 'like', "%{$escapedSearch}%")
+                    ->orWhere('barcode', 'like', "%{$escapedSearch}%")
+                    ->orWhereHas('book', fn ($bq) => $bq->where('title', 'like', "%{$escapedSearch}%"));
             });
         }
 

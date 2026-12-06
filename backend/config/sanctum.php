@@ -34,9 +34,14 @@ return [
     |
     */
 
-    'expiration' => env('SANCTUM_TOKEN_EXPIRATION') !== null
-        ? (int) env('SANCTUM_TOKEN_EXPIRATION')
-        : 480,
+    'expiration' => (static function (): int {
+        $raw = env('SANCTUM_TOKEN_EXPIRATION');
+        if ($raw === null || $raw === '' || ! is_numeric($raw) || (int) $raw <= 0) {
+            return 480;
+        }
+
+        return (int) $raw;
+    })(),
 
     'token_prefix' => env('SANCTUM_TOKEN_PREFIX', 'lc_'),
 

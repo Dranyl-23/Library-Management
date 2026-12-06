@@ -9,21 +9,27 @@ class MemberPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isStaff();
+        return $user->hasPermission('members.view');
     }
 
     public function view(User $user, Member $member): bool
     {
-        return $user->isStaff() || ($user->isMember() && $user->member?->id === $member->id);
+        $user->loadMissing('member');
+
+        return $user->hasPermission('members.view')
+            || ($user->hasPermission('members.self') && $user->member?->id === $member->id);
     }
 
     public function create(User $user): bool
     {
-        return $user->isStaff();
+        return $user->hasPermission('members.manage');
     }
 
     public function update(User $user, Member $member): bool
     {
-        return $user->isStaff() || ($user->isMember() && $user->member?->id === $member->id);
+        $user->loadMissing('member');
+
+        return $user->hasPermission('members.manage')
+            || ($user->hasPermission('members.self') && $user->member?->id === $member->id);
     }
 }

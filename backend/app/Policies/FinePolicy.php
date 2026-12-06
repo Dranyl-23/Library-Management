@@ -9,31 +9,34 @@ class FinePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isStaff() || $user->isMember();
+        return $user->hasAnyPermission(['fines.view_all', 'fines.view_own']);
     }
 
     public function view(User $user, Fine $fine): bool
     {
-        return $user->isStaff() || ($user->isMember() && $fine->member_id === $user->member?->id);
+        $user->loadMissing('member');
+
+        return $user->hasPermission('fines.view_all')
+            || ($user->hasPermission('fines.view_own') && $fine->member_id === $user->member?->id);
     }
 
     public function assess(User $user): bool
     {
-        return $user->isStaff();
+        return $user->hasPermission('fines.assess');
     }
 
     public function recordPayment(User $user): bool
     {
-        return $user->isStaff();
+        return $user->hasPermission('fines.collect_payment');
     }
 
     public function waive(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->hasPermission('fines.waive');
     }
 
     public function voidPayment(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->hasPermission('fines.void_payment');
     }
 }

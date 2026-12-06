@@ -12,6 +12,7 @@ use App\Models\Fine;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class FinePaymentService
 {
@@ -94,7 +95,7 @@ class FinePaymentService
                 );
             }
 
-            $reference = $referenceNumber ?? sprintf('PAY-%s-%06d', now()->format('Ymd'), random_int(1, 999999));
+            $reference = $referenceNumber ?? $this->generateUniqueReferenceNumber();
 
             $payment = Payment::create([
                 'fine_id' => $lockedFine->id,
@@ -214,5 +215,19 @@ class FinePaymentService
 
             return $lockedPayment->load(['fine.member.user:id,email,status', 'fine.payments', 'receivedByUser', 'voidedByUser']);
         });
+    }
+
+    private function generateUniqueReferenceNumber(): string
+    {
+        $datePrefix = now()->format('Ymd');
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $candidate = sprintf('PAY-%s-%s', $datePrefix, strtoupper(bin2hex(random_bytes(4))));
+            if (! Payment::where('reference_number', $candidate)->exists()) {
+                return $candidate;
+            }
+        }
+
+        return sprintf('PAY-%s-%s', $datePrefix, strtoupper(Str::ulid()->toBase32()));
     }
 }

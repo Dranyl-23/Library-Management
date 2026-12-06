@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\MembershipStatus;
 use App\Enums\RoleSlug;
 use App\Enums\UserStatus;
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreUserRequest;
 use App\Http\Requests\Api\V1\UpdateUserRequest;
@@ -13,6 +14,7 @@ use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\MemberService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -20,7 +22,10 @@ use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
-    public function __construct(public AuditLogService $auditLogService) {}
+    public function __construct(
+        public AuditLogService $auditLogService,
+        public MemberService $memberService,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -37,9 +42,10 @@ class UserController extends Controller
         }
 
         if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search): void {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
+            $escapedSearch = addcslashes(mb_substr($search, 0, 120), '%_\\');
+            $query->where(function ($q) use ($escapedSearch): void {
+                $q->where('name', 'like', "%{$escapedSearch}%")
+                    ->orWhere('email', 'like', "%{$escapedSearch}%");
             });
         }
 
@@ -69,7 +75,7 @@ class UserController extends Controller
 
                 Member::create([
                     'user_id' => $user->id,
-                    'member_number' => sprintf('MBR-%s-%04d', now()->format('Y'), $user->id),
+                    'member_number' => $this->memberService->generateUniqueMemberNumber($user->id),
                     'first_name' => $firstName,
                     'last_name' => $lastName,
                     'contact_number' => 'N/A',
@@ -105,28 +111,102 @@ class UserController extends Controller
         $validated = $request->validated();
 
         $updatedUser = DB::transaction(function () use ($validated, $user, $request): User {
-            $before = $user->toArray();
+            $lockedUser = User::with(['role', 'member'])->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $before = $lockedUser->toArray();
 
-            if (empty($validated['password'])) {
+            $passwordChanged = ! empty($validated['password']);
+            if (! $passwordChanged) {
                 unset($validated['password']);
             }
 
-            $user->update($validated);
+            $actor = $request->user();
+            $adminRoleId = Role::where('slug', RoleSlug::Admin->value)->value('id');
+            $targetRoleId = isset($validated['role_id']) ? (int) $validated['role_id'] : (int) $lockedUser->role_id;
+            $targetStatusVal = isset($validated['status'])
+                ? ($validated['status'] instanceof UserStatus ? $validated['status']->value : (string) $validated['status'])
+                : $lockedUser->status->value;
 
-            if ($user->status !== UserStatus::Active) {
-                $user->tokens()->delete();
+            $isCurrentlyAdmin = $lockedUser->isAdmin();
+            $willRemainActiveAdmin = $targetRoleId === (int) $adminRoleId && $targetStatusVal === UserStatus::Active->value;
+
+            if ($actor && $actor->id === $lockedUser->id && $isCurrentlyAdmin && ! $willRemainActiveAdmin) {
+                throw new DomainException(
+                    message: 'You cannot deactivate, suspend, or remove administrator privileges from your own account.',
+                    errorCode: 'SELF_GOVERNANCE_LOCKOUT',
+                    statusCode: 409,
+                );
+            }
+
+            if ($isCurrentlyAdmin && ! $willRemainActiveAdmin) {
+                $otherActiveAdmins = User::query()
+                    ->where('role_id', $adminRoleId)
+                    ->where('status', UserStatus::Active)
+                    ->whereKeyNot($lockedUser->id)
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($otherActiveAdmins === 0) {
+                    throw new DomainException(
+                        message: 'Cannot deactivate or demote the last active administrator account.',
+                        errorCode: 'LAST_ADMIN_PROTECTED',
+                        statusCode: 409,
+                    );
+                }
+            }
+
+            $roleChanged = isset($validated['role_id']) && (int) $validated['role_id'] !== (int) $lockedUser->role_id;
+            $statusChanged = isset($validated['status']) && $targetStatusVal !== $lockedUser->status->value;
+
+            $lockedUser->update($validated);
+            $lockedUser->load(['role', 'member']);
+
+            // Revoke tokens whenever account is inactive/suspended, password changes, or role changes
+            if ($lockedUser->status !== UserStatus::Active || $passwordChanged || $roleChanged) {
+                $lockedUser->tokens()->delete();
+            }
+
+            // Provision missing Member profile if switched to member role, and sync status changes
+            if ($lockedUser->role?->slug === RoleSlug::Member->value && ! $lockedUser->member) {
+                $parts = preg_split('/\s+/', trim($lockedUser->name), 2) ?: [$lockedUser->name];
+                $firstName = $parts[0] ?: $lockedUser->name;
+                $lastName = $parts[1] ?? $firstName;
+
+                Member::create([
+                    'user_id' => $lockedUser->id,
+                    'member_number' => $this->memberService->generateUniqueMemberNumber($lockedUser->id),
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'contact_number' => 'N/A',
+                    'address' => 'Not provided yet',
+                    'membership_status' => match ($lockedUser->status) {
+                        UserStatus::Active => MembershipStatus::Active,
+                        UserStatus::Pending => MembershipStatus::Pending,
+                        UserStatus::Suspended => MembershipStatus::Suspended,
+                        default => MembershipStatus::Inactive,
+                    },
+                    'registered_at' => now(),
+                ]);
+            } elseif ($statusChanged && $lockedUser->member) {
+                $lockedUser->member->update([
+                    'membership_status' => match ($lockedUser->status) {
+                        UserStatus::Active => MembershipStatus::Active,
+                        UserStatus::Pending => MembershipStatus::Pending,
+                        UserStatus::Suspended => MembershipStatus::Suspended,
+                        default => MembershipStatus::Inactive,
+                    },
+                ]);
             }
 
             $this->auditLogService->record(
-                actor: $request->user(),
+                actor: $actor,
                 action: 'user.updated',
                 subjectType: User::class,
-                subjectId: $user->id,
+                subjectId: $lockedUser->id,
                 before: $before,
-                after: $user->fresh()?->toArray(),
+                after: $lockedUser->fresh()?->toArray(),
             );
 
-            return $user;
+            return $lockedUser;
         });
 
         return new UserResource($updatedUser->load(['role.permissions', 'member']));

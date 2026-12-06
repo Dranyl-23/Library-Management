@@ -15,10 +15,12 @@ return [
 
     'default' => env('PAYMENT_GATEWAY', 'sandbox'),
 
+    'webhook_tolerance_seconds' => max(30, (int) env('PAYMENT_WEBHOOK_TOLERANCE_SECONDS', 300)),
+
     'drivers' => [
         'sandbox' => [
-            'webhook_secret' => env('PAYMENT_SANDBOX_WEBHOOK_SECRET', 'folio-sandbox-webhook-secret-change-in-production'),
-            'allow_simulator' => (bool) env('PAYMENT_SANDBOX_SIMULATOR', true),
+            'webhook_secret' => (string) env('PAYMENT_SANDBOX_WEBHOOK_SECRET', ''),
+            'allow_simulator' => filter_var(env('PAYMENT_SANDBOX_SIMULATOR', false), FILTER_VALIDATE_BOOL),
         ],
     ],
 ];
