@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Mail\FolioMailMessage;
 use App\Models\Reservation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -25,12 +26,19 @@ class ReservationHoldExpiringNotification extends Notification implements Should
     public function toMail(object $notifiable): MailMessage
     {
         $bookTitle = $this->reservation->book?->title ?? 'your reserved book';
+        $accession = $this->reservation->fulfilledCopy?->accession_number;
         $expiresAt = $this->reservation->expires_at?->format('F j, Y g:i A') ?? 'soon';
 
-        return (new MailMessage)
+        return FolioMailMessage::make()
+            ->error()
+            ->eyebrow('Hold Expiring Soon')
+            ->preheader("Your pickup hold for \"{$bookTitle}\" expires on {$expiresAt}.")
             ->subject("Pickup Hold Expiring Soon: {$bookTitle}")
             ->greeting("Hello {$notifiable->name},")
-            ->line("Your reserved copy of \"{$bookTitle}\" is still waiting at the circulation desk, and your hold expires on {$expiresAt}.")
+            ->line("Your reserved copy of \"{$bookTitle}\" is still waiting at the circulation desk and your pickup hold is about to expire.")
+            ->detail('Book Title', $bookTitle)
+            ->detail('Copy Accession #', $accession)
+            ->detail('Hold Expires', $expiresAt)
             ->action('View My Reservations', rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/member/reservations')
             ->line('Unclaimed holds are automatically released to the next member in queue.');
     }

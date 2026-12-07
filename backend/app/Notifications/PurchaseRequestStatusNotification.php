@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Enums\PurchaseRequestStatus;
+use App\Mail\FolioMailMessage;
 use App\Models\PurchaseRequest;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -24,15 +26,26 @@ class PurchaseRequestStatusNotification extends Notification implements ShouldQu
 
     public function toMail(object $notifiable): MailMessage
     {
-        $statusLabel = ucfirst($this->purchaseRequest->status->value);
+        $status = $this->purchaseRequest->status;
+        $statusLabel = ucfirst($status->value);
 
-        $mail = (new MailMessage)
+        $mail = FolioMailMessage::make()
+            ->eyebrow('Acquisition Update')
+            ->preheader("Your purchase request for \"{$this->purchaseRequest->title}\" is now {$statusLabel}.")
             ->subject("Purchase Request {$statusLabel}: {$this->purchaseRequest->title}")
             ->greeting("Hello {$notifiable->name},")
-            ->line("Your book purchase request for \"{$this->purchaseRequest->title}\" has been updated to: {$statusLabel}.");
+            ->line("Your book purchase request for \"{$this->purchaseRequest->title}\" has been updated.")
+            ->detail('Requested Title', $this->purchaseRequest->title)
+            ->detail('Current Status', $statusLabel);
+
+        if (in_array($status, [PurchaseRequestStatus::Approved, PurchaseRequestStatus::Ordered, PurchaseRequestStatus::Received], true)) {
+            $mail->success();
+        } elseif ($status === PurchaseRequestStatus::Rejected) {
+            $mail->error();
+        }
 
         if ($this->purchaseRequest->review_notes) {
-            $mail->line("Library Notes: {$this->purchaseRequest->review_notes}");
+            $mail->callout('Library Notes', $this->purchaseRequest->review_notes);
         }
 
         return $mail->action(

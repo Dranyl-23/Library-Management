@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Mail\FolioMailMessage;
 use App\Models\Borrowing;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,12 +31,19 @@ class OverdueLoanReminderNotification extends Notification implements ShouldQueu
         $bookTitle = $this->borrowing->copy?->book?->title ?? 'borrowed book';
         $accession = $this->borrowing->copy?->accession_number;
         $dueDate = $this->borrowing->due_date?->toDayDateTimeString();
+        $borrowingsUrl = rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/member/borrowings';
 
-        return (new MailMessage)
+        return FolioMailMessage::make()
+            ->error()
+            ->eyebrow('Overdue Notice')
+            ->preheader("Your loan for \"{$bookTitle}\" is overdue — please return it promptly.")
             ->subject("Overdue Loan Reminder: {$bookTitle}")
             ->greeting("Hello {$notifiable->name},")
-            ->line("Your loan for \"{$bookTitle}\" (Copy {$accession}) is now overdue.")
-            ->line("Original due date: {$dueDate}.")
+            ->line("Your loan for \"{$bookTitle}\" is past its due date and is now marked overdue.")
+            ->detail('Book Title', $bookTitle)
+            ->detail('Copy Accession #', $accession)
+            ->detail('Original Due Date', $dueDate)
+            ->action('View My Borrowings', $borrowingsUrl)
             ->line('Please return the book promptly to avoid accruing additional overdue fines.');
     }
 

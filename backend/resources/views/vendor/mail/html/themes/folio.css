@@ -1,0 +1,398 @@
+/* Folio Editorial Hybrid Email Theme */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #f5f5f5;
+    color: #373b3b;
+    height: 100%;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+p,
+ul,
+ol,
+blockquote {
+    color: #373b3b;
+    font-size: 15px;
+    line-height: 1.65;
+    margin-top: 0;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+a {
+    color: #1d7556;
+    text-decoration: underline;
+}
+
+a img {
+    border: none;
+}
+
+h1 {
+    color: #0b0b0c;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    margin-top: 0;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+h2 {
+    color: #0b0b0c;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 0;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+h3 {
+    color: #0b0b0c;
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+strong {
+    color: #0b0b0c;
+    font-weight: 600;
+}
+
+/* Outer Shell */
+
+.wrapper {
+    background-color: #f5f5f5;
+    margin: 0;
+    padding: 32px 16px;
+    width: 100%;
+}
+
+.content {
+    margin: 0 auto;
+    max-width: 600px;
+    padding: 0;
+    width: 100%;
+}
+
+/* Main Editorial Card */
+
+.card-shell {
+    background-color: #ffffff;
+    border: 1px solid #e4e6e6;
+    border-radius: 24px;
+    margin: 0 auto;
+    max-width: 600px;
+    overflow: hidden;
+    width: 100%;
+}
+
+/* Deep Forest Brand Header */
+
+.brand-header {
+    background-color: #122020;
+    padding: 24px 32px;
+}
+
+.brand-link {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.brand-wordmark {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.brand-tagline {
+    color: #9cb0b0;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.eyebrow-badge {
+    background-color: #1b2d2d;
+    border: 1px solid #2b4242;
+    border-radius: 9999px;
+    color: #e7efef;
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    padding: 6px 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.accent-bar-primary,
+.accent-bar-success {
+    background-color: #9efc65;
+    font-size: 0;
+    height: 4px;
+    line-height: 4px;
+}
+
+.accent-bar-error {
+    background-color: #ef4444;
+    font-size: 0;
+    height: 4px;
+    line-height: 4px;
+}
+
+/* Card Body */
+
+.content-cell {
+    background-color: #ffffff;
+    padding: 34px 32px 30px 32px;
+}
+
+.content-cell a {
+    word-break: break-word;
+}
+
+/* Action Pill Buttons */
+
+.action {
+    margin: 26px 0;
+    padding: 0;
+    width: 100%;
+}
+
+.button {
+    -webkit-text-size-adjust: none;
+    border-radius: 9999px;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+}
+
+.button-primary,
+.button-blue {
+    background-color: #0b0b0c;
+    border-bottom: 13px solid #0b0b0c;
+    border-left: 28px solid #0b0b0c;
+    border-right: 28px solid #0b0b0c;
+    border-top: 13px solid #0b0b0c;
+    color: #ffffff;
+}
+
+.button-success,
+.button-green {
+    background-color: #122020;
+    border-bottom: 13px solid #122020;
+    border-left: 28px solid #122020;
+    border-right: 28px solid #122020;
+    border-top: 13px solid #122020;
+    color: #9efc65;
+}
+
+.button-error,
+.button-red {
+    background-color: #b91c1c;
+    border-bottom: 13px solid #b91c1c;
+    border-left: 28px solid #b91c1c;
+    border-right: 28px solid #b91c1c;
+    border-top: 13px solid #b91c1c;
+    color: #ffffff;
+}
+
+/* Structured Summary Details Card */
+
+.details-card {
+    background-color: #f5f5f5;
+    border: 1px solid #e6e8e8;
+    border-radius: 16px;
+    margin: 20px 0 24px 0;
+    width: 100%;
+}
+
+.details-row {
+    border-bottom: 1px solid #e8eaea;
+    padding: 12px 18px;
+}
+
+.details-row-last {
+    padding: 12px 18px;
+}
+
+.details-label {
+    color: #6a6e6e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.details-value {
+    color: #0b0b0c;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    padding-top: 3px;
+}
+
+/* Callout / Panel */
+
+.panel {
+    background-color: #f7f8f8;
+    border: 1px solid #e6e8e8;
+    border-left: 4px solid #122020;
+    border-radius: 12px;
+    margin: 20px 0;
+    width: 100%;
+}
+
+.panel-content {
+    padding: 14px 18px;
+}
+
+.panel-title {
+    color: #0b0b0c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.panel-content p {
+    color: #464b4b;
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 0;
+}
+
+/* Salutation */
+
+.salutation {
+    border-top: 1px solid #eceeee;
+    color: #525757;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+/* Subcopy Fallback Link Box */
+
+.subcopy {
+    background-color: #f5f5f5;
+    border: 1px solid #eaebeb;
+    border-radius: 14px;
+    margin-top: 24px;
+    width: 100%;
+}
+
+.subcopy-cell {
+    padding: 14px 16px;
+}
+
+.subcopy p {
+    color: #6a6e6e;
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.subcopy a {
+    color: #1d7556;
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+/* Tables inside Markdown */
+
+.table table {
+    border-collapse: collapse;
+    margin: 20px auto;
+    width: 100%;
+}
+
+.table th {
+    border-bottom: 1px solid #e4e6e6;
+    color: #6a6e6e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 8px 6px;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.table td {
+    border-bottom: 1px solid #eff0f0;
+    color: #373b3b;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 10px 6px;
+}
+
+/* Footer */
+
+.footer {
+    margin: 0 auto;
+    max-width: 600px;
+    width: 100%;
+}
+
+.footer-cell {
+    padding: 24px 16px 8px 16px;
+    text-align: center;
+}
+
+.footer p {
+    color: #6a6e6e;
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0 0 6px 0;
+    text-align: center;
+}
+
+.footer a {
+    color: #1d7556;
+    text-decoration: underline;
+}
+
+.footer-links {
+    color: #6a6e6e;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.footer-links a {
+    color: #122020;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.break-all {
+    word-break: break-all;
+}

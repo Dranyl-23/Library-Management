@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Mail\FolioMailMessage;
 use App\Models\Borrowing;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -25,14 +26,20 @@ class DueSoonReminderNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $bookTitle = $this->borrowing->copy?->book?->title ?? 'your borrowed book';
+        $accession = $this->borrowing->copy?->accession_number;
         $dueDate = $this->borrowing->due_date?->format('F j, Y g:i A') ?? 'soon';
 
-        return (new MailMessage)
+        return FolioMailMessage::make()
+            ->eyebrow('Due Soon Reminder')
+            ->preheader("\"{$bookTitle}\" is due on {$dueDate}.")
             ->subject("Due Soon Reminder: {$bookTitle}")
             ->greeting("Hello {$notifiable->name},")
-            ->line("This is a friendly reminder that \"{$bookTitle}\" is due on {$dueDate}.")
-            ->line('Please return or renew the item before the due date to avoid overdue fines.')
-            ->action('View My Borrowings', rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/member/borrowings');
+            ->line("This is a friendly reminder that your borrowed copy of \"{$bookTitle}\" is coming due soon.")
+            ->detail('Book Title', $bookTitle)
+            ->detail('Copy Accession #', $accession)
+            ->detail('Due Date', $dueDate)
+            ->action('View My Borrowings', rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/member/borrowings')
+            ->line('Please return or renew the item before the due date to avoid overdue fines.');
     }
 
     /**

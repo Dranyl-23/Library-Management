@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Mail\FolioMailMessage;
 use App\Models\Reservation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,21 +31,20 @@ class ReservationReadyForPickupNotification extends Notification implements Shou
         $bookTitle = $this->reservation->book?->title ?? 'your reserved book';
         $accession = $this->reservation->fulfilledCopy?->accession_number;
         $expiresAt = $this->reservation->expires_at?->toDayDateTimeString();
+        $reservationsUrl = rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/member/reservations';
 
-        $mail = (new MailMessage)
+        return FolioMailMessage::make()
+            ->success()
+            ->eyebrow('Ready for Pickup')
+            ->preheader("Your reserved copy of \"{$bookTitle}\" is ready at the circulation desk.")
             ->subject("Book Ready for Pickup: {$bookTitle}")
             ->greeting("Hello {$notifiable->name},")
-            ->line("A physical copy of \"{$bookTitle}\" is now held and ready for pickup at the library circulation desk.");
-
-        if ($accession) {
-            $mail->line("Reserved Copy Accession #: {$accession}");
-        }
-
-        if ($expiresAt) {
-            $mail->line("Please collect this book before {$expiresAt}, after which the hold will automatically expire.");
-        }
-
-        return $mail->line('Thank you for using Folio.');
+            ->line("A physical copy of \"{$bookTitle}\" is now held and ready for pickup at the library circulation desk.")
+            ->detail('Book Title', $bookTitle)
+            ->detail('Reserved Copy Accession #', $accession)
+            ->detail('Pickup Hold Expires', $expiresAt)
+            ->action('View My Reservations', $reservationsUrl)
+            ->line('Please collect this item before the hold expires, after which it will automatically be released to the next member in queue.');
     }
 
     /**
