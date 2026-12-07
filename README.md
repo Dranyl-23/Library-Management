@@ -7,7 +7,6 @@ A full-stack Library Management System built with **Laravel 12** (REST API v1 + 
 - [`backend/`](backend/) — Laravel 12 REST API (`/api/v1`), Pest test suite, Pint formatter, database migrations & seeders
 - [`frontend/`](frontend/) — Vue 3 + TypeScript + Vite + Pinia + Vue Router + Tailwind CSS v4 SPA, Vitest suite
 - [`docs/`](docs/) — Architecture, ADR, ERD/data dictionary, API reference, deployment/backup runbook, and user guide
-- [`library-management-system-mcp-skills/`](library-management-system-mcp-skills/) — Domain engineering skill pack and roadmap
 
 ## Documentation
 
