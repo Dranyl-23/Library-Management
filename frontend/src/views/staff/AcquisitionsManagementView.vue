@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import { useStaffBadgesStore } from '@/stores/staffBadges.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
@@ -15,6 +16,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { Category, PaginationMeta, PurchaseRequest } from '@/types/library';
 
 const toastStore = useToastStore();
+const staffBadgesStore = useStaffBadgesStore();
 const { formatCurrency, formatDate } = useFormatters();
 
 const requests = ref<PurchaseRequest[]>([]);
@@ -133,7 +135,7 @@ async function submitCreate() {
     });
     toastStore.success('Purchase request created.');
     createOpen.value = false;
-    await loadData(1);
+    await Promise.all([loadData(1), staffBadgesStore.fetchCounts()]);
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
@@ -183,7 +185,7 @@ async function submitReview() {
     }
 
     reviewOpen.value = false;
-    await loadData(filters.page);
+    await Promise.all([loadData(filters.page), staffBadgesStore.fetchCounts()]);
   } catch (err: any) {
     toastStore.error(err.message);
   } finally {
@@ -191,7 +193,10 @@ async function submitReview() {
   }
 }
 
-onMounted(() => loadData(1));
+onMounted(() => {
+  loadData(1);
+  staffBadgesStore.fetchCounts();
+});
 onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer);
 });

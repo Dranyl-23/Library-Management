@@ -7,6 +7,7 @@ use App\Enums\CopyStatus;
 use App\Enums\FineStatus;
 use App\Enums\MembershipStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\PurchaseRequestStatus;
 use App\Enums\ReservationStatus;
 use App\Exceptions\DomainException;
 use App\Models\Book;
@@ -16,6 +17,7 @@ use App\Models\Category;
 use App\Models\Fine;
 use App\Models\Member;
 use App\Models\Payment;
+use App\Models\PurchaseRequest;
 use App\Models\Reservation;
 use App\Models\ReturnRecord;
 use App\Models\User;
@@ -85,6 +87,10 @@ class ReportService
             'members' => [
                 'total_members' => Member::count(),
                 'active_members' => Member::where('membership_status', MembershipStatus::Active)->count(),
+                'pending_members' => Member::where('membership_status', MembershipStatus::Pending)->count(),
+            ],
+            'acquisitions' => [
+                'pending_requests' => PurchaseRequest::where('status', PurchaseRequestStatus::Pending)->count(),
             ],
             'circulation' => [
                 'active_loans' => Borrowing::where('status', BorrowingStatus::Active)->count(),
@@ -100,6 +106,33 @@ class ReportService
                     ''
                 ),
             ],
+        ];
+    }
+
+    /**
+     * Lightweight permission-scoped pending approval counts for staff sidebar badges.
+     *
+     * @return array{pending_members: int, pending_verified_members: int, pending_purchase_requests: int}
+     */
+    public function pendingCounts(User $user): array
+    {
+        $user->loadMissing('role.permissions');
+
+        $canViewMembers = $user->hasAnyPermission(['members.view', 'members.manage']);
+        $canViewAcquisitions = $user->hasAnyPermission(['acquisitions.view', 'acquisitions.manage']);
+
+        return [
+            'pending_members' => $canViewMembers
+                ? Member::where('membership_status', MembershipStatus::Pending)->count()
+                : 0,
+            'pending_verified_members' => $canViewMembers
+                ? Member::where('membership_status', MembershipStatus::Pending)
+                    ->whereHas('user', fn (Builder $q) => $q->whereNotNull('email_verified_at'))
+                    ->count()
+                : 0,
+            'pending_purchase_requests' => $canViewAcquisitions
+                ? PurchaseRequest::where('status', PurchaseRequestStatus::Pending)->count()
+                : 0,
         ];
     }
 

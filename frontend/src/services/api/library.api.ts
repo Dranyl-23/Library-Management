@@ -14,6 +14,7 @@ import type {
     PaginatedResponse,
     Payment,
     PaymentIntent,
+    PendingCounts,
     Permission,
     PublicBook,
     PublicPoliciesPayload,
@@ -74,6 +75,7 @@ export const libraryApi = {
 
     // Dashboard, Analytics & Reports
     getDashboardSummary: () => apiClient.get<{ data: Record<string, any> }>('/dashboard/summary').then((r) => r.data),
+    getPendingCounts: () => apiClient.get<{ data: PendingCounts }>('/dashboard/pending-counts').then((r) => r.data),
     getAnalytics: (params: Record<string, unknown> = {}) =>
         apiClient.get<{ data: AnalyticsSummary }>('/reports/analytics', { params }).then((r) => r.data),
     getReport: (type: string, params: Record<string, unknown> = {}) =>

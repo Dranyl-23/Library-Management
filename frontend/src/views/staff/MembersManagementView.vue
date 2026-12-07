@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import { useStaffBadgesStore } from '@/stores/staffBadges.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
@@ -14,6 +15,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { MemberSummary } from '@/types/library';
 
 const toastStore = useToastStore();
+const staffBadgesStore = useStaffBadgesStore();
 const { formatCurrency, formatDateTime } = useFormatters();
 const members = ref<any[]>([]);
 const meta = ref<any>(null);
@@ -105,6 +107,11 @@ function resetFilters() {
   loadMembers(1);
 }
 
+function togglePendingFilter() {
+  filters.membership_status = filters.membership_status === 'pending' ? '' : 'pending';
+  loadMembers(1);
+}
+
 function openCreate() {
   editingMember.value = null;
   formErrors.value = {};
@@ -162,7 +169,7 @@ async function saveMember() {
       toastStore.success('Member registered. A verification email has been sent to their inbox.');
     }
     modalOpen.value = false;
-    await loadMembers(filters.page);
+    await Promise.all([loadMembers(filters.page), staffBadgesStore.fetchCounts()]);
   } catch (err: any) {
     formErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
@@ -191,7 +198,7 @@ async function handleApprove(member: any) {
   try {
     await libraryApi.approveMember(member.id);
     toastStore.success(`Approved membership for ${member.full_name}.`);
-    await loadMembers(filters.page);
+    await Promise.all([loadMembers(filters.page), staffBadgesStore.fetchCounts()]);
   } catch (err: any) {
     toastStore.error(err.message || 'Unable to approve member.');
   } finally {
@@ -224,7 +231,7 @@ async function submitReject() {
     await libraryApi.rejectMember(rejectingMember.value.id, { reason: rejectReason.value || undefined });
     toastStore.success(`Declined membership application for ${rejectingMember.value.full_name}.`);
     rejectOpen.value = false;
-    await loadMembers(filters.page);
+    await Promise.all([loadMembers(filters.page), staffBadgesStore.fetchCounts()]);
   } catch (err: any) {
     toastStore.error(err.message || 'Unable to reject application.');
   } finally {
@@ -232,7 +239,10 @@ async function submitReject() {
   }
 }
 
-onMounted(() => loadMembers(1));
+onMounted(() => {
+  loadMembers(1);
+  staffBadgesStore.fetchCounts();
+});
 onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer);
 });
@@ -270,6 +280,23 @@ onBeforeUnmount(() => {
         min-width="min-w-43.75"
         @change="loadMembers(1)"
       />
+      <button
+        v-if="staffBadgesStore.pendingMembers > 0"
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+        :class="
+          filters.membership_status === 'pending'
+            ? 'bg-ink text-lime border-ink'
+            : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'
+        "
+        @click="togglePendingFilter"
+      >
+        <span
+          class="w-2 h-2 rounded-full shrink-0"
+          :class="filters.membership_status === 'pending' ? 'bg-lime' : 'bg-amber-500'"
+        />
+        <span>{{ staffBadgesStore.pendingMembers }} Pending {{ staffBadgesStore.pendingMembers === 1 ? 'Approval' : 'Approvals' }}</span>
+      </button>
       <button
         v-if="hasActiveFilters"
         type="button"

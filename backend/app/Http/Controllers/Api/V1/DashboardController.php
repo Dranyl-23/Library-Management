@@ -21,4 +21,14 @@ class DashboardController extends Controller
             'data' => $this->reportService->dashboardSummary($user),
         ]);
     }
+
+    public function pendingCounts(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->json([
+            'data' => $this->reportService->pendingCounts($user),
+        ]);
+    }
 }

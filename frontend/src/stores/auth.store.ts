@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import { libraryApi } from '@/services/api/library.api';
 import { getStoredAuthToken, setStoredAuthToken } from '@/services/api/client';
 import { useNotificationsStore } from '@/stores/notifications.store';
+import { useStaffBadgesStore } from '@/stores/staffBadges.store';
 import type { RoleSlug, User } from '@/types/library';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -67,6 +68,7 @@ export const useAuthStore = defineStore('auth', () => {
         user.value = null;
         setStoredAuthToken(null);
         useNotificationsStore().reset();
+        useStaffBadgesStore().reset();
     }
 
     async function logout(): Promise<void> {

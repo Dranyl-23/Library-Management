@@ -75,8 +75,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
         Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
-        // Dashboard Summary (Role-scoped inside ReportService)
+        // Dashboard Summary & Pending Staff Action Counts (Role-scoped inside ReportService)
         Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+        Route::get('/dashboard/pending-counts', [DashboardController::class, 'pendingCounts'])->name('dashboard.pending-counts');
 
         // Catalog Discovery (Accessible by Admin, Librarian, Member)
         Route::get('/categories', [CategoryController::class, 'index'])->middleware('permission:catalog.view')->name('categories.index');

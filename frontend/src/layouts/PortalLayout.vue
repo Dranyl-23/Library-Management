@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
+import { useNotificationsStore } from '@/stores/notifications.store';
+import { useStaffBadgesStore } from '@/stores/staffBadges.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue';
@@ -11,17 +13,46 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import WavyText from '@/components/ui/WavyText.vue';
 
 const authStore = useAuthStore();
+const notificationsStore = useNotificationsStore();
+const staffBadgesStore = useStaffBadgesStore();
 const toastStore = useToastStore();
 const router = useRouter();
 const route = useRoute();
 const mobileMenuOpen = ref(false);
 const logoutModalOpen = ref(false);
 const loggingOut = ref(false);
+let badgePollTimer: number | null = null;
 
 interface NavItem {
   label: string;
   to: string;
   icon: IconName;
+  badge?: number;
+  badgeTitle?: string;
+}
+
+const memberBadgeTitle = computed(() => {
+  const total = staffBadgesStore.pendingMembers;
+  if (total <= 0) return undefined;
+  const verified = staffBadgesStore.pendingVerifiedMembers;
+  const base = `${total} pending membership ${total === 1 ? 'approval' : 'approvals'}`;
+  return verified > 0 ? `${base} (${verified} email verified)` : base;
+});
+
+const acquisitionsBadgeTitle = computed(() => {
+  const total = staffBadgesStore.pendingPurchaseRequests;
+  if (total <= 0) return undefined;
+  return `${total} pending purchase ${total === 1 ? 'request' : 'requests'}`;
+});
+
+const notificationsBadgeTitle = computed(() => {
+  const total = notificationsStore.unreadCount;
+  if (total <= 0) return undefined;
+  return `${total} unread ${total === 1 ? 'notification' : 'notifications'}`;
+});
+
+function formatBadgeCount(count: number): string {
+  return count > 99 ? '99+' : String(count);
 }
 
 const navigationItems = computed<NavItem[]>(() => {
@@ -32,15 +63,33 @@ const navigationItems = computed<NavItem[]>(() => {
       { label: 'Roles & Permissions', to: '/admin/roles', icon: 'shield' },
       { label: 'Book Management', to: '/admin/books', icon: 'book' },
       { label: 'Inventory (Copies)', to: '/admin/inventory', icon: 'inventory' },
-      { label: 'Member Management', to: '/admin/members', icon: 'members' },
+      {
+        label: 'Member Management',
+        to: '/admin/members',
+        icon: 'members',
+        badge: staffBadgesStore.pendingMembers,
+        badgeTitle: memberBadgeTitle.value,
+      },
       { label: 'Borrowing & Returning', to: '/admin/circulation', icon: 'circulation' },
       { label: 'Reservations', to: '/admin/reservations', icon: 'reservations' },
       { label: 'Fines & Payments', to: '/admin/fines', icon: 'fines' },
-      { label: 'Purchase Requests', to: '/admin/acquisitions', icon: 'acquisitions' },
+      {
+        label: 'Purchase Requests',
+        to: '/admin/acquisitions',
+        icon: 'acquisitions',
+        badge: staffBadgesStore.pendingPurchaseRequests,
+        badgeTitle: acquisitionsBadgeTitle.value,
+      },
       { label: 'Reports & Analytics', to: '/admin/reports', icon: 'reports' },
       { label: 'Audit Logs', to: '/admin/audit-logs', icon: 'audit' },
       { label: 'System Settings', to: '/admin/settings', icon: 'settings' },
-      { label: 'Notifications', to: '/admin/notifications', icon: 'bell' },
+      {
+        label: 'Notifications',
+        to: '/admin/notifications',
+        icon: 'bell',
+        badge: notificationsStore.unreadCount,
+        badgeTitle: notificationsBadgeTitle.value,
+      },
       { label: 'Account & Security', to: '/admin/account', icon: 'key' },
     ];
   }
@@ -49,14 +98,32 @@ const navigationItems = computed<NavItem[]>(() => {
     return [
       { label: 'Dashboard', to: '/librarian/dashboard', icon: 'dashboard' },
       { label: 'Book Catalog', to: '/librarian/catalog', icon: 'book' },
-      { label: 'Member Registration', to: '/librarian/members', icon: 'members' },
+      {
+        label: 'Member Registration',
+        to: '/librarian/members',
+        icon: 'members',
+        badge: staffBadgesStore.pendingMembers,
+        badgeTitle: memberBadgeTitle.value,
+      },
       { label: 'Borrowing & Returning', to: '/librarian/circulation', icon: 'circulation' },
       { label: 'Reservations Queue', to: '/librarian/reservations', icon: 'reservations' },
       { label: 'Fines & Payments', to: '/librarian/fines', icon: 'fines' },
       { label: 'Inventory Lookup', to: '/librarian/inventory', icon: 'inventory' },
-      { label: 'Purchase Requests', to: '/librarian/acquisitions', icon: 'acquisitions' },
+      {
+        label: 'Purchase Requests',
+        to: '/librarian/acquisitions',
+        icon: 'acquisitions',
+        badge: staffBadgesStore.pendingPurchaseRequests,
+        badgeTitle: acquisitionsBadgeTitle.value,
+      },
       { label: 'Operational Reports', to: '/librarian/reports', icon: 'reports' },
-      { label: 'Notifications', to: '/librarian/notifications', icon: 'bell' },
+      {
+        label: 'Notifications',
+        to: '/librarian/notifications',
+        icon: 'bell',
+        badge: notificationsStore.unreadCount,
+        badgeTitle: notificationsBadgeTitle.value,
+      },
       { label: 'Account & Security', to: '/librarian/account', icon: 'key' },
     ];
   }
@@ -68,9 +135,44 @@ const navigationItems = computed<NavItem[]>(() => {
     { label: 'My Reservations', to: '/member/reservations', icon: 'reservations' },
     { label: 'My Fines', to: '/member/fines', icon: 'fines' },
     { label: 'Purchase Requests', to: '/member/requests', icon: 'acquisitions' },
-    { label: 'Notifications', to: '/member/notifications', icon: 'bell' },
+    {
+      label: 'Notifications',
+      to: '/member/notifications',
+      icon: 'bell',
+      badge: notificationsStore.unreadCount,
+      badgeTitle: notificationsBadgeTitle.value,
+    },
     { label: 'Profile Management', to: '/member/profile', icon: 'profile' },
   ];
+});
+
+watch(
+  () => authStore.isStaff,
+  (isStaff) => {
+    if (isStaff && authStore.isAuthenticated) {
+      staffBadgesStore.fetchCounts();
+    } else {
+      staffBadgesStore.reset();
+    }
+  }
+);
+
+onMounted(() => {
+  if (authStore.isAuthenticated && authStore.isStaff) {
+    staffBadgesStore.fetchCounts();
+  }
+  badgePollTimer = window.setInterval(() => {
+    if (!document.hidden && authStore.isAuthenticated && authStore.isStaff) {
+      staffBadgesStore.fetchCounts();
+    }
+  }, 60_000);
+});
+
+onBeforeUnmount(() => {
+  if (badgePollTimer !== null) {
+    window.clearInterval(badgePollTimer);
+    badgePollTimer = null;
+  }
 });
 
 const portalLabel = computed(() => {
@@ -142,6 +244,15 @@ async function confirmLogout() {
           >
             <AppIcon :name="item.icon" size-class="w-4 h-4" />
             <span class="truncate">{{ item.label }}</span>
+            <span
+              v-if="item.badge && item.badge > 0"
+              :title="item.badgeTitle"
+              :aria-label="item.badgeTitle"
+              class="ml-auto shrink-0 min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center tabular-nums transition-colors"
+              :class="route.path.startsWith(item.to) ? 'bg-ink text-lime' : 'bg-lime text-ink'"
+            >
+              {{ formatBadgeCount(item.badge) }}
+            </span>
           </RouterLink>
         </nav>
       </div>
@@ -240,7 +351,16 @@ async function confirmLogout() {
             @click="mobileMenuOpen = false"
           >
             <AppIcon :name="item.icon" size-class="w-4 h-4" />
-            <span>{{ item.label }}</span>
+            <span class="truncate">{{ item.label }}</span>
+            <span
+              v-if="item.badge && item.badge > 0"
+              :title="item.badgeTitle"
+              :aria-label="item.badgeTitle"
+              class="ml-auto shrink-0 min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center tabular-nums"
+              :class="route.path.startsWith(item.to) ? 'bg-ink text-lime' : 'bg-lime text-ink'"
+            >
+              {{ formatBadgeCount(item.badge) }}
+            </span>
           </RouterLink>
           <RouterLink
             to="/catalog"

@@ -374,6 +374,12 @@ export interface PaginatedResponse<T> {
   meta?: PaginationMeta;
 }
 
+export interface PendingCounts {
+  pending_members: number;
+  pending_verified_members: number;
+  pending_purchase_requests: number;
+}
+
 export interface NormalizedApiError extends Error {
   status?: number;
   errorCode?: string;
