@@ -44,7 +44,6 @@ const heroSlides = [
 
 const currentSlideIndex = ref(0);
 const slideshowPaused = ref(false);
-const slideshowUserPaused = ref(false);
 const prefersReducedMotion = ref(false);
 let slideshowTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -55,10 +54,6 @@ function goToSlide(index: number) {
   restartSlideshowTimer();
 }
 
-function toggleSlideshowPause() {
-  slideshowUserPaused.value = !slideshowUserPaused.value;
-}
-
 function restartSlideshowTimer() {
   if (slideshowTimer) {
     clearInterval(slideshowTimer);
@@ -66,7 +61,7 @@ function restartSlideshowTimer() {
   }
   if (prefersReducedMotion.value) return;
   slideshowTimer = setInterval(() => {
-    if (!slideshowPaused.value && !slideshowUserPaused.value) {
+    if (!slideshowPaused.value) {
       currentSlideIndex.value = (currentSlideIndex.value + 1) % heroSlides.length;
     }
   }, 4800);
@@ -89,9 +84,6 @@ onMounted(async () => {
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion.value) {
-    slideshowUserPaused.value = true;
-  }
   restartSlideshowTimer();
   loading.value = true;
   try {
@@ -134,7 +126,11 @@ onBeforeUnmount(() => {
           <h1 class="font-display text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.03em] leading-[1.08] text-ink">
             Discover knowledge
             <span class="inline-flex items-center gap-1.5 align-middle rounded-full bg-ink px-3 py-1.5 mx-1 -translate-y-0.75">
-              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-lime text-ink inline-flex items-center justify-center text-sm font-bold">&#9733;</span>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-lime text-ink inline-flex items-center justify-center">
+                <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.707 5.25 1.886V4.533ZM12.75 20.636A8.214 8.214 0 0 1 18 18.75c.966 0 1.89.166 2.75.47a.75.75 0 0 0 1-.708V4.262a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.103Z" />
+                </svg>
+              </span>
               <span class="text-lime text-base sm:text-xl font-bold tracking-widest pr-1">&raquo;</span>
             </span>
             faster than ever.
@@ -196,29 +192,23 @@ onBeforeUnmount(() => {
             />
             <div class="absolute inset-0 z-10 bg-linear-to-t from-ink/75 via-ink/15 to-transparent pointer-events-none" />
 
-            <!-- Minimal Slideshow Controls (Top-Right: Dots + Pause/Play for WCAG 2.2.2) -->
-            <div class="absolute top-4 right-4 z-20 flex items-center gap-1.5 rounded-full bg-ink/45 backdrop-blur-md border border-white/15 px-2.5 py-1.5">
-              <div class="flex items-center gap-1.5" role="tablist" aria-label="Select library photo">
-                <button
-                  v-for="(slide, index) in heroSlides"
-                  :key="slide.caption"
-                  type="button"
-                  role="tab"
-                  :aria-selected="index === currentSlideIndex"
-                  :aria-label="`Show slide ${index + 1}: ${slide.caption}`"
-                  class="h-1.5 rounded-full transition-all duration-500 cursor-pointer"
-                  :class="index === currentSlideIndex ? 'w-6 bg-lime' : 'w-1.5 bg-white/55 hover:bg-white/85'"
-                  @click="goToSlide(index)"
-                />
-              </div>
+            <!-- Minimal Slideshow Controls (Top-Right Dots) -->
+            <div
+              class="absolute top-4 right-4 z-20 flex items-center gap-1.5 rounded-full bg-ink/45 backdrop-blur-md border border-white/15 px-2.5 py-1.5"
+              role="tablist"
+              aria-label="Select library photo"
+            >
               <button
+                v-for="(slide, index) in heroSlides"
+                :key="slide.caption"
                 type="button"
-                class="ml-1 pl-1.5 border-l border-white/20 text-[10px] font-bold text-white/90 hover:text-lime transition-colors cursor-pointer"
-                :aria-label="slideshowUserPaused ? 'Play slideshow' : 'Pause slideshow'"
-                @click="toggleSlideshowPause"
-              >
-                {{ slideshowUserPaused ? '▶' : '❚❚' }}
-              </button>
+                role="tab"
+                :aria-selected="index === currentSlideIndex"
+                :aria-label="`Show slide ${index + 1}: ${slide.caption}`"
+                class="h-1.5 rounded-full transition-all duration-500 cursor-pointer"
+                :class="index === currentSlideIndex ? 'w-6 bg-lime' : 'w-1.5 bg-white/55 hover:bg-white/85'"
+                @click="goToSlide(index)"
+              />
             </div>
 
             <div class="absolute bottom-5 left-5 right-5 z-20 flex flex-wrap items-end justify-between gap-3 text-white">
