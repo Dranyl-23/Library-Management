@@ -11,6 +11,7 @@ use App\Models\BookCopy;
 use App\Models\Borrowing;
 use App\Models\Fine;
 use App\Services\AuditLogService;
+use App\Services\PolicyService;
 use App\Services\ReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -135,7 +136,7 @@ class ReportController extends Controller
                 'rows' => $rows,
                 'from' => $from,
                 'to' => $to,
-                'library' => config('library.public_info'),
+                'library' => app(PolicyService::class)->publicInfo(),
             ])->setPaper('a4', 'landscape');
 
             $filename = sprintf('folio-%s-report-%s.pdf', $type, $timestamp);

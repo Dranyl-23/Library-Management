@@ -30,6 +30,7 @@ class User extends Authenticatable
         'name',
         'email',
         'status',
+        'preferences',
         'password',
     ];
 
@@ -54,7 +55,40 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'status' => UserStatus::class,
+            'preferences' => 'array',
         ];
+    }
+
+    /**
+     * Normalized user preferences merged with safe defaults.
+     *
+     * @return array<string, mixed>
+     */
+    public function resolvedPreferences(): array
+    {
+        $defaults = [
+            'email_due_soon' => true,
+            'email_reservations' => true,
+            'email_purchase_requests' => true,
+            'email_staff_alerts' => true,
+            'desk_table_density' => 'comfortable',
+            'desk_auto_focus_scanner' => true,
+            'desk_auto_print_receipt' => false,
+        ];
+
+        $stored = is_array($this->preferences) ? $this->preferences : [];
+
+        return array_merge($defaults, array_intersect_key($stored, $defaults));
+    }
+
+    /**
+     * Check whether the user has opted into an optional transactional email category.
+     */
+    public function wantsEmailNotification(string $preferenceKey): bool
+    {
+        $prefs = $this->resolvedPreferences();
+
+        return (bool) ($prefs[$preferenceKey] ?? true);
     }
 
     /**

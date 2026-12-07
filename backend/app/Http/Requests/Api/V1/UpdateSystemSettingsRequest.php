@@ -18,12 +18,15 @@ class UpdateSystemSettingsRequest extends FormRequest
      */
     public function rules(): array
     {
-        $allowedKeys = array_keys((array) config('library.policies', []));
+        $allowedKeys = array_merge(
+            array_keys((array) config('library.policies', [])),
+            array_keys((array) config('library.public_info', [])),
+        );
 
         return [
-            'settings' => ['required', 'array', 'min:1', 'max:20'],
+            'settings' => ['required', 'array', 'min:1', 'max:30'],
             'settings.*.setting_key' => ['required', 'string', 'distinct', Rule::in($allowedKeys)],
-            'settings.*.value' => ['required'],
+            'settings.*.value' => ['present'],
         ];
     }
 
@@ -47,11 +50,21 @@ class UpdateSystemSettingsRequest extends FormRequest
                     'fine_grace_period_days' => [0, 30],
                     'reservation_hold_hours' => [1, 720],
                     'max_active_reservations' => [1, 20],
+                    'due_soon_reminder_hours' => [1, 168],
+                    'hold_expiring_reminder_hours' => [1, 168],
                 ];
 
                 $decimalRanges = [
                     'daily_fine_rate' => [0.0, 10000.0],
                     'max_unpaid_fine_threshold' => [0.0, 100000.0],
+                ];
+
+                $stringLimits = [
+                    'library_name' => [2, 120],
+                    'tagline' => [0, 260],
+                    'opening_hours' => [2, 260],
+                    'contact_phone' => [0, 60],
+                    'address' => [2, 260],
                 ];
 
                 foreach ($settings as $index => $item) {
@@ -78,6 +91,13 @@ class UpdateSystemSettingsRequest extends FormRequest
                                 "The {$key} setting must be a numeric amount between {$min} and {$max}."
                             );
                         }
+                    } elseif ($key === 'allow_public_registration') {
+                        if (! is_bool($value) && ! in_array($value, [0, 1, '0', '1', 'true', 'false'], true)) {
+                            $validator->errors()->add(
+                                "settings.{$index}.value",
+                                'The allow_public_registration setting must be true or false.'
+                            );
+                        }
                     } elseif ($key === 'currency_code') {
                         if (! is_string($value) || ! preg_match('/^[A-Z]{3}$/', trim($value))) {
                             $validator->errors()->add(
@@ -90,6 +110,22 @@ class UpdateSystemSettingsRequest extends FormRequest
                             $validator->errors()->add(
                                 "settings.{$index}.value",
                                 'The currency_symbol setting must be a non-empty string up to 5 characters.'
+                            );
+                        }
+                    } elseif ($key === 'contact_email') {
+                        if (! is_string($value) || ! filter_var(trim($value), FILTER_VALIDATE_EMAIL)) {
+                            $validator->errors()->add(
+                                "settings.{$index}.value",
+                                'The contact_email setting must be a valid email address.'
+                            );
+                        }
+                    } elseif (isset($stringLimits[$key])) {
+                        [$minLen, $maxLen] = $stringLimits[$key];
+                        $trimmed = is_string($value) ? trim($value) : '';
+                        if (! is_string($value) || mb_strlen($trimmed) < $minLen || mb_strlen($trimmed) > $maxLen) {
+                            $validator->errors()->add(
+                                "settings.{$index}.value",
+                                "The {$key} setting must be between {$minLen} and {$maxLen} characters."
                             );
                         }
                     }

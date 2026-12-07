@@ -20,6 +20,10 @@ class DueSoonReminderNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
+        if (method_exists($notifiable, 'wantsEmailNotification') && ! $notifiable->wantsEmailNotification('email_due_soon')) {
+            return ['database'];
+        }
+
         return ['mail', 'database'];
     }
 

@@ -369,10 +369,11 @@ class CirculationService
         return $markedCount;
     }
 
-    public function sendDueSoonReminders(int $withinHours = 24): int
+    public function sendDueSoonReminders(?int $withinHours = null): int
     {
+        $hours = $withinHours ?? $this->policyService->dueSoonReminderHours();
         $now = now();
-        $horizon = $now->copy()->addHours($withinHours);
+        $horizon = $now->copy()->addHours($hours);
 
         $dueSoonLoans = Borrowing::query()
             ->with(['member.user', 'copy.book'])

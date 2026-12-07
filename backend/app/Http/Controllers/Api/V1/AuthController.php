@@ -6,11 +6,15 @@ use App\Enums\MembershipStatus;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\UserResource;
+use App\Models\AuditLog;
 use App\Models\User;
+use App\Notifications\VerifyEmailNotification;
 use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
@@ -226,6 +230,257 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Password updated successfully.',
+        ]);
+    }
+
+    public function updateProfile(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:120'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'current_password' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $newName = trim($validated['name']);
+        $newEmail = strtolower(trim($validated['email']));
+        $emailChanged = $newEmail !== strtolower(trim((string) $user->email));
+
+        if ($emailChanged) {
+            if (empty($validated['current_password']) || ! Hash::check((string) $validated['current_password'], $user->password)) {
+                return response()->json([
+                    'message' => 'Your current password is required to change your email address.',
+                    'error_code' => 'INVALID_CURRENT_PASSWORD',
+                    'errors' => [
+                        'current_password' => ['The current password is incorrect.'],
+                    ],
+                ], 422);
+            }
+        }
+
+        $before = [
+            'name' => $user->name,
+            'email' => $user->email,
+        ];
+
+        DB::transaction(function () use ($user, $newName, $newEmail, $emailChanged, $before): void {
+            $user->name = $newName;
+            $user->email = $newEmail;
+
+            if ($emailChanged) {
+                $user->email_verified_at = null;
+            }
+
+            $user->save();
+
+            if ($emailChanged) {
+                $user->tokens()->delete();
+                DB::afterCommit(static function () use ($user): void {
+                    $user->notify(new VerifyEmailNotification(VerifyEmailNotification::CONTEXT_EMAIL_CHANGE));
+                });
+            }
+
+            $this->auditLogService->record(
+                actor: $user,
+                action: 'auth.profile_updated',
+                subjectType: User::class,
+                subjectId: $user->id,
+                before: $before,
+                after: [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'email_changed' => $emailChanged,
+                ],
+            );
+        });
+
+        $user->refresh()->load(['role.permissions', 'member']);
+
+        return response()->json([
+            'message' => $emailChanged
+                ? 'Email updated. Please verify your new email address before signing back in.'
+                : 'Account profile updated successfully.',
+            'email_changed' => $emailChanged,
+            'data' => new UserResource($user),
+        ]);
+    }
+
+    public function sessions(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $currentToken = $user->currentAccessToken();
+        $currentTokenId = $currentToken instanceof PersonalAccessToken ? $currentToken->getKey() : null;
+
+        $tokens = $user->tokens()
+            ->where(function ($query): void {
+                $query->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', now());
+            })
+            ->orderByDesc('last_used_at')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (PersonalAccessToken $token) => [
+                'id' => $token->id,
+                'name' => $token->name,
+                'is_current' => $currentTokenId !== null && $token->id === $currentTokenId,
+                'last_used_at' => $token->last_used_at?->toIso8601String(),
+                'created_at' => $token->created_at?->toIso8601String(),
+                'expires_at' => $token->expires_at?->toIso8601String(),
+            ])
+            ->values();
+
+        return response()->json(['data' => $tokens]);
+    }
+
+    public function revokeSession(Request $request, int $tokenId): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $currentToken = $user->currentAccessToken();
+        $currentTokenId = $currentToken instanceof PersonalAccessToken ? $currentToken->getKey() : null;
+
+        /** @var PersonalAccessToken|null $target */
+        $target = $user->tokens()->whereKey($tokenId)->first();
+
+        if (! $target) {
+            return response()->json([
+                'message' => 'Session not found.',
+                'error_code' => 'SESSION_NOT_FOUND',
+            ], 404);
+        }
+
+        if ($currentTokenId !== null && $target->id === $currentTokenId) {
+            return response()->json([
+                'message' => 'You cannot revoke your active current session here. Use Sign Out instead.',
+                'error_code' => 'CURRENT_SESSION_PROTECTED',
+            ], 422);
+        }
+
+        $tokenName = $target->name;
+        $target->delete();
+
+        $this->auditLogService->record(
+            actor: $user,
+            action: 'auth.session_revoked',
+            subjectType: User::class,
+            subjectId: $user->id,
+            after: ['revoked_token_id' => $tokenId, 'device_name' => $tokenName],
+        );
+
+        return response()->json([
+            'message' => 'Session revoked successfully.',
+        ]);
+    }
+
+    public function revokeOtherSessions(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $currentToken = $user->currentAccessToken();
+
+        $query = $user->tokens();
+        if ($currentToken instanceof PersonalAccessToken) {
+            $query->whereKeyNot($currentToken->getKey());
+        }
+
+        $revokedCount = $query->delete();
+
+        $this->auditLogService->record(
+            actor: $user,
+            action: 'auth.sessions_revoked',
+            subjectType: User::class,
+            subjectId: $user->id,
+            after: ['revoked_count' => $revokedCount],
+        );
+
+        return response()->json([
+            'message' => $revokedCount > 0
+                ? "Signed out of {$revokedCount} other active ".($revokedCount === 1 ? 'session.' : 'sessions.')
+                : 'No other active sessions were found.',
+            'data' => ['revoked_count' => $revokedCount],
+        ]);
+    }
+
+    public function securityActivity(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $securityActions = [
+            'auth.login',
+            'auth.login_failed',
+            'auth.logout',
+            'auth.password_updated',
+            'auth.email_verified',
+            'auth.profile_updated',
+            'auth.session_revoked',
+            'auth.sessions_revoked',
+        ];
+
+        $logs = AuditLog::query()
+            ->where(function ($query) use ($user): void {
+                $query->where('actor_user_id', $user->id)
+                    ->orWhere(function ($sub) use ($user): void {
+                        $sub->where('subject_type', User::class)
+                            ->where('subject_id', $user->id);
+                    });
+            })
+            ->whereIn('action', $securityActions)
+            ->latest('created_at')
+            ->limit(10)
+            ->get()
+            ->map(fn (AuditLog $log) => [
+                'id' => $log->id,
+                'action' => $log->action,
+                'ip_address' => $log->ip_address,
+                'user_agent' => $log->user_agent,
+                'created_at' => $log->created_at?->toIso8601String(),
+            ]);
+
+        return response()->json(['data' => $logs]);
+    }
+
+    public function updatePreferences(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'email_due_soon' => ['sometimes', 'boolean'],
+            'email_reservations' => ['sometimes', 'boolean'],
+            'email_purchase_requests' => ['sometimes', 'boolean'],
+            'email_staff_alerts' => ['sometimes', 'boolean'],
+            'desk_table_density' => ['sometimes', 'string', Rule::in(['comfortable', 'compact'])],
+            'desk_auto_focus_scanner' => ['sometimes', 'boolean'],
+            'desk_auto_print_receipt' => ['sometimes', 'boolean'],
+        ]);
+
+        $merged = array_merge($user->resolvedPreferences(), $validated);
+        $user->preferences = $merged;
+        $user->save();
+
+        $this->auditLogService->record(
+            actor: $user,
+            action: 'auth.preferences_updated',
+            subjectType: User::class,
+            subjectId: $user->id,
+            after: $merged,
+        );
+
+        $user->load(['role.permissions', 'member']);
+
+        return response()->json([
+            'message' => 'Preferences saved.',
+            'data' => new UserResource($user),
         ]);
     }
 }

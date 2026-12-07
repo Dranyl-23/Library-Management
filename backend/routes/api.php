@@ -65,10 +65,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
     // Protected Authenticated Endpoints
     Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function (): void {
-        // Session & Profile Auth
+        // Session, Profile, Security & Preferences Auth
         Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::put('/auth/password', [AuthController::class, 'updatePassword'])->name('auth.password');
+        Route::put('/auth/profile', [AuthController::class, 'updateProfile'])->name('auth.profile.update');
+        Route::put('/auth/preferences', [AuthController::class, 'updatePreferences'])->name('auth.preferences.update');
+        Route::get('/auth/sessions', [AuthController::class, 'sessions'])->name('auth.sessions.index');
+        Route::delete('/auth/sessions', [AuthController::class, 'revokeOtherSessions'])->name('auth.sessions.revoke-others');
+        Route::delete('/auth/sessions/{tokenId}', [AuthController::class, 'revokeSession'])->name('auth.sessions.revoke');
+        Route::get('/auth/security-activity', [AuthController::class, 'securityActivity'])->name('auth.security-activity');
 
         // In-App Notifications (Scoped to Authenticated User)
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -195,6 +201,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->name('users.resend-verification');
             Route::get('/settings', [SystemSettingController::class, 'index'])->name('settings.index');
             Route::put('/settings', [SystemSettingController::class, 'update'])->name('settings.update');
+            Route::post('/settings/reset-defaults', [SystemSettingController::class, 'resetDefaults'])->name('settings.reset-defaults');
+            Route::post('/settings/test-email', [SystemSettingController::class, 'sendTestEmail'])
+                ->middleware('throttle:password-reset')
+                ->name('settings.test-email');
+            Route::get('/settings/history', [SystemSettingController::class, 'history'])->name('settings.history');
             Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         });
     });

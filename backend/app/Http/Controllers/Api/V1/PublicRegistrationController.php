@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\VerifyEmailNotification;
 use App\Services\AuditLogService;
 use App\Services\MemberService;
+use App\Services\PolicyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,10 +19,18 @@ class PublicRegistrationController extends Controller
     public function __construct(
         public MemberService $memberService,
         public AuditLogService $auditLogService,
+        public PolicyService $policyService,
     ) {}
 
     public function register(PublicRegistrationRequest $request): JsonResponse
     {
+        if (! $this->policyService->allowsPublicRegistration()) {
+            return response()->json([
+                'message' => 'Online self-registration is currently disabled. Please visit the library circulation desk to register.',
+                'error_code' => 'PUBLIC_REGISTRATION_DISABLED',
+            ], 403);
+        }
+
         $member = $this->memberService->selfRegisterMember($request->validated());
 
         return response()->json([

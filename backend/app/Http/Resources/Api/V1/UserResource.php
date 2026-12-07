@@ -19,6 +19,9 @@ class UserResource extends JsonResource
             'email_verified' => $this->email_verified_at !== null,
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'status' => $this->status?->value ?? $this->status,
+            'preferences' => method_exists($this->resource, 'resolvedPreferences')
+                ? $this->resource->resolvedPreferences()
+                : [],
             'role' => $this->whenLoaded('role', fn () => [
                 'id' => $this->role->id,
                 'name' => $this->role->name,

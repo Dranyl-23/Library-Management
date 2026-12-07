@@ -20,6 +20,10 @@ class ReservationHoldExpiringNotification extends Notification implements Should
      */
     public function via(object $notifiable): array
     {
+        if (method_exists($notifiable, 'wantsEmailNotification') && ! $notifiable->wantsEmailNotification('email_reservations')) {
+            return ['database'];
+        }
+
         return ['mail', 'database'];
     }
 

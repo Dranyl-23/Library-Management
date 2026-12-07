@@ -5,8 +5,13 @@
 ])
 @php
     $frontendUrl = rtrim((string) config('app.frontend_url', config('app.url', 'http://localhost:5173')), '/');
-    $libraryName = (string) config('library.public_info.library_name', config('app.name', 'Folio'));
-    $libraryAddress = (string) config('library.public_info.address', '');
+    try {
+        $publicInfo = app(\App\Services\PolicyService::class)->publicInfo();
+    } catch (\Throwable) {
+        $publicInfo = (array) config('library.public_info', []);
+    }
+    $libraryName = (string) ($publicInfo['library_name'] ?? config('app.name', 'Folio'));
+    $libraryAddress = (string) ($publicInfo['address'] ?? '');
 @endphp
 <x-mail::layout>
 <x-slot:header>

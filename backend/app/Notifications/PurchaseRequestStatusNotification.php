@@ -21,6 +21,10 @@ class PurchaseRequestStatusNotification extends Notification implements ShouldQu
      */
     public function via(object $notifiable): array
     {
+        if (method_exists($notifiable, 'wantsEmailNotification') && ! $notifiable->wantsEmailNotification('email_purchase_requests')) {
+            return ['database'];
+        }
+
         return ['mail', 'database'];
     }
 

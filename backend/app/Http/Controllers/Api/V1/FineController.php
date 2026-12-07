@@ -149,7 +149,7 @@ class FineController extends Controller
             'payment' => $payment,
             'currencyCode' => $currencyCode,
             'currencySymbol' => $currencySymbol,
-            'library' => config('library.public_info'),
+            'library' => $this->policyService->publicInfo(),
         ])->setPaper('a4', 'portrait');
 
         $filename = sprintf('receipt-%s.pdf', preg_replace('/[^A-Za-z0-9\-_]/', '', (string) $payment->reference_number) ?: $payment->id);

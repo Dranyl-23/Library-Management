@@ -1,5 +1,6 @@
 import apiClient from './client';
 import type {
+    ActiveSession,
     AnalyticsSummary,
     AuditLog,
     Author,
@@ -23,8 +24,12 @@ import type {
     Reservation,
     ReturnRecord,
     Role,
+    SecurityActivityItem,
+    SettingHistoryItem,
+    SettingsResponse,
     SystemSettingItem,
     User,
+    UserPreferences,
 } from '@/types/library';
 
 export const libraryApi = {
@@ -60,6 +65,18 @@ export const libraryApi = {
     me: () => apiClient.get<{ data: User }>('/auth/me').then((r) => r.data),
     updatePassword: (payload: { current_password: string; password: string; password_confirmation: string }) =>
         apiClient.put<{ message: string }>('/auth/password', payload).then((r) => r.data),
+    updateAccountProfile: (payload: { name: string; email: string; current_password?: string }) =>
+        apiClient.put<{ message: string; email_changed: boolean; data: User }>('/auth/profile', payload).then((r) => r.data),
+    updateAccountPreferences: (payload: Partial<UserPreferences>) =>
+        apiClient.put<{ message: string; data: User }>('/auth/preferences', payload).then((r) => r.data),
+    getActiveSessions: () =>
+        apiClient.get<{ data: ActiveSession[] }>('/auth/sessions').then((r) => r.data),
+    revokeSession: (tokenId: number) =>
+        apiClient.delete<{ message: string }>(`/auth/sessions/${tokenId}`).then((r) => r.data),
+    revokeOtherSessions: () =>
+        apiClient.delete<{ message: string; data: { revoked_count: number } }>('/auth/sessions').then((r) => r.data),
+    getSecurityActivity: () =>
+        apiClient.get<{ data: SecurityActivityItem[] }>('/auth/security-activity').then((r) => r.data),
     forgotPassword: (payload: { email: string }) =>
         apiClient.post<{ message: string }>('/auth/forgot-password', payload).then((r) => r.data),
     resetPassword: (payload: { token: string; email: string; password: string; password_confirmation: string }) =>
@@ -223,9 +240,15 @@ export const libraryApi = {
         apiClient.post<{ data: PurchaseRequest }>(`/purchase-requests/${id}/reject`, payload).then((r) => r.data),
 
     // System Settings & Audit Logs (Admin)
-    getSettings: () => apiClient.get<{ data: SystemSettingItem[] }>('/settings').then((r) => r.data),
-    updateSettings: (payload: { settings: Array<{ setting_key: string; value: string | number }> }) =>
+    getSettings: () => apiClient.get<SettingsResponse>('/settings').then((r) => r.data),
+    updateSettings: (payload: { settings: Array<{ setting_key: string; value: string | number | boolean }> }) =>
         apiClient.put<{ data: SystemSettingItem[] }>('/settings', payload).then((r) => r.data),
+    resetSettingsDefaults: () =>
+        apiClient.post<SettingsResponse>('/settings/reset-defaults').then((r) => r.data),
+    sendTestEmail: (payload: { recipient_email?: string } = {}) =>
+        apiClient.post<{ message: string; data: { recipient_email: string; mail_mailer: string } }>('/settings/test-email', payload).then((r) => r.data),
+    getSettingsHistory: () =>
+        apiClient.get<{ data: SettingHistoryItem[] }>('/settings/history').then((r) => r.data),
     getAuditLogs: (params: Record<string, unknown> = {}) =>
         apiClient.get<PaginatedResponse<AuditLog>>('/audit-logs', { params }).then((r) => r.data),
 };

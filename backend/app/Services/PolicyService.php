@@ -29,7 +29,70 @@ class PolicyService
             return $map[$key];
         }
 
-        return config("library.policies.{$key}", $default);
+        $policyDefaults = (array) config('library.policies', []);
+        if (array_key_exists($key, $policyDefaults)) {
+            return $policyDefaults[$key];
+        }
+
+        $publicInfoDefaults = (array) config('library.public_info', []);
+        if (array_key_exists($key, $publicInfoDefaults)) {
+            return $publicInfoDefaults[$key];
+        }
+
+        return $default;
+    }
+
+    /**
+     * All editable system setting keys mapped to their baseline default values.
+     *
+     * @return array<string, mixed>
+     */
+    public function allEditableDefaults(): array
+    {
+        return array_merge(
+            (array) config('library.policies', []),
+            (array) config('library.public_info', []),
+        );
+    }
+
+    /**
+     * Live institutional public profile (DB overrides merged with config defaults).
+     *
+     * @return array{library_name: string, tagline: string, opening_hours: string, contact_email: string, contact_phone: string, address: string}
+     */
+    public function publicInfo(): array
+    {
+        $defaults = (array) config('library.public_info', []);
+
+        return [
+            'library_name' => (string) $this->get('library_name', $defaults['library_name'] ?? 'Folio Library'),
+            'tagline' => (string) $this->get('tagline', $defaults['tagline'] ?? ''),
+            'opening_hours' => (string) $this->get('opening_hours', $defaults['opening_hours'] ?? ''),
+            'contact_email' => (string) $this->get('contact_email', $defaults['contact_email'] ?? ''),
+            'contact_phone' => (string) $this->get('contact_phone', $defaults['contact_phone'] ?? ''),
+            'address' => (string) $this->get('address', $defaults['address'] ?? ''),
+        ];
+    }
+
+    public function dueSoonReminderHours(): int
+    {
+        return max(1, (int) $this->get('due_soon_reminder_hours', 24));
+    }
+
+    public function holdExpiringReminderHours(): int
+    {
+        return max(1, (int) $this->get('hold_expiring_reminder_hours', 12));
+    }
+
+    public function allowsPublicRegistration(): bool
+    {
+        $raw = $this->get('allow_public_registration', true);
+
+        if (is_bool($raw)) {
+            return $raw;
+        }
+
+        return filter_var($raw, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

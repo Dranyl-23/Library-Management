@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
+import { useSettingsStore } from '@/stores/settings.store';
 import WavyText from '@/components/ui/WavyText.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import PasswordStrengthMeter from '@/components/ui/PasswordStrengthMeter.vue';
 
 const toastStore = useToastStore();
+const settingsStore = useSettingsStore();
+
+const registrationClosed = computed(
+  () => settingsStore.policies?.allow_public_registration === false
+);
+
+onMounted(() => {
+  settingsStore.loadPublicPolicies();
+});
 
 const form = reactive({
   first_name: '',
@@ -95,8 +105,29 @@ async function handleResend() {
       </div>
 
       <div class="p-6 sm:p-9 bg-white">
+        <!-- Registration Closed Notice -->
+        <div v-if="registrationClosed && !submitted" class="space-y-4">
+          <div class="rounded-[22px] bg-amber-50 border border-amber-200 p-5 text-amber-950 space-y-2" role="status">
+            <h2 class="font-display text-lg font-semibold">Online Self-Registration Is Currently Paused</h2>
+            <p class="text-xs leading-relaxed">
+              The library administrator has temporarily disabled online membership applications. Please visit the library circulation desk in person to register a new account.
+            </p>
+            <p v-if="settingsStore.libraryInfo?.opening_hours" class="text-xs font-medium pt-1">
+              Hours: {{ settingsStore.libraryInfo.opening_hours }}
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <RouterLink to="/policies" class="btn-overtake-outline px-4 py-2 text-xs">
+              View Policies &amp; Contact
+            </RouterLink>
+            <RouterLink to="/login" class="btn-overtake-dark px-5 py-2 text-xs">
+              Sign In
+            </RouterLink>
+          </div>
+        </div>
+
         <!-- Post-Submission Confirmation -->
-        <div v-if="submitted" class="space-y-5">
+        <div v-else-if="submitted" class="space-y-5">
           <div class="rounded-[22px] bg-lime/25 border border-teal/30 p-5 text-forest space-y-2" role="status">
             <h2 class="font-display text-lg font-semibold">Application Submitted Successfully!</h2>
             <p class="text-xs leading-relaxed">

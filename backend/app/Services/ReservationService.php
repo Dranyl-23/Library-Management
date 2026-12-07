@@ -297,10 +297,11 @@ class ReservationService
         return $count;
     }
 
-    public function sendHoldExpiringReminders(int $withinHours = 12): int
+    public function sendHoldExpiringReminders(?int $withinHours = null): int
     {
+        $hours = $withinHours ?? $this->policyService->holdExpiringReminderHours();
         $now = now();
-        $horizon = $now->copy()->addHours($withinHours);
+        $horizon = $now->copy()->addHours($hours);
 
         $expiringHolds = Reservation::query()
             ->with(['member.user', 'book'])

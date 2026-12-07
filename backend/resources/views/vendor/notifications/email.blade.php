@@ -1,5 +1,10 @@
 @php
-    $libraryName = (string) config('library.public_info.library_name', config('app.name', 'Folio'));
+    try {
+        $publicInfo = app(\App\Services\PolicyService::class)->publicInfo();
+    } catch (\Throwable) {
+        $publicInfo = (array) config('library.public_info', []);
+    }
+    $libraryName = (string) ($publicInfo['library_name'] ?? config('app.name', 'Folio'));
     $resolvedEyebrow = $eyebrow ?? match ($level ?? 'info') {
         'success' => 'Confirmed',
         'error' => 'Action Required',

@@ -60,7 +60,7 @@ test('database seeder is idempotent and populates roles, permissions, settings, 
 
     expect(Role::count())->toBe(3)
         ->and(Permission::count())->toBe(31)
-        ->and(SystemSetting::count())->toBe(11)
+        ->and(SystemSetting::count())->toBe(count(config('library.policies')))
         ->and(Book::count())->toBe(2)
         ->and(BookCopy::count())->toBe(5);
 

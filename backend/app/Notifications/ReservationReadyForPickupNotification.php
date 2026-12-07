@@ -23,6 +23,10 @@ class ReservationReadyForPickupNotification extends Notification implements Shou
      */
     public function via(object $notifiable): array
     {
+        if (method_exists($notifiable, 'wantsEmailNotification') && ! $notifiable->wantsEmailNotification('email_reservations')) {
+            return ['database'];
+        }
+
         return ['database', 'mail'];
     }
 

@@ -59,6 +59,42 @@ export interface MemberSummary {
   unpaid_fines_total: string;
 }
 
+export interface UserPreferences {
+  email_due_soon: boolean;
+  email_reservations: boolean;
+  email_purchase_requests: boolean;
+  email_staff_alerts: boolean;
+  desk_table_density: 'comfortable' | 'compact';
+  desk_auto_focus_scanner: boolean;
+  desk_auto_print_receipt: boolean;
+}
+
+export interface ActiveSession {
+  id: number;
+  name: string;
+  is_current: boolean;
+  last_used_at?: string | null;
+  created_at?: string | null;
+  expires_at?: string | null;
+}
+
+export interface SecurityActivityItem {
+  id: number;
+  action: string;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  created_at: string;
+}
+
+export interface SettingHistoryItem {
+  id: number;
+  action: string;
+  actor?: { id: number; name: string; email: string } | null;
+  before_data?: Record<string, unknown> | null;
+  after_data?: Record<string, unknown> | null;
+  created_at: string;
+}
+
 export interface User {
   id: number;
   name: string;
@@ -66,6 +102,7 @@ export interface User {
   email_verified?: boolean;
   email_verified_at?: string | null;
   status: UserStatus;
+  preferences?: UserPreferences;
   role?: {
     id: number;
     name: string;
@@ -297,10 +334,21 @@ export interface AuditLog {
 }
 
 export interface SystemSettingItem {
-  id?: number;
+  id?: number | null;
   setting_key: string;
-  setting_value: { value: string | number };
+  setting_value: { value: string | number | boolean };
+  default_value?: string | number | boolean;
   description?: string | null;
+  updated_at?: string | null;
+}
+
+export interface SettingsResponse {
+  data: SystemSettingItem[];
+  meta?: {
+    mail_mailer?: string;
+    mail_from_address?: string;
+    mail_from_name?: string;
+  };
 }
 
 export interface PublicPoliciesPayload {
@@ -314,6 +362,9 @@ export interface PublicPoliciesPayload {
     max_unpaid_fine_threshold: string;
     reservation_hold_hours: number;
     max_active_reservations: number;
+    due_soon_reminder_hours?: number;
+    hold_expiring_reminder_hours?: number;
+    allow_public_registration?: boolean;
     currency_code: string;
     currency_symbol: string;
   };
