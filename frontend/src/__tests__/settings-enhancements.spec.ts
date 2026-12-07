@@ -27,7 +27,7 @@ describe('Role Settings & Account Enhancements', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders categorized Admin SystemSettingsView with live fine simulator and test email trigger', async () => {
+  it('renders categorized Admin SystemSettingsView with institutional branding and test email trigger', async () => {
     const pinia = createPinia();
     setActivePinia(pinia);
     const authStore = useAuthStore(pinia);
@@ -64,9 +64,8 @@ describe('Role Settings & Account Enhancements', () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain('Institutional Profile & Public Branding');
-    expect(wrapper.text()).toContain('Live Policy Simulator');
-    // Default 5 late days - 1 grace day = 4 chargeable days * 15 = ₱60.00
-    expect(wrapper.text()).toContain('₱60.00');
+    expect(wrapper.text()).toContain('Circulation, Renewal & Fine Policies');
+    expect(wrapper.text()).not.toContain('Live Policy Simulator');
     expect(wrapper.text().toLowerCase()).toContain('resend');
 
     const sendBtn = wrapper.findAll('button').find((b) => b.text().includes('Send Test Email'));

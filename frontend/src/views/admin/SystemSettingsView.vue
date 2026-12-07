@@ -213,24 +213,11 @@ const resetting = ref(false);
 const resetDialogOpen = ref(false);
 const sendingTestEmail = ref(false);
 const testEmailRecipient = ref('');
-const sampleLateDays = ref(5);
 const keyErrors = ref<Record<string, string>>({});
 
 const hasUnsavedChanges = computed(() =>
   keyOrder.value.some((k) => String(values[k] ?? '') !== String(savedSnapshot.value[k] ?? ''))
 );
-
-const previewCurrency = computed(() => String(values.currency_symbol || '₱'));
-const simulatedFine = computed(() => {
-  const days = Math.max(0, Number(sampleLateDays.value) || 0);
-  const grace = Math.max(0, Number(values.fine_grace_period_days) || 0);
-  const rate = Math.max(0, Number(values.daily_fine_rate) || 0);
-  const chargeable = Math.max(0, days - grace);
-  return {
-    chargeable,
-    total: (chargeable * rate).toFixed(2),
-  };
-});
 
 function hydrateSettings(items: SystemSettingItem[]) {
   const nextSnapshot: Record<string, string | number | boolean> = {};
@@ -496,31 +483,6 @@ onMounted(loadSettings);
             />
             <p class="text-[11px] text-ink-muted mt-1">{{ field.helper }}</p>
             <p v-if="keyErrors[field.key]" class="text-xs text-rose-600 mt-1">{{ keyErrors[field.key] }}</p>
-          </div>
-        </div>
-
-        <!-- Live Overdue Fine Calculator Preview -->
-        <div class="rounded-2xl bg-forest text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-widest text-lime">Live Policy Simulator</div>
-            <div class="text-sm font-medium text-white/95">
-              A book returned
-              <input
-                v-model.number="sampleLateDays"
-                type="number"
-                min="0"
-                max="120"
-                aria-label="Simulated days late"
-                class="w-16 mx-1 rounded-lg bg-white/15 border border-white/20 px-2 py-0.5 text-center font-bold text-lime focus:outline-none focus:border-lime"
-              />
-              day(s) late has <strong>{{ simulatedFine.chargeable }} chargeable day(s)</strong> after grace period.
-            </div>
-          </div>
-          <div class="shrink-0 text-left sm:text-right">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Assessed Fine</div>
-            <div class="font-display text-2xl font-bold text-lime">
-              {{ previewCurrency }}{{ simulatedFine.total }}
-            </div>
           </div>
         </div>
       </section>
