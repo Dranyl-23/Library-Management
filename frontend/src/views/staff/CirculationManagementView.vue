@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { useSettingsStore } from '@/stores/settings.store';
 import { useFormatters } from '@/composables/useFormatters';
@@ -16,9 +17,16 @@ import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
+const authStore = useAuthStore();
 const toastStore = useToastStore();
 const settingsStore = useSettingsStore();
 const { formatCurrency, formatDateTime } = useFormatters();
+const autoFocusScanner = computed(
+  () => authStore.user?.preferences?.desk_auto_focus_scanner !== false
+);
+const searchInputRef = ref<HTMLInputElement | null>(null);
+const quickScanInputRef = ref<HTMLInputElement | null>(null);
+let scannerFocusTimer: ReturnType<typeof setTimeout> | null = null;
 
 const borrowings = ref<any[]>([]);
 const meta = ref<any>(null);
@@ -261,9 +269,38 @@ async function handleRenew(loan: any) {
   }
 }
 
-onMounted(() => loadCirculation(1));
+watch(
+  checkoutModalOpen,
+  async (isOpen) => {
+    if (scannerFocusTimer) {
+      clearTimeout(scannerFocusTimer);
+      scannerFocusTimer = null;
+    }
+    if (!isOpen || !autoFocusScanner.value) return;
+    await nextTick();
+    await nextTick();
+    quickScanInputRef.value?.focus({ preventScroll: true });
+    scannerFocusTimer = setTimeout(() => {
+      if (!checkoutModalOpen.value || !quickScanInputRef.value) return;
+      const active = document.activeElement;
+      if (!active || active === document.body || active.getAttribute('role') === 'dialog') {
+        quickScanInputRef.value.focus({ preventScroll: true });
+      }
+    }, 40);
+  },
+  { flush: 'post' }
+);
+
+onMounted(async () => {
+  loadCirculation(1);
+  if (autoFocusScanner.value) {
+    await nextTick();
+    searchInputRef.value?.focus({ preventScroll: true });
+  }
+});
 onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer);
+  if (scannerFocusTimer) clearTimeout(scannerFocusTimer);
 });
 </script>
 
@@ -287,6 +324,7 @@ onBeforeUnmount(() => {
 
     <div class="card-editorial p-4 flex flex-wrap items-center gap-3">
       <input
+        ref="searchInputRef"
         v-model="filters.search"
         type="search"
         aria-label="Search member, title, accession number, or barcode"
@@ -438,7 +476,9 @@ onBeforeUnmount(() => {
           <div class="flex gap-2">
             <input
               id="quick-scan-input"
+              ref="quickScanInputRef"
               v-model="scanCode"
+              :data-autofocus="autoFocusScanner ? '' : undefined"
               type="text"
               placeholder="Scan barcode (e.g. BC-89000001) or accession #..."
               class="flex-1 rounded-xl border border-black/14 bg-white focus:border-ink px-3 py-1.5 text-sm font-mono focus:outline-none"

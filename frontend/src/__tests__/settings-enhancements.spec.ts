@@ -1,13 +1,17 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { nextTick } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { useSettingsStore } from '@/stores/settings.store';
+import PortalLayout from '@/layouts/PortalLayout.vue';
 import SystemSettingsView from '@/views/admin/SystemSettingsView.vue';
 import AccountSettingsView from '@/views/shared/AccountSettingsView.vue';
 import ProfileManagementView from '@/views/member/ProfileManagementView.vue';
+import CirculationManagementView from '@/views/staff/CirculationManagementView.vue';
+import FinesPaymentsView from '@/views/staff/FinesPaymentsView.vue';
 import SessionsAndSecurityCard from '@/components/shared/SessionsAndSecurityCard.vue';
 
 function createTestRouter() {
@@ -242,5 +246,249 @@ describe('Role Settings & Account Enhancements', () => {
     expect(revokeSpy).toHaveBeenCalledWith(11);
 
     wrapper.unmount();
+  });
+
+  it('toggles density-compact class on PortalLayout based on desk_table_density preference', async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const authStore = useAuthStore(pinia);
+    authStore.user = {
+      id: 2,
+      name: 'Desk Librarian',
+      email: 'librarian@library.local',
+      status: 'active',
+      preferences: {
+        email_due_soon: true,
+        email_reservations: true,
+        email_purchase_requests: true,
+        email_staff_alerts: true,
+        desk_table_density: 'compact',
+        desk_auto_focus_scanner: true,
+        desk_auto_print_receipt: false,
+      },
+      role: { id: 2, name: 'Librarian', slug: 'librarian', permissions: ['circulation.checkout'] },
+    };
+
+    const settingsStore = useSettingsStore(pinia);
+    vi.spyOn(settingsStore, 'loadPublicPolicies').mockResolvedValue();
+    vi.spyOn(libraryApi, 'getNotifications').mockResolvedValue({ data: [], unread_count: 0 } as any);
+    vi.spyOn(libraryApi, 'getPendingCounts').mockResolvedValue({
+      data: { pending_members: 0, pending_verified_members: 0, pending_purchase_requests: 0 },
+    });
+
+    const router = createTestRouter();
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(PortalLayout, {
+      global: {
+        plugins: [pinia, router],
+        stubs: { Teleport: true },
+      },
+    });
+    await flushPromises();
+
+    expect(wrapper.classes()).toContain('density-compact');
+
+    authStore.user = {
+      ...authStore.user,
+      preferences: { ...authStore.user.preferences!, desk_table_density: 'comfortable' },
+    };
+    await nextTick();
+    expect(wrapper.classes()).not.toContain('density-compact');
+
+    wrapper.unmount();
+  });
+
+  it('honors desk_auto_focus_scanner when opening the Circulation checkout modal', async () => {
+    vi.spyOn(libraryApi, 'getBorrowings').mockResolvedValue({ data: [], meta: null } as any);
+
+    // Case 1: enabled -> focuses #quick-scan-input
+    const piniaOn = createPinia();
+    setActivePinia(piniaOn);
+    useAuthStore(piniaOn).user = {
+      id: 2,
+      name: 'Desk Librarian',
+      email: 'librarian@library.local',
+      status: 'active',
+      preferences: {
+        email_due_soon: true,
+        email_reservations: true,
+        email_purchase_requests: true,
+        email_staff_alerts: true,
+        desk_table_density: 'comfortable',
+        desk_auto_focus_scanner: true,
+        desk_auto_print_receipt: false,
+      },
+      role: { id: 2, name: 'Librarian', slug: 'librarian', permissions: ['circulation.checkout'] },
+    };
+
+    const wrapperOn = mount(CirculationManagementView, {
+      attachTo: document.body,
+      global: {
+        plugins: [piniaOn, createTestRouter()],
+        stubs: { Teleport: true },
+      },
+    });
+    await flushPromises();
+
+    const checkoutBtnOn = wrapperOn.findAll('button').find((b) => b.text().includes('Checkout Physical Copy'));
+    await checkoutBtnOn!.trigger('click');
+    await nextTick();
+    await nextTick();
+    await flushPromises();
+
+    expect(document.activeElement?.id).toBe('quick-scan-input');
+    wrapperOn.unmount();
+
+    // Case 2: disabled -> does NOT focus #quick-scan-input
+    const piniaOff = createPinia();
+    setActivePinia(piniaOff);
+    useAuthStore(piniaOff).user = {
+      id: 2,
+      name: 'Desk Librarian',
+      email: 'librarian@library.local',
+      status: 'active',
+      preferences: {
+        email_due_soon: true,
+        email_reservations: true,
+        email_purchase_requests: true,
+        email_staff_alerts: true,
+        desk_table_density: 'comfortable',
+        desk_auto_focus_scanner: false,
+        desk_auto_print_receipt: false,
+      },
+      role: { id: 2, name: 'Librarian', slug: 'librarian', permissions: ['circulation.checkout'] },
+    };
+
+    const wrapperOff = mount(CirculationManagementView, {
+      attachTo: document.body,
+      global: {
+        plugins: [piniaOff, createTestRouter()],
+        stubs: { Teleport: true },
+      },
+    });
+    await flushPromises();
+
+    const checkoutBtnOff = wrapperOff.findAll('button').find((b) => b.text().includes('Checkout Physical Copy'));
+    await checkoutBtnOff!.trigger('click');
+    await nextTick();
+    await nextTick();
+    await flushPromises();
+
+    expect(document.activeElement?.id).not.toBe('quick-scan-input');
+    wrapperOff.unmount();
+  });
+
+  it('automatically opens payment receipt preview only when desk_auto_print_receipt is enabled', async () => {
+    const sampleFine = {
+      id: 77,
+      amount: '45.00',
+      paid_amount: '0.00',
+      remaining_balance: '45.00',
+      reason: 'overdue',
+      status: 'unpaid',
+      assessed_at: '2026-12-08T10:00:00Z',
+      member: { full_name: 'Juan Dela Cruz', member_number: 'MBR-2026-0001' },
+      borrowing: { copy: { accession_number: 'ACC-2026-0001', book: { title: 'Clean Code' } } },
+      payments: [],
+    };
+
+    vi.spyOn(libraryApi, 'getFines').mockResolvedValue({ data: [sampleFine], meta: null } as any);
+    vi.spyOn(libraryApi, 'recordFinePayment').mockResolvedValue({
+      data: { id: 901, reference_number: 'OR-901' },
+    } as any);
+    const receiptSpy = vi
+      .spyOn(libraryApi, 'downloadPaymentReceipt')
+      .mockResolvedValue(new Blob(['%PDF-1.4'], { type: 'application/pdf' }));
+
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-receipt');
+    const revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+
+    // Case 1: desk_auto_print_receipt = true
+    const piniaOn = createPinia();
+    setActivePinia(piniaOn);
+    useAuthStore(piniaOn).user = {
+      id: 2,
+      name: 'Desk Librarian',
+      email: 'librarian@library.local',
+      status: 'active',
+      preferences: {
+        email_due_soon: true,
+        email_reservations: true,
+        email_purchase_requests: true,
+        email_staff_alerts: true,
+        desk_table_density: 'comfortable',
+        desk_auto_focus_scanner: true,
+        desk_auto_print_receipt: true,
+      },
+      role: { id: 2, name: 'Librarian', slug: 'librarian', permissions: ['fines.collect_payment'] },
+    };
+
+    const wrapperOn = mount(FinesPaymentsView, {
+      global: {
+        plugins: [piniaOn, createTestRouter()],
+        stubs: { Teleport: true },
+      },
+    });
+    await flushPromises();
+
+    const payBtnOn = wrapperOn.findAll('button').find((b) => b.text().includes('Record Payment'));
+    expect(payBtnOn).toBeTruthy();
+    await payBtnOn!.trigger('click');
+    await flushPromises();
+
+    const paymentFormOn = wrapperOn.find('form');
+    await paymentFormOn.trigger('submit');
+    await flushPromises();
+
+    expect(receiptSpy).toHaveBeenCalledWith(901);
+    expect(openSpy).toHaveBeenCalledWith('blob:mock-receipt', '_blank', 'noopener');
+    wrapperOn.unmount();
+
+    // Case 2: desk_auto_print_receipt = false
+    receiptSpy.mockClear();
+    openSpy.mockClear();
+
+    const piniaOff = createPinia();
+    setActivePinia(piniaOff);
+    useAuthStore(piniaOff).user = {
+      id: 2,
+      name: 'Desk Librarian',
+      email: 'librarian@library.local',
+      status: 'active',
+      preferences: {
+        email_due_soon: true,
+        email_reservations: true,
+        email_purchase_requests: true,
+        email_staff_alerts: true,
+        desk_table_density: 'comfortable',
+        desk_auto_focus_scanner: true,
+        desk_auto_print_receipt: false,
+      },
+      role: { id: 2, name: 'Librarian', slug: 'librarian', permissions: ['fines.collect_payment'] },
+    };
+
+    const wrapperOff = mount(FinesPaymentsView, {
+      global: {
+        plugins: [piniaOff, createTestRouter()],
+        stubs: { Teleport: true },
+      },
+    });
+    await flushPromises();
+
+    const payBtnOff = wrapperOff.findAll('button').find((b) => b.text().includes('Record Payment'));
+    await payBtnOff!.trigger('click');
+    await flushPromises();
+
+    await wrapperOff.find('form').trigger('submit');
+    await flushPromises();
+
+    expect(receiptSpy).not.toHaveBeenCalled();
+    expect(openSpy).not.toHaveBeenCalled();
+    createUrlSpy.mockRestore();
+    revokeUrlSpy.mockRestore();
+    wrapperOff.unmount();
   });
 });

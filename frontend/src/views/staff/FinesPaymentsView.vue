@@ -150,10 +150,23 @@ async function submitPayment() {
   processing.value = true;
   formErrors.value = {};
   try {
-    await libraryApi.recordFinePayment(selectedFine.value.id, paymentForm);
-    toastStore.success('Payment recorded and fine balance updated.');
+    const res = await libraryApi.recordFinePayment(selectedFine.value.id, paymentForm);
+    const createdPayment = res?.data;
+    const shouldAutoOpenReceipt = Boolean(
+      authStore.user?.preferences?.desk_auto_print_receipt && createdPayment?.id
+    );
+    toastStore.success(
+      shouldAutoOpenReceipt
+        ? 'Payment recorded — opening receipt preview.'
+        : 'Payment recorded and fine balance updated.'
+    );
     paymentModalOpen.value = false;
-    await loadFines(filters.page);
+    await Promise.all([
+      loadFines(filters.page),
+      shouldAutoOpenReceipt && createdPayment
+        ? openReceiptPreview(createdPayment)
+        : Promise.resolve(),
+    ]);
   } catch (err: any) {
     formErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
@@ -210,18 +223,42 @@ async function submitVoidPayment() {
   }
 }
 
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+async function openReceiptPreview(payment: { id: number; reference_number?: string | null }) {
+  downloadingPaymentId.value = payment.id;
+  try {
+    const blob = await libraryApi.downloadPaymentReceipt(payment.id);
+    const filename = `receipt-${payment.reference_number || payment.id}.pdf`;
+    const url = URL.createObjectURL(blob);
+    const popup = window.open(url, '_blank', 'noopener');
+    if (popup) {
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } else {
+      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, filename);
+    }
+  } catch (err: any) {
+    toastStore.error(err.message || 'Unable to open payment receipt.');
+  } finally {
+    downloadingPaymentId.value = null;
+  }
+}
+
 async function downloadReceipt(payment: any) {
   downloadingPaymentId.value = payment.id;
   try {
     const blob = await libraryApi.downloadPaymentReceipt(payment.id);
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `receipt-${payment.reference_number || payment.id}.pdf`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    triggerBlobDownload(blob, `receipt-${payment.reference_number || payment.id}.pdf`);
   } catch (err: any) {
     toastStore.error(err.message || 'Unable to download receipt PDF.');
   } finally {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { useStaffBadgesStore } from '@/stores/staffBadges.store';
 import { useFormatters } from '@/composables/useFormatters';
@@ -14,9 +15,14 @@ import EmptyState from '@/components/ui/EmptyState.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { MemberSummary } from '@/types/library';
 
+const authStore = useAuthStore();
 const toastStore = useToastStore();
 const staffBadgesStore = useStaffBadgesStore();
 const { formatCurrency, formatDateTime } = useFormatters();
+const autoFocusScanner = computed(
+  () => authStore.user?.preferences?.desk_auto_focus_scanner !== false
+);
+const searchInputRef = ref<HTMLInputElement | null>(null);
 const members = ref<any[]>([]);
 const meta = ref<any>(null);
 const loading = ref(true);
@@ -242,6 +248,9 @@ async function submitReject() {
 onMounted(() => {
   loadMembers(1);
   staffBadgesStore.fetchCounts();
+  if (autoFocusScanner.value) {
+    searchInputRef.value?.focus({ preventScroll: true });
+  }
 });
 onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer);
@@ -266,6 +275,7 @@ onBeforeUnmount(() => {
 
     <div class="card-editorial p-4 flex flex-wrap gap-3">
       <input
+        ref="searchInputRef"
         v-model="filters.search"
         type="search"
         aria-label="Search members by number, student ID, name, or email"

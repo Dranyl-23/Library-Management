@@ -16,6 +16,7 @@ use App\Notifications\PurchaseRequestStatusNotification;
 use App\Notifications\ReservationHoldExpiringNotification;
 use App\Notifications\ReservationReadyForPickupNotification;
 use App\Notifications\ResetPasswordNotification;
+use App\Notifications\StaffOperationalAlertNotification;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Mail\Markdown;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -85,6 +86,8 @@ test('all outgoing notifications render consistently with Folio editorial brandi
         ['ReservationHoldExpiring', (new ReservationHoldExpiringNotification($reservation))->toMail($user), 'Hold Expiring Soon', 'View My Reservations', '/member/reservations'],
         ['PurchaseRequestStatus (approved)', (new PurchaseRequestStatusNotification($approvedRequest))->toMail($user), 'Acquisition Update', 'View Purchase Requests', '/member/requests'],
         ['PurchaseRequestStatus (rejected)', (new PurchaseRequestStatusNotification($rejectedRequest))->toMail($user), 'Acquisition Update', 'View Purchase Requests', '/member/requests'],
+        ['StaffOperationalAlert (member pending)', StaffOperationalAlertNotification::memberReadyForApproval($user, $member)->toMail($user), 'Pending Approval', 'Review Pending Members', '/librarian/members'],
+        ['StaffOperationalAlert (purchase request)', StaffOperationalAlertNotification::purchaseRequestSubmitted($approvedRequest, $user)->toMail($user), 'New Acquisition Request', 'Review Purchase Requests', '/librarian/acquisitions'],
         ['Default MailMessage fallback', (new MailMessage)->greeting('Hello Reader,')->line('Generic notice test.')->action('Open Portal', 'https://library.chainbudget.cc/login'), 'Library Notice', 'Open Portal', 'https://library.chainbudget.cc/login'],
     ];
 

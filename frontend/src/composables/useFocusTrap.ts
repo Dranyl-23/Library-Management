@@ -81,7 +81,10 @@ export function useFocusTrap(
           typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
         lockScroll();
         await nextTick();
-        containerRef.value?.focus({ preventScroll: true });
+        const autoFocusTarget = containerRef.value?.querySelector<HTMLElement>(
+          '[data-autofocus]:not([disabled])'
+        );
+        (autoFocusTarget ?? containerRef.value)?.focus({ preventScroll: true });
       } else {
         unlockScroll();
         restoreFocus();

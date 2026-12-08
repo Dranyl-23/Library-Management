@@ -17,6 +17,7 @@ class PurchaseRequestService
     public function __construct(
         public CatalogService $catalogService,
         public AuditLogService $auditLogService,
+        public StaffAlertService $staffAlertService,
     ) {}
 
     /**
@@ -24,7 +25,7 @@ class PurchaseRequestService
      */
     public function create(array $data, User $requester): PurchaseRequest
     {
-        return DB::transaction(function () use ($data, $requester): PurchaseRequest {
+        $purchaseRequest = DB::transaction(function () use ($data, $requester): PurchaseRequest {
             $requester->loadMissing('member');
 
             $purchaseRequest = PurchaseRequest::create([
@@ -50,6 +51,10 @@ class PurchaseRequestService
 
             return $purchaseRequest->load(['requester:id,name,email', 'reviewer:id,name', 'createdBook:id,title,isbn']);
         });
+
+        $this->staffAlertService->notifyPurchaseRequestSubmitted($purchaseRequest, $requester);
+
+        return $purchaseRequest;
     }
 
     /**

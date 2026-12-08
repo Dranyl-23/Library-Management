@@ -3,10 +3,12 @@
 use App\Models\Borrowing;
 use App\Models\User;
 use App\Notifications\DueSoonReminderNotification;
+use App\Notifications\StaffOperationalAlertNotification;
 use App\Notifications\SystemTestEmailNotification;
 use App\Notifications\VerifyEmailNotification;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -206,4 +208,85 @@ test('user preferences persist and optional reminder notifications honor email o
     // Opted back in => both mail & database
     $this->putJson('/api/v1/auth/preferences', ['email_due_soon' => true])->assertOk();
     expect($dueSoon->via($member->fresh()))->toBe(['mail', 'database']);
+});
+
+test('pending registration verification and purchase requests dispatch staff operational alerts honoring email_staff_alerts', function () {
+    /** @var TestCase $this */
+    $this->seed(DatabaseSeeder::class);
+
+    $admin = User::where('email', 'admin@library.local')->firstOrFail();
+    $librarian = User::where('email', 'librarian@library.local')->firstOrFail();
+    $member = User::where('email', 'member@library.local')->firstOrFail();
+
+    // Admin keeps email_staff_alerts=true (default); librarian opts out of alert emails
+    $librarian->update([
+        'preferences' => ['email_staff_alerts' => false],
+    ]);
+
+    Notification::fake();
+
+    // 1. Public student self-registration + signed email verification triggers pending-approval alert
+    $this->postJson('/api/v1/public/register', [
+        'first_name' => 'Elena',
+        'last_name' => 'Reyes',
+        'email' => 'elena.reyes@g.edu.ph',
+        'password' => 'StrongPass123!',
+        'password_confirmation' => 'StrongPass123!',
+        'contact_number' => '+639171234567',
+        'address' => 'Quezon City',
+    ])->assertCreated();
+
+    $applicant = User::where('email', 'elena.reyes@g.edu.ph')->firstOrFail();
+    $verifyUrl = URL::temporarySignedRoute(
+        name: 'api.v1.auth.email.verify',
+        expiration: now()->addHour(),
+        parameters: ['id' => $applicant->id, 'hash' => sha1($applicant->email)],
+        absolute: false,
+    );
+
+    $this->getJson($verifyUrl)->assertOk();
+
+    Notification::assertSentTo(
+        $admin,
+        StaffOperationalAlertNotification::class,
+        fn (StaffOperationalAlertNotification $n, array $channels) => $n->alertType === StaffOperationalAlertNotification::ALERT_MEMBER_PENDING_APPROVAL
+            && $channels === ['database', 'mail']
+            && str_contains((string) $n->toMail($admin)->actionUrl, '/admin/members')
+    );
+
+    Notification::assertSentTo(
+        $librarian,
+        StaffOperationalAlertNotification::class,
+        fn (StaffOperationalAlertNotification $n, array $channels) => $n->alertType === StaffOperationalAlertNotification::ALERT_MEMBER_PENDING_APPROVAL
+            && $channels === ['database']
+            && str_contains((string) $n->toMail($librarian)->actionUrl, '/librarian/members')
+    );
+
+    // Re-verifying an already verified link must not duplicate alerts
+    $this->getJson($verifyUrl)->assertOk();
+    Notification::assertSentToTimes($admin, StaffOperationalAlertNotification::class, 1);
+
+    // 2. Member purchase request submission dispatches acquisition staff alert
+    Sanctum::actingAs($member);
+    $this->postJson('/api/v1/purchase-requests', [
+        'title' => 'Clean Architecture',
+        'author' => 'Robert C. Martin',
+        'isbn' => '9780134494166',
+        'justification' => 'Required reference for Software Engineering capstone.',
+    ])->assertCreated();
+
+    Notification::assertSentTo(
+        $admin,
+        StaffOperationalAlertNotification::class,
+        fn (StaffOperationalAlertNotification $n, array $channels) => $n->alertType === StaffOperationalAlertNotification::ALERT_PURCHASE_REQUEST_SUBMITTED
+            && $channels === ['database', 'mail']
+            && str_contains((string) $n->toMail($admin)->actionUrl, '/admin/acquisitions')
+    );
+
+    Notification::assertSentTo(
+        $librarian,
+        StaffOperationalAlertNotification::class,
+        fn (StaffOperationalAlertNotification $n, array $channels) => $n->alertType === StaffOperationalAlertNotification::ALERT_PURCHASE_REQUEST_SUBMITTED
+            && $channels === ['database']
+    );
 });

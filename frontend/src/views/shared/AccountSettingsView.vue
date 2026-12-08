@@ -143,12 +143,15 @@ async function handlePasswordUpdate() {
 async function savePreferences() {
   savingPrefs.value = true;
   try {
-    await libraryApi.updateAccountPreferences({
+    const res = await libraryApi.updateAccountPreferences({
       desk_table_density: prefs.desk_table_density,
       desk_auto_focus_scanner: prefs.desk_auto_focus_scanner,
       desk_auto_print_receipt: prefs.desk_auto_print_receipt,
       email_staff_alerts: prefs.email_staff_alerts,
     });
+    if (authStore.user && res.data?.preferences) {
+      authStore.user = { ...authStore.user, preferences: res.data.preferences };
+    }
     await authStore.refreshProfile();
     toastStore.success('Desk & notification preferences saved.');
   } catch (err: any) {

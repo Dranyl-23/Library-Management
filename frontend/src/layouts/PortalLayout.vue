@@ -199,7 +199,10 @@ async function confirmLogout() {
 </script>
 
 <template>
-  <div class="min-h-screen flex bg-surface text-ink">
+  <div
+    class="min-h-screen flex bg-surface text-ink"
+    :class="{ 'density-compact': authStore.user?.preferences?.desk_table_density === 'compact' }"
+  >
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-lime focus:shadow-lg"

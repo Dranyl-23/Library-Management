@@ -11,6 +11,7 @@ use App\Notifications\VerifyEmailNotification;
 use App\Services\AuditLogService;
 use App\Services\MemberService;
 use App\Services\PolicyService;
+use App\Services\StaffAlertService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,6 +21,7 @@ class PublicRegistrationController extends Controller
         public MemberService $memberService,
         public AuditLogService $auditLogService,
         public PolicyService $policyService,
+        public StaffAlertService $staffAlertService,
     ) {}
 
     public function register(PublicRegistrationRequest $request): JsonResponse
@@ -66,6 +68,10 @@ class PublicRegistrationController extends Controller
                 subjectType: User::class,
                 subjectId: $user->id,
             );
+
+            if ($user->status === UserStatus::Pending) {
+                $this->staffAlertService->notifyMemberReadyForApproval($user);
+            }
         }
 
         $requiresApproval = $user->status === UserStatus::Pending;

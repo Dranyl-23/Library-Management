@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
@@ -12,7 +13,14 @@ import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
+const authStore = useAuthStore();
 const toastStore = useToastStore();
+const autoFocusScanner = computed(
+  () => authStore.user?.preferences?.desk_auto_focus_scanner !== false
+);
+const searchInputRef = ref<HTMLInputElement | null>(null);
+const barcodeInputRef = ref<HTMLInputElement | null>(null);
+let scannerFocusTimer: ReturnType<typeof setTimeout> | null = null;
 const copies = ref<any[]>([]);
 const books = ref<any[]>([]);
 const statusFilterOptions = [
@@ -170,9 +178,40 @@ function openLabelPrint(copy: any) {
   labelModalOpen.value = true;
 }
 
-onMounted(() => loadCopies(1));
+watch(
+  modalOpen,
+  async (isOpen) => {
+    if (scannerFocusTimer) {
+      clearTimeout(scannerFocusTimer);
+      scannerFocusTimer = null;
+    }
+    if (!isOpen || editingCopy.value || !autoFocusScanner.value) return;
+    await nextTick();
+    await nextTick();
+    barcodeInputRef.value?.focus({ preventScroll: true });
+    barcodeInputRef.value?.select();
+    scannerFocusTimer = setTimeout(() => {
+      if (!modalOpen.value || editingCopy.value || !barcodeInputRef.value) return;
+      const active = document.activeElement;
+      if (!active || active === document.body || active.getAttribute('role') === 'dialog') {
+        barcodeInputRef.value.focus({ preventScroll: true });
+        barcodeInputRef.value.select();
+      }
+    }, 40);
+  },
+  { flush: 'post' }
+);
+
+onMounted(async () => {
+  loadCopies(1);
+  if (autoFocusScanner.value) {
+    await nextTick();
+    searchInputRef.value?.focus({ preventScroll: true });
+  }
+});
 onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer);
+  if (scannerFocusTimer) clearTimeout(scannerFocusTimer);
 });
 </script>
 
@@ -195,6 +234,7 @@ onBeforeUnmount(() => {
     <!-- Filters -->
     <div class="card-editorial p-4 flex flex-wrap gap-3">
       <input
+        ref="searchInputRef"
         v-model="filters.search"
         type="search"
         aria-label="Search accession number, barcode, or book title"
@@ -323,7 +363,7 @@ onBeforeUnmount(() => {
           </div>
           <div>
             <label for="copy-barcode-input" class="block text-xs font-semibold text-ink mb-1">Barcode</label>
-            <input id="copy-barcode-input" v-model="form.barcode" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+            <input id="copy-barcode-input" ref="barcodeInputRef" v-model="form.barcode" :data-autofocus="autoFocusScanner && !editingCopy ? '' : undefined" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
             <p v-if="formErrors.barcode" class="text-xs text-rose-600 mt-1">{{ formErrors.barcode[0] }}</p>
           </div>
         </div>
