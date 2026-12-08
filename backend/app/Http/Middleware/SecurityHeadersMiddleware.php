@@ -29,9 +29,8 @@ class SecurityHeadersMiddleware
                     : "default-src 'none'; frame-ancestors 'none'",
             );
 
-            if ($request->user() !== null && ! $response->headers->has('Cache-Control')) {
-                $response->headers->set('Cache-Control', 'no-store, private');
-            } elseif ($request->user() !== null && ! $request->is('api/v1/public/*')) {
+            $isCacheablePublicRead = $request->isMethod('GET') && $request->is('api/v1/public/*');
+            if (! $isCacheablePublicRead) {
                 $response->headers->set('Cache-Control', 'no-store, private');
             }
         }

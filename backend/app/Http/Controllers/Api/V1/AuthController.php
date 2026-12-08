@@ -28,6 +28,10 @@ class AuthController extends Controller
 
     public function login(Request $request): JsonResponse
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
@@ -238,6 +242,10 @@ class AuthController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => [
@@ -420,7 +428,10 @@ class AuthController extends Controller
             'auth.login_failed',
             'auth.logout',
             'auth.password_updated',
+            'auth.password_reset_requested',
+            'auth.password_reset_completed',
             'auth.email_verified',
+            'auth.verification_resent',
             'auth.profile_updated',
             'auth.session_revoked',
             'auth.sessions_revoked',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { useStaffBadgesStore } from '@/stores/staffBadges.store';
 import { useFormatters } from '@/composables/useFormatters';
@@ -15,9 +16,15 @@ import EmptyState from '@/components/ui/EmptyState.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import type { Category, PaginationMeta, PurchaseRequest } from '@/types/library';
 
+const authStore = useAuthStore();
 const toastStore = useToastStore();
 const staffBadgesStore = useStaffBadgesStore();
 const { formatCurrency, formatDate } = useFormatters();
+
+function canReviewRequest(req: PurchaseRequest): boolean {
+  if (!authStore.hasPermission('acquisitions.manage')) return false;
+  return authStore.isAdmin || req.requested_by_user_id !== authStore.user?.id;
+}
 
 const requests = ref<PurchaseRequest[]>([]);
 const categories = ref<Category[]>([]);
@@ -212,6 +219,7 @@ onBeforeUnmount(() => {
         </p>
       </div>
       <button
+        v-if="authStore.hasPermission('acquisitions.request')"
         type="button"
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCreate"
@@ -226,14 +234,14 @@ onBeforeUnmount(() => {
         type="search"
         aria-label="Search purchase requests by title, author, or ISBN"
         placeholder="Search title, author, or ISBN..."
-        class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
+        class="w-full sm:w-auto sm:flex-1 sm:min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by request status"
-        min-width="min-w-40"
+        min-width="sm:min-w-40"
         @change="loadData(1)"
       />
       <button
@@ -251,14 +259,14 @@ onBeforeUnmount(() => {
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-200 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Requested Title</th>
-              <th class="px-4 py-3.5">Requester</th>
-              <th class="px-4 py-3.5">Est. Price</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Workflow Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Requested Title</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Requester</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Est. Price</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Workflow Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -302,9 +310,9 @@ onBeforeUnmount(() => {
                 </td>
                 <td class="px-4 py-3 text-xs text-ink">
                   <div class="font-semibold">{{ req.requester?.name || 'User #' + req.requested_by_user_id }}</div>
-                  <div class="text-ink-muted">{{ formatDate(req.created_at) }}</div>
+                  <div class="text-ink-muted whitespace-nowrap">{{ formatDate(req.created_at) }}</div>
                 </td>
-                <td class="px-4 py-3 text-xs font-semibold text-ink">
+                <td class="px-4 py-3 text-xs font-semibold text-ink whitespace-nowrap">
                   {{ req.estimated_price ? formatCurrency(req.estimated_price) : '—' }}
                 </td>
                 <td class="px-4 py-3">
@@ -313,39 +321,47 @@ onBeforeUnmount(() => {
                     {{ req.review_notes }}
                   </div>
                 </td>
-                <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                  <button
-                    v-if="req.status === 'pending'"
-                    type="button"
-                    class="rounded-full bg-forest hover:bg-ink text-white px-3 py-1 text-xs font-semibold cursor-pointer"
-                    @click="openReview(req, 'approve')"
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                  <div v-if="canReviewRequest(req)" class="inline-flex items-center justify-end gap-1.5">
+                    <button
+                      v-if="req.status === 'pending'"
+                      type="button"
+                      class="rounded-full bg-forest hover:bg-ink text-white px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                      @click="openReview(req, 'approve')"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      v-if="req.status === 'pending' || req.status === 'approved'"
+                      type="button"
+                      class="rounded-full bg-surface hover:bg-ink hover:text-white border border-black/10 text-ink px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      @click="openReview(req, 'order')"
+                    >
+                      Order
+                    </button>
+                    <button
+                      v-if="req.status === 'approved' || req.status === 'ordered'"
+                      type="button"
+                      class="btn-overtake-lime px-3 py-1 text-xs"
+                      @click="openReview(req, 'receive')"
+                    >
+                      Mark Received
+                    </button>
+                    <button
+                      v-if="req.status === 'pending' || req.status === 'approved'"
+                      type="button"
+                      class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                      @click="openReview(req, 'reject')"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                  <span
+                    v-else-if="req.requested_by_user_id === authStore.user?.id && (req.status === 'pending' || req.status === 'approved' || req.status === 'ordered')"
+                    class="text-[11px] font-medium text-ink-muted"
                   >
-                    Approve
-                  </button>
-                  <button
-                    v-if="req.status === 'pending' || req.status === 'approved'"
-                    type="button"
-                    class="rounded-full bg-surface hover:bg-ink hover:text-white border border-black/10 text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
-                    @click="openReview(req, 'order')"
-                  >
-                    Order
-                  </button>
-                  <button
-                    v-if="req.status === 'approved' || req.status === 'ordered'"
-                    type="button"
-                    class="btn-overtake-lime px-3 py-1 text-xs"
-                    @click="openReview(req, 'receive')"
-                  >
-                    Mark Received
-                  </button>
-                  <button
-                    v-if="req.status === 'pending' || req.status === 'approved'"
-                    type="button"
-                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
-                    @click="openReview(req, 'reject')"
-                  >
-                    Reject
-                  </button>
+                    Awaiting peer review
+                  </span>
                 </td>
               </tr>
             </template>
@@ -376,6 +392,10 @@ onBeforeUnmount(() => {
             <input id="acq-publisher-input" v-model="createForm.publisher" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
           <div>
+            <label for="acq-year-input" class="block text-xs font-semibold text-ink mb-1">Publication Year</label>
+            <input id="acq-year-input" v-model="createForm.publication_year" type="number" min="1500" max="2100" placeholder="e.g. 2025" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
             <label for="acq-price-input" class="block text-xs font-semibold text-ink mb-1">Est. Unit Price</label>
             <input id="acq-price-input" v-model="createForm.estimated_price" type="number" step="0.01" min="0" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           </div>
@@ -384,7 +404,7 @@ onBeforeUnmount(() => {
           <label for="acq-justification-input" class="block text-xs font-semibold text-ink mb-1">Acquisition Justification</label>
           <textarea id="acq-justification-input" v-model="createForm.justification" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="createOpen = false">
             Cancel
           </button>
@@ -434,14 +454,14 @@ onBeforeUnmount(() => {
           <textarea id="review-notes-input" v-model="reviewForm.review_notes" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
 
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="reviewOpen = false">
             Cancel
           </button>
           <button
             type="submit"
             :disabled="saving"
-            class="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+            class="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white whitespace-nowrap disabled:opacity-50 cursor-pointer"
             :class="reviewAction === 'reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-ink hover:bg-forest'"
           >
             <LoadingSpinner v-if="saving" size="xs" />

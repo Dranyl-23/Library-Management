@@ -19,7 +19,7 @@ class StoreBorrowingRequest extends FormRequest
         return [
             'member_id' => ['required', 'integer', 'exists:members,id'],
             'copy_id' => ['required', 'integer', 'exists:book_copies,id'],
-            'due_date' => ['nullable', 'date', 'after:now'],
+            'due_date' => ['nullable', 'date', 'after:now', 'before_or_equal:+2 years'],
         ];
     }
 }

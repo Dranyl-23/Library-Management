@@ -10,6 +10,7 @@ use Database\Seeders\CoreSetupSeeder;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 
@@ -61,13 +62,42 @@ Artisan::command('library:process-circulation', function (
     CirculationService $circulationService,
     ReservationService $reservationService,
 ) {
-    $overdueCount = $circulationService->markOverdueLoans();
-    $dueSoonCount = $circulationService->sendDueSoonReminders();
-    $expiredHoldsCount = $reservationService->expireOverdueHolds();
-    $holdExpiringCount = $reservationService->sendHoldExpiringReminders();
+    $steps = [
+        'mark_overdue_loans' => fn (): int => $circulationService->markOverdueLoans(),
+        'send_due_soon_reminders' => fn (): int => $circulationService->sendDueSoonReminders(),
+        'expire_overdue_holds' => fn (): int => $reservationService->expireOverdueHolds(),
+        'send_hold_expiring_reminders' => fn (): int => $reservationService->sendHoldExpiringReminders(),
+    ];
 
-    $this->info("Marked {$overdueCount} overdue loans, sent {$dueSoonCount} due-soon reminders, expired {$expiredHoldsCount} reservation holds, and sent {$holdExpiringCount} hold-expiring alerts.");
+    $counts = [];
+    $hadErrors = false;
+
+    foreach ($steps as $stepName => $runner) {
+        try {
+            $counts[$stepName] = $runner();
+        } catch (Throwable $e) {
+            $hadErrors = true;
+            $counts[$stepName] = 0;
+            Log::error("Circulation scheduled task step [{$stepName}] failed.", [
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+            $this->error("Step [{$stepName}] failed: {$e->getMessage()}");
+        }
+    }
+
+    $this->info(sprintf(
+        'Marked %d overdue loans, sent %d due-soon reminders, expired %d reservation holds, and sent %d hold-expiring alerts.',
+        $counts['mark_overdue_loans'],
+        $counts['send_due_soon_reminders'],
+        $counts['expire_overdue_holds'],
+        $counts['send_hold_expiring_reminders'],
+    ));
+
+    return $hadErrors ? 1 : 0;
 })->purpose('Mark overdue loans, expire reservation holds, and send proactive reminders');
 
-Schedule::command('library:process-circulation')->hourly()->withoutOverlapping();
-Schedule::command('sanctum:prune-expired --hours=24')->daily();
+Schedule::command('library:process-circulation')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
+Schedule::command('queue:prune-failed --hours=168')->daily()->onOneServer();
+Schedule::command('auth:clear-resets')->daily()->onOneServer();

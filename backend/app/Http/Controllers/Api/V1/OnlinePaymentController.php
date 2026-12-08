@@ -18,7 +18,12 @@ class OnlinePaymentController extends Controller
 
     public function checkout(Request $request, Fine $fine): JsonResponse
     {
-        Gate::authorize('view', $fine);
+        Gate::authorize('payOnline', $fine);
+
+        $headerKey = $request->header('Idempotency-Key');
+        $resolvedKey = $request->input('idempotency_key') ?? (is_string($headerKey) ? $headerKey : null);
+
+        $request->merge(['idempotency_key' => $resolvedKey]);
 
         $validated = $request->validate([
             'idempotency_key' => ['nullable', 'string', 'max:120'],
@@ -31,7 +36,7 @@ class OnlinePaymentController extends Controller
         $intent = $this->onlinePaymentService->initiateCheckout(
             fine: $fine,
             actor: $actor,
-            idempotencyKey: $validated['idempotency_key'] ?? $request->header('Idempotency-Key'),
+            idempotencyKey: $validated['idempotency_key'] ?? null,
             driver: $validated['driver'] ?? null,
         );
 
@@ -41,7 +46,7 @@ class OnlinePaymentController extends Controller
     public function simulateSandbox(PaymentIntent $paymentIntent): PaymentIntentResource
     {
         $paymentIntent->loadMissing('fine');
-        Gate::authorize('view', $paymentIntent->fine);
+        Gate::authorize('payOnline', $paymentIntent->fine);
 
         $completed = $this->onlinePaymentService->simulateSandboxCompletion($paymentIntent);
 

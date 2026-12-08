@@ -91,7 +91,7 @@ onMounted(() => fetchNotifications(1));
           Circulation alerts, due-soon reminders, reservation pickup holds, and purchase request updates.
         </p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <CustomCheckbox
           v-model="unreadOnly"
           :label="`Unread only (${unreadCount})`"
@@ -148,7 +148,7 @@ onMounted(() => fetchNotifications(1));
         <div
           v-for="item in notifications"
           :key="item.id"
-          class="p-5 sm:px-6 flex items-start justify-between gap-4 transition-colors"
+          class="p-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 transition-colors"
           :class="item.read_at ? 'bg-white' : 'bg-lime/15'"
         >
           <div class="flex items-start gap-3 min-w-0">
@@ -160,7 +160,7 @@ onMounted(() => fetchNotifications(1));
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-display text-sm font-semibold text-ink">{{ item.title }}</h3>
-                <span class="rounded-full bg-surface border border-black/6 text-ink-muted px-2.5 py-0.5 text-[10px] font-semibold uppercase">
+                <span class="rounded-full bg-surface border border-black/6 text-ink-muted px-2.5 py-0.5 text-[10px] font-semibold uppercase whitespace-nowrap">
                   {{ item.category.replace(/_/g, ' ') }}
                 </span>
               </div>
@@ -173,7 +173,7 @@ onMounted(() => fetchNotifications(1));
             v-if="!item.read_at"
             type="button"
             :disabled="markingId === item.id"
-            class="shrink-0 btn-overtake-outline px-3 py-1 text-xs disabled:opacity-50"
+            class="self-end sm:self-start shrink-0 btn-overtake-outline px-3 py-1 text-xs disabled:opacity-50"
             @click="markRead(item)"
           >
             <LoadingSpinner v-if="markingId === item.id" size-class="w-3 h-3" />

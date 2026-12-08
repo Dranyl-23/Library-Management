@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
@@ -25,6 +25,20 @@ const activeFine = ref<Fine | null>(null);
 const processingFineId = ref<number | null>(null);
 const confirmingSandbox = ref(false);
 const downloadingPaymentId = ref<number | null>(null);
+
+const safeCheckoutUrl = computed<string | null>(() => {
+  const raw = activeIntent.value?.checkout_url;
+  if (!raw || typeof window === 'undefined') return null;
+  try {
+    const parsed = new URL(raw, window.location.origin);
+    if (parsed.protocol === 'https:' || parsed.origin === window.location.origin) {
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+});
 
 async function loadFines(page = 1) {
   currentPage.value = page;
@@ -107,16 +121,16 @@ onMounted(() => loadFines(1));
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-200 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Book &amp; Reason</th>
-              <th class="px-4 py-3.5">Assessed Date</th>
-              <th class="px-4 py-3.5">Total Fine</th>
-              <th class="px-4 py-3.5">Paid &amp; Receipts</th>
-              <th class="px-4 py-3.5">Balance Due</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Action</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Book &amp; Reason</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Assessed Date</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Total Fine</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Paid &amp; Receipts</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Balance Due</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -146,18 +160,18 @@ onMounted(() => loadFines(1));
                   <div class="font-semibold capitalize text-ink">{{ f.reason }} Fine</div>
                   <div class="text-xs text-ink-muted">{{ f.borrowing?.copy?.book?.title || 'Loan #' + f.borrowing_id }}</div>
                 </td>
-                <td class="px-4 py-3 text-xs text-ink-muted">{{ formatDateTime(f.assessed_at) }}</td>
-                <td class="px-4 py-3 font-medium text-ink">{{ formatCurrency(f.amount) }}</td>
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">{{ formatDateTime(f.assessed_at) }}</td>
+                <td class="px-4 py-3 font-medium text-ink whitespace-nowrap">{{ formatCurrency(f.amount) }}</td>
                 <td class="px-4 py-3">
-                  <div class="text-teal-dark font-semibold">{{ formatCurrency(f.paid_amount) }}</div>
-                  <div v-for="p in f.payments || []" :key="p.id" class="flex items-center gap-2 text-[11px] font-mono text-ink-muted mt-0.5">
+                  <div class="text-teal-dark font-semibold whitespace-nowrap">{{ formatCurrency(f.paid_amount) }}</div>
+                  <div v-for="p in f.payments || []" :key="p.id" class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-ink-muted mt-0.5">
                     <span :class="p.status === 'voided' ? 'line-through opacity-60' : ''">
                       {{ p.reference_number || 'Receipt #' + p.id }} &middot; {{ formatCurrency(p.amount) }} ({{ p.method }})
                     </span>
                     <button
                       type="button"
                       :disabled="downloadingPaymentId === p.id"
-                      class="inline-flex items-center gap-1 font-sans font-semibold text-ink hover:underline disabled:opacity-50 cursor-pointer"
+                      class="inline-flex items-center gap-1 font-sans font-semibold text-ink hover:underline whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                       @click="downloadReceipt(p)"
                     >
                       <LoadingSpinner v-if="downloadingPaymentId === p.id" size-class="w-3 h-3" />
@@ -165,7 +179,7 @@ onMounted(() => loadFines(1));
                     </button>
                   </div>
                 </td>
-                <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
+                <td class="px-4 py-3 font-bold text-rose-600 whitespace-nowrap">{{ formatCurrency(f.remaining_balance) }}</td>
                 <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
                 <td class="px-4 py-3 text-right">
                   <button
@@ -191,17 +205,17 @@ onMounted(() => loadFines(1));
     <BaseModal :open="checkoutModalOpen" title="Online Fine Payment Checkout" @close="checkoutModalOpen = false">
       <div v-if="activeIntent" class="space-y-4 text-xs">
         <div class="rounded-2xl bg-surface border border-black/6 p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-ink-muted">Payment Gateway Driver</span>
-            <span class="font-bold uppercase text-ink">{{ activeIntent.driver }}</span>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-ink-muted shrink-0">Payment Gateway Driver</span>
+            <span class="font-bold uppercase text-ink text-right">{{ activeIntent.driver }}</span>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-ink-muted">External Reference</span>
-            <span class="font-mono font-bold text-ink">{{ activeIntent.external_reference }}</span>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-ink-muted shrink-0">External Reference</span>
+            <span class="font-mono font-bold text-ink break-all text-right">{{ activeIntent.external_reference }}</span>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-ink-muted">Server-Computed Amount Due</span>
-            <span class="font-display text-lg font-bold text-forest">{{ formatCurrency(activeIntent.amount) }}</span>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-ink-muted shrink-0">Server-Computed Amount Due</span>
+            <span class="font-display text-lg font-bold text-forest whitespace-nowrap">{{ formatCurrency(activeIntent.amount) }}</span>
           </div>
           <div v-if="activeFine" class="text-ink-muted pt-2 border-t border-black/6">
             Fine #{{ activeFine.id }} &middot; {{ activeFine.borrowing?.copy?.book?.title || 'Library Fine' }}
@@ -211,8 +225,14 @@ onMounted(() => loadFines(1));
         <div v-if="activeIntent.simulator_enabled" class="rounded-2xl bg-lime/25 border border-teal/30 p-3.5 text-forest">
           <strong>Sandbox Mode Active:</strong> Confirming below triggers a signed HMAC-SHA256 webhook to settle this fine atomically and issue a downloadable PDF receipt.
         </div>
+        <div v-else-if="safeCheckoutUrl" class="rounded-2xl bg-surface border border-black/8 p-3.5 text-ink-muted">
+          Click below to complete your payment securely with the library's payment gateway. Once settled, your receipt will appear here automatically.
+        </div>
+        <div v-else class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-amber-900">
+          Online payment checkout is currently unavailable for this gateway. Please settle this fine at the circulation desk.
+        </div>
 
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button
             type="button"
             class="btn-overtake-outline px-4 py-2 text-xs"
@@ -224,12 +244,22 @@ onMounted(() => loadFines(1));
             v-if="activeIntent.simulator_enabled"
             type="button"
             :disabled="confirmingSandbox"
-            class="btn-overtake-lime px-5 py-2 text-xs"
+            class="btn-overtake-lime px-4 sm:px-5 py-2 text-xs"
             @click="completeSandboxCheckout"
           >
             <LoadingSpinner v-if="confirmingSandbox" size-class="w-3.5 h-3.5" />
             <span>{{ confirmingSandbox ? 'Confirming Webhook...' : 'Confirm Sandbox Online Payment' }}</span>
           </button>
+          <a
+            v-else-if="safeCheckoutUrl"
+            :href="safeCheckoutUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-overtake-dark px-5 py-2 text-xs inline-flex items-center gap-1.5"
+          >
+            <span>Proceed to Payment Gateway</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
         </div>
       </div>
     </BaseModal>

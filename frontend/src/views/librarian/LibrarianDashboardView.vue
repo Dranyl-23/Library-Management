@@ -51,10 +51,10 @@ onMounted(loadSummary);
     </div>
 
     <div v-if="loading" class="space-y-6" aria-hidden="true">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div v-for="n in 4" :key="`lib-kpi-${n}`" class="h-28 rounded-3xl skeleton-shimmer" />
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <div class="h-64 rounded-3xl skeleton-shimmer" />
         <div class="h-64 rounded-3xl skeleton-shimmer" />
       </div>
@@ -70,9 +70,9 @@ onMounted(loadSummary);
       />
     </div>
 
-    <div v-else-if="summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="rounded-3xl bg-forest bg-editorial-grid-dark text-white p-5 flex items-start justify-between shadow-sm">
-        <div>
+    <div v-else-if="summary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="rounded-3xl bg-forest bg-editorial-grid-dark text-white p-5 flex items-start justify-between gap-3 shadow-sm">
+        <div class="min-w-0">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Available Copies</div>
           <div class="font-display text-3xl font-bold text-lime mt-2">{{ summary.inventory?.available_copies ?? 0 }}</div>
         </div>
@@ -81,8 +81,8 @@ onMounted(loadSummary);
         </div>
       </div>
 
-      <div class="card-editorial p-5 flex items-start justify-between">
-        <div>
+      <div class="card-editorial p-5 flex items-start justify-between gap-3">
+        <div class="min-w-0">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Active Loans</div>
           <div class="font-display text-3xl font-bold text-ink mt-2">{{ summary.circulation?.active_loans ?? 0 }}</div>
         </div>
@@ -91,8 +91,8 @@ onMounted(loadSummary);
         </div>
       </div>
 
-      <div class="card-editorial p-5 flex items-start justify-between">
-        <div>
+      <div class="card-editorial p-5 flex items-start justify-between gap-3">
+        <div class="min-w-0">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Overdue Loans</div>
           <div class="font-display text-3xl font-bold text-rose-600 mt-2">{{ summary.circulation?.overdue_loans ?? 0 }}</div>
         </div>
@@ -101,10 +101,10 @@ onMounted(loadSummary);
         </div>
       </div>
 
-      <div class="card-editorial p-5 flex items-start justify-between">
-        <div>
+      <div class="card-editorial p-5 flex items-start justify-between gap-3">
+        <div class="min-w-0">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Unpaid Fines</div>
-          <div class="font-display text-3xl font-bold text-ink mt-2">
+          <div class="font-display text-2xl 2xl:text-3xl font-bold text-ink mt-2">
             {{ formatCurrency(summary.finance?.outstanding_fines_amount ?? 0) }}
           </div>
         </div>
@@ -114,7 +114,7 @@ onMounted(loadSummary);
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <RouterLink
         to="/librarian/circulation"
         class="rounded-3xl bg-ink hover:bg-forest text-white p-5 shadow-sm transition-colors flex items-start gap-3.5"
@@ -122,7 +122,7 @@ onMounted(loadSummary);
         <div class="w-10 h-10 rounded-full bg-lime text-ink flex items-center justify-center shrink-0">
           <AppIcon name="circulation" size-class="w-5 h-5" />
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="font-display text-base font-semibold">Checkout / Return Copy</div>
           <div class="text-xs text-[#b7bcbc] mt-1">Scan or select a physical copy for borrowing or return</div>
         </div>
@@ -134,7 +134,7 @@ onMounted(loadSummary);
         <div class="w-10 h-10 rounded-full bg-surface text-ink flex items-center justify-center shrink-0">
           <AppIcon name="members" size-class="w-5 h-5" />
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="font-display text-base font-semibold text-ink">Register Member</div>
           <div class="text-xs text-ink-muted mt-1">Create a new student or faculty library member profile</div>
         </div>
@@ -146,7 +146,7 @@ onMounted(loadSummary);
         <div class="w-10 h-10 rounded-full bg-lilac/50 text-ink flex items-center justify-center shrink-0">
           <AppIcon name="reservations" size-class="w-5 h-5" />
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="font-display text-base font-semibold text-ink">Reservations Queue</div>
           <div class="text-xs text-ink-muted mt-1">Fulfill ready-for-pickup holds or manage queue order</div>
         </div>
@@ -154,12 +154,12 @@ onMounted(loadSummary);
     </div>
 
     <!-- Circulation Analytics Row -->
-    <div v-if="analytics" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="card-editorial p-6">
+    <div v-if="analytics" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div class="card-editorial p-4 sm:p-6">
         <h3 class="font-display text-base font-semibold text-ink mb-3">Monthly Borrowing &amp; Return Activity</h3>
         <LineChart title="Librarian monthly circulation trend" :labels="trendLabels" :series="trendSeries" />
       </div>
-      <div class="card-editorial p-6">
+      <div class="card-editorial p-4 sm:p-6">
         <h3 class="font-display text-base font-semibold text-ink mb-3">Top Circulating Titles</h3>
         <BarChart title="Top borrowed titles" :items="topBookBars" color="#122020" value-suffix=" loans" />
       </div>

@@ -7,7 +7,9 @@ use App\Enums\CopyCondition;
 use App\Enums\CopyStatus;
 use App\Enums\FineReason;
 use App\Enums\FineStatus;
+use App\Enums\MembershipStatus;
 use App\Enums\ReservationStatus;
+use App\Enums\UserStatus;
 use App\Exceptions\DomainException;
 use App\Models\Book;
 use App\Models\BookCopy;
@@ -88,6 +90,14 @@ class CirculationService
                         statusCode: 409,
                     );
                 }
+
+                if ($matchingReservation->expires_at !== null && $matchingReservation->expires_at->isPast()) {
+                    throw new DomainException(
+                        message: 'This reservation pickup hold has expired.',
+                        errorCode: 'RESERVATION_HOLD_EXPIRED',
+                        statusCode: 409,
+                    );
+                }
             } elseif ($lockedCopy->status !== CopyStatus::Available) {
                 throw new DomainException(
                     message: "Physical copy [{$lockedCopy->accession_number}] is not available for checkout (current status: {$lockedCopy->status->value}).",
@@ -130,10 +140,22 @@ class CirculationService
             $lockedCopy->update(['status' => CopyStatus::Borrowed]);
 
             if ($matchingReservation) {
+                $previouslyHeldCopyId = $matchingReservation->fulfilled_copy_id;
+                $wasPending = $matchingReservation->status === ReservationStatus::Pending;
+
                 $matchingReservation->update([
                     'status' => ReservationStatus::Fulfilled,
                     'fulfilled_copy_id' => $lockedCopy->id,
                 ]);
+
+                // Prevent orphaning a previously held copy if staff checked out a different Available copy directly
+                if ($previouslyHeldCopyId !== null && $previouslyHeldCopyId !== $lockedCopy->id) {
+                    $this->releaseOrReassignHeldCopy($previouslyHeldCopyId, $lockedCopy->book_id);
+                }
+
+                if ($wasPending || ($previouslyHeldCopyId !== null && $previouslyHeldCopyId !== $lockedCopy->id)) {
+                    $this->resequencePendingQueue($lockedCopy->book_id);
+                }
             }
 
             $this->auditLogService->record(
@@ -225,13 +247,7 @@ class CirculationService
                     'status' => CopyStatus::Maintenance,
                 ]);
             } else {
-                $nextReservation = Reservation::query()
-                    ->where('book_id', $lockedCopy->book_id)
-                    ->where('status', ReservationStatus::Pending)
-                    ->orderBy('queue_position')
-                    ->orderBy('reservation_date')
-                    ->lockForUpdate()
-                    ->first();
+                $nextReservation = $this->nextEligiblePendingReservation($lockedCopy->book_id);
 
                 if ($nextReservation) {
                     $nextReservation->update([
@@ -244,6 +260,8 @@ class CirculationService
                         'condition' => $conditionOnReturn,
                         'status' => CopyStatus::ReservedHold,
                     ]);
+
+                    $this->resequencePendingQueue($lockedCopy->book_id);
 
                     $nextReservation->load(['member.user', 'book', 'fulfilledCopy']);
                     $nextReservation->member?->user?->notify(new ReservationReadyForPickupNotification($nextReservation));
@@ -323,6 +341,7 @@ class CirculationService
             $lockedLoan->update([
                 'due_date' => $lockedLoan->due_date->copy()->addDays($this->policyService->renewalDurationDays()),
                 'renewed_count' => $lockedLoan->renewed_count + 1,
+                'due_soon_reminded_at' => null,
             ]);
 
             $this->auditLogService->record(
@@ -421,6 +440,62 @@ class CirculationService
                 errorCode: 'UNPAID_FINES_BLOCK',
                 statusCode: 409,
             );
+        }
+    }
+
+    private function nextEligiblePendingReservation(int $bookId): ?Reservation
+    {
+        return Reservation::query()
+            ->where('book_id', $bookId)
+            ->where('status', ReservationStatus::Pending)
+            ->whereHas('member', function ($mq): void {
+                $mq->where('membership_status', MembershipStatus::Active)
+                    ->whereHas('user', fn ($uq) => $uq->where('status', UserStatus::Active));
+            })
+            ->orderBy('queue_position')
+            ->orderBy('reservation_date')
+            ->lockForUpdate()
+            ->first();
+    }
+
+    private function releaseOrReassignHeldCopy(int $copyId, int $bookId): void
+    {
+        $heldCopy = BookCopy::whereKey($copyId)->lockForUpdate()->first();
+        if (! $heldCopy || $heldCopy->status !== CopyStatus::ReservedHold) {
+            return;
+        }
+
+        $nextPending = $this->nextEligiblePendingReservation($bookId);
+        if ($nextPending) {
+            $nextPending->update([
+                'status' => ReservationStatus::ReadyForPickup,
+                'fulfilled_copy_id' => $heldCopy->id,
+                'expires_at' => now()->addHours($this->policyService->reservationHoldHours()),
+            ]);
+
+            $nextPending->load(['member.user', 'book', 'fulfilledCopy']);
+            $nextPending->member?->user?->notify(new ReservationReadyForPickupNotification($nextPending));
+        } else {
+            $heldCopy->update(['status' => CopyStatus::Available]);
+        }
+    }
+
+    private function resequencePendingQueue(int $bookId): void
+    {
+        $pending = Reservation::query()
+            ->where('book_id', $bookId)
+            ->where('status', ReservationStatus::Pending)
+            ->orderBy('queue_position')
+            ->orderBy('reservation_date')
+            ->lockForUpdate()
+            ->get();
+
+        $pos = 1;
+        foreach ($pending as $item) {
+            if ($item->queue_position !== $pos) {
+                $item->update(['queue_position' => $pos]);
+            }
+            $pos++;
         }
     }
 }

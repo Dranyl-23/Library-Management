@@ -67,12 +67,13 @@ function polylinePoints(values: number[]): string {
           <span>{{ s.name }}</span>
         </div>
       </div>
-      <svg
-        :viewBox="`0 0 ${width} ${height}`"
-        class="w-full h-auto"
-        role="img"
-        :aria-label="title"
-      >
+      <div class="w-full overflow-x-auto custom-scrollbar">
+        <svg
+          :viewBox="`0 0 ${width} ${height}`"
+          class="min-w-95 w-full h-auto"
+          role="img"
+          :aria-label="title"
+        >
         <!-- Horizontal grid lines -->
         <g v-for="tick in yTicks" :key="tick">
           <line
@@ -128,7 +129,8 @@ function polylinePoints(values: number[]): string {
         >
           {{ label }}
         </text>
-      </svg>
+        </svg>
+      </div>
     </template>
   </div>
 </template>

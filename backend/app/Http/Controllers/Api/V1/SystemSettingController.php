@@ -211,8 +211,30 @@ class SystemSettingController extends Controller
             return is_bool($value) ? $value : filter_var($value, FILTER_VALIDATE_BOOLEAN);
         }
 
+        if (in_array($key, [
+            'max_active_loans',
+            'loan_duration_days',
+            'renewal_duration_days',
+            'max_renewals',
+            'grace_period_days',
+            'max_active_reservations',
+            'reservation_hold_hours',
+            'due_soon_reminder_hours',
+            'hold_expiring_reminder_hours',
+        ], true)) {
+            return (int) $value;
+        }
+
+        if (in_array($key, ['overdue_fine_per_day', 'max_unpaid_fine_threshold'], true)) {
+            return number_format((float) $value, 2, '.', '');
+        }
+
         if ($key === 'currency_code' && is_string($value)) {
             return strtoupper(trim($value));
+        }
+
+        if ($value === null && in_array($key, ['tagline', 'contact_phone'], true)) {
+            return '';
         }
 
         if (is_string($value)) {

@@ -15,7 +15,7 @@ const registrationClosed = computed(
 );
 
 onMounted(() => {
-  settingsStore.loadPublicPolicies();
+  settingsStore.loadPublicPolicies(true);
 });
 
 const form = reactive({
@@ -81,8 +81,8 @@ async function handleResend() {
   <div class="min-h-screen bg-white py-8 px-4 sm:px-6 flex items-center justify-center">
     <div class="w-full max-w-2xl rounded-[30px] bg-surface border border-black/8 overflow-hidden shadow-sm">
       <!-- Dark Editorial Header -->
-      <div class="bg-forest bg-editorial-grid-dark text-white px-6 sm:px-9 py-7">
-        <div class="flex items-start justify-between gap-4">
+      <div class="bg-forest bg-editorial-grid-dark text-white px-5 sm:px-9 py-6 sm:py-7">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-start justify-between gap-3">
           <div class="space-y-2">
             <div class="eyebrow-pill-dark">
               <span class="w-1.5 h-1.5 rounded-full bg-lime" />
@@ -94,7 +94,7 @@ async function handleResend() {
           </div>
           <RouterLink
             to="/"
-            class="shrink-0 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors"
+            class="shrink-0 self-start whitespace-nowrap rounded-full bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors"
           >
             &larr; Public Catalog
           </RouterLink>
@@ -104,9 +104,15 @@ async function handleResend() {
         </p>
       </div>
 
-      <div class="p-6 sm:p-9 bg-white">
+      <div class="p-5 sm:p-9 bg-white">
+        <!-- Loading policy state to avoid flashing closed registration form -->
+        <div v-if="!settingsStore.loaded && settingsStore.loading && !submitted" class="py-10 flex items-center justify-center gap-2.5 text-xs text-ink-muted">
+          <LoadingSpinner size="sm" />
+          <span>Checking registration availability...</span>
+        </div>
+
         <!-- Registration Closed Notice -->
-        <div v-if="registrationClosed && !submitted" class="space-y-4">
+        <div v-else-if="registrationClosed && !submitted" class="space-y-4">
           <div class="rounded-[22px] bg-amber-50 border border-amber-200 p-5 text-amber-950 space-y-2" role="status">
             <h2 class="font-display text-lg font-semibold">Online Self-Registration Is Currently Paused</h2>
             <p class="text-xs leading-relaxed">
@@ -116,7 +122,7 @@ async function handleResend() {
               Hours: {{ settingsStore.libraryInfo.opening_hours }}
             </p>
           </div>
-          <div class="flex items-center justify-between pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
             <RouterLink to="/policies" class="btn-overtake-outline px-4 py-2 text-xs">
               View Policies &amp; Contact
             </RouterLink>
@@ -152,7 +158,7 @@ async function handleResend() {
               <LoadingSpinner v-if="resending" size="xs" />
               {{ resending ? 'Resending...' : 'Resend Verification Email' }}
             </button>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
               <RouterLink to="/catalog" class="text-xs font-semibold text-ink-muted hover:text-ink hover:underline">
                 Browse Public Catalog
               </RouterLink>
@@ -378,7 +384,7 @@ async function handleResend() {
             <button
               type="submit"
               :disabled="submitting"
-              class="btn-overtake-dark px-6 py-2.5 text-sm disabled:opacity-50"
+              class="btn-overtake-dark w-full sm:w-auto px-4 sm:px-6 py-2.5 text-xs sm:text-sm disabled:opacity-50"
             >
               <LoadingSpinner v-if="submitting" size="sm" />
               <WavyText :text="submitting ? 'Submitting Application...' : 'Submit Membership Application'" />

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia } from 'pinia';
+import { libraryApi } from '@/services/api/library.api';
 import CustomSelect from '@/components/ui/CustomSelect.vue';
 import CustomMultiSelect from '@/components/ui/CustomMultiSelect.vue';
 import CustomDatePicker from '@/components/ui/CustomDatePicker.vue';
@@ -119,12 +120,21 @@ describe('Custom Overtake Form Controls', () => {
   });
 
   it('toggles password visibility eye buttons in RegisterView', async () => {
+    vi.spyOn(libraryApi, 'getPublicPolicies').mockResolvedValue({
+      data: {
+        policies: { allow_public_registration: true },
+        library: {},
+        stats: {},
+      },
+    } as any);
+
     const wrapper = mount(RegisterView, {
       global: {
         plugins: [createPinia()],
         stubs: { RouterLink: true },
       },
     });
+    await flushPromises();
 
     const passwordInput = wrapper.find('#reg-password');
     const confirmInput = wrapper.find('#reg-password-confirm');

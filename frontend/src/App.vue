@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
       role="alert"
       class="flex-1 flex items-center justify-center p-6 bg-surface"
     >
-      <div class="w-full max-w-md rounded-3xl bg-white border border-black/10 p-8 text-center shadow-sm space-y-4">
+      <div class="w-full max-w-md rounded-3xl bg-white border border-black/10 p-6 sm:p-8 text-center shadow-sm space-y-4">
         <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 mx-auto flex items-center justify-center">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
@@ -95,7 +95,7 @@ onBeforeUnmount(() => {
         <p class="text-xs text-ink-muted leading-relaxed">
           {{ fatalError }}
         </p>
-        <div class="flex items-center justify-center gap-2.5 pt-2">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="resetError">
             Try Again
           </button>

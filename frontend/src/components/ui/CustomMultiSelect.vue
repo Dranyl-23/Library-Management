@@ -156,13 +156,13 @@ onBeforeUnmount(() => {
       <span
         v-for="item in selectedOptions"
         :key="String(item.value)"
-        class="inline-flex items-center gap-1.5 rounded-full bg-forest text-white pl-3 pr-1.5 py-0.5 text-xs font-medium"
+        class="inline-flex items-center gap-1.5 max-w-full rounded-full bg-forest text-white pl-3 pr-1.5 py-0.5 text-xs font-medium"
       >
-        <span>{{ item.label }}</span>
+        <span class="truncate">{{ item.label }}</span>
         <button
           type="button"
           :aria-label="`Remove ${item.label}`"
-          class="w-4 h-4 rounded-full bg-white/15 hover:bg-lime hover:text-ink flex items-center justify-center text-[10px] transition-colors cursor-pointer"
+          class="shrink-0 w-4 h-4 rounded-full bg-white/15 hover:bg-lime hover:text-ink flex items-center justify-center text-[10px] transition-colors cursor-pointer"
           @click.stop="toggleValue(item.value)"
         >
           ✕

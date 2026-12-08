@@ -63,14 +63,14 @@ onMounted(() => loadReservations(1));
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-160 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Book Title</th>
-              <th class="px-4 py-3.5">Queue Position</th>
-              <th class="px-4 py-3.5">Reserved / Hold Expiry</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Action</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Book Title</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Queue Position</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Reserved / Hold Expiry</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -102,8 +102,8 @@ onMounted(() => loadReservations(1));
                     Held Copy: {{ r.fulfilled_copy.accession_number }}
                   </div>
                 </td>
-                <td class="px-4 py-3 font-display font-bold text-ink">#{{ r.queue_position }}</td>
-                <td class="px-4 py-3 text-xs text-ink-muted">
+                <td class="px-4 py-3 font-display font-bold text-ink whitespace-nowrap">#{{ r.queue_position }}</td>
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">
                   <div>Reserved: {{ formatDateTime(r.reservation_date) }}</div>
                   <div v-if="r.expires_at" class="text-amber-700 font-semibold">
                     Pick up by: {{ formatDateTime(r.expires_at) }}
@@ -114,7 +114,7 @@ onMounted(() => loadReservations(1));
                   <button
                     v-if="r.status === 'pending' || r.status === 'ready_for_pickup'"
                     type="button"
-                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3.5 py-1 text-xs font-semibold cursor-pointer"
+                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3.5 py-1 text-xs font-semibold whitespace-nowrap cursor-pointer"
                     @click="cancelTarget = r"
                   >
                     Cancel

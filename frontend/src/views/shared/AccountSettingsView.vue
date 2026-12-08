@@ -172,15 +172,15 @@ onMounted(() => {
     <!-- Top Row: Editable Staff Identity + Change Password -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
       <!-- Editable Staff Account Card -->
-      <form class="card-editorial p-6 space-y-5" @submit.prevent="handleProfileUpdate">
+      <form class="card-editorial p-4 sm:p-6 space-y-5" @submit.prevent="handleProfileUpdate">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <h2 class="font-display text-xl font-semibold text-ink">Staff Identity &amp; Account</h2>
             <p class="text-xs text-ink-muted mt-0.5">
               Update your display name or sign-in email and inspect your active role status.
             </p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
             <StatusBadge :status="authStore.roleSlug" />
             <StatusBadge :status="authStore.user?.status" />
           </div>
@@ -206,13 +206,13 @@ onMounted(() => {
               <label for="staff-email" class="block text-xs font-semibold text-ink">Email Address *</label>
               <span
                 v-if="authStore.user?.email_verified_at || authStore.user?.email_verified"
-                class="rounded-full bg-lime/35 text-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                class="rounded-full bg-lime/35 text-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
               >
                 Verified
               </span>
               <span
                 v-else
-                class="rounded-full bg-amber-50 text-amber-800 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                class="rounded-full bg-amber-50 text-amber-800 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
               >
                 Unverified
               </span>
@@ -276,7 +276,7 @@ onMounted(() => {
       </form>
 
       <!-- Change Password Card -->
-      <div class="card-editorial p-6">
+      <div class="card-editorial p-4 sm:p-6">
         <h3 class="font-display text-lg font-semibold text-ink">Change Password</h3>
         <p class="text-xs text-ink-muted mt-0.5">
           Use a strong password of at least 8 characters. Updating your password automatically revokes other active sessions.
@@ -390,7 +390,7 @@ onMounted(() => {
     <!-- Second Row: Desk Workflow Preferences + Institutional Policy Quick Reference -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
       <!-- Desk & Operational Alert Preferences -->
-      <div class="card-editorial p-6 space-y-5">
+      <div class="card-editorial p-4 sm:p-6 space-y-5">
         <div>
           <h3 class="font-display text-lg font-semibold text-ink">Circulation Desk &amp; Alert Preferences</h3>
           <p class="text-xs text-ink-muted mt-0.5">
@@ -400,15 +400,15 @@ onMounted(() => {
 
         <div class="space-y-3.5">
           <!-- Table Density -->
-          <div class="rounded-2xl bg-surface/65 border border-black/8 p-4 flex items-center justify-between gap-4">
-            <div>
+          <div class="rounded-2xl bg-surface/65 border border-black/8 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div class="min-w-0">
               <div class="text-sm font-semibold text-ink">Table Row Density</div>
               <p class="text-xs text-ink-muted">Choose compact rows for high-volume circulation tables.</p>
             </div>
-            <div class="inline-flex rounded-full bg-white border border-black/10 p-1 shrink-0">
+            <div class="inline-flex rounded-full bg-white border border-black/10 p-1 self-start sm:self-auto shrink-0">
               <button
                 type="button"
-                class="rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                class="rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
                 :class="prefs.desk_table_density === 'comfortable' ? 'bg-ink text-lime' : 'text-ink-muted hover:text-ink'"
                 @click="prefs.desk_table_density = 'comfortable'"
               >
@@ -416,7 +416,7 @@ onMounted(() => {
               </button>
               <button
                 type="button"
-                class="rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                class="rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
                 :class="prefs.desk_table_density === 'compact' ? 'bg-ink text-lime' : 'text-ink-muted hover:text-ink'"
                 @click="prefs.desk_table_density = 'compact'"
               >
@@ -504,10 +504,10 @@ onMounted(() => {
       </div>
 
       <!-- Active Institutional Policies Quick-Reference (Read-Only for Desk Use) -->
-      <div class="card-editorial p-6 flex flex-col justify-between gap-5">
+      <div class="card-editorial p-4 sm:p-6 flex flex-col justify-between gap-5">
         <div>
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
+            <div class="min-w-0">
               <h3 class="font-display text-lg font-semibold text-ink">Active Institutional Policies</h3>
               <p class="text-xs text-ink-muted mt-0.5">
                 Quick circulation desk reference for currently enforced library rules.
@@ -516,52 +516,52 @@ onMounted(() => {
             <RouterLink
               v-if="authStore.isAdmin"
               to="/admin/settings"
-              class="rounded-full bg-ink text-lime px-3.5 py-1.5 text-[11px] font-semibold hover:opacity-90 transition-opacity"
+              class="rounded-full bg-ink text-lime px-3.5 py-1.5 text-[11px] font-semibold whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
             >
               Edit in System Settings &rarr;
             </RouterLink>
             <span
               v-else
-              class="rounded-full bg-surface border border-black/8 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted"
+              class="rounded-full bg-surface border border-black/8 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted whitespace-nowrap shrink-0"
             >
               Managed by Admin
             </span>
           </div>
 
           <dl class="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-            <div class="rounded-2xl bg-surface p-3.5">
+            <div class="rounded-2xl bg-surface p-3.5 min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Max Loans</dt>
-              <dd class="font-display text-lg font-bold text-ink mt-1">
+              <dd class="font-display text-base sm:text-lg font-bold text-ink mt-1">
                 {{ settingsStore.policies?.max_active_loans ?? 3 }} books
               </dd>
             </div>
-            <div class="rounded-2xl bg-surface p-3.5">
+            <div class="rounded-2xl bg-surface p-3.5 min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Loan Period</dt>
-              <dd class="font-display text-lg font-bold text-ink mt-1">
+              <dd class="font-display text-base sm:text-lg font-bold text-ink mt-1">
                 {{ settingsStore.policies?.loan_duration_days ?? 7 }} days
               </dd>
             </div>
-            <div class="rounded-2xl bg-surface p-3.5">
+            <div class="rounded-2xl bg-surface p-3.5 min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Renewals</dt>
-              <dd class="font-display text-lg font-bold text-ink mt-1">
+              <dd class="font-display text-base sm:text-lg font-bold text-ink mt-1">
                 {{ settingsStore.policies?.max_renewals ?? 1 }} &times; {{ settingsStore.policies?.renewal_duration_days ?? 7 }}d
               </dd>
             </div>
-            <div class="rounded-2xl bg-surface p-3.5">
+            <div class="rounded-2xl bg-surface p-3.5 min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Daily Fine</dt>
-              <dd class="font-display text-lg font-bold text-ink mt-1">
+              <dd class="font-display text-base sm:text-lg font-bold text-ink mt-1">
                 {{ formatCurrency(settingsStore.policies?.daily_fine_rate ?? 10) }}
               </dd>
             </div>
-            <div class="rounded-2xl bg-surface p-3.5">
+            <div class="rounded-2xl bg-surface p-3.5 min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Grace Period</dt>
-              <dd class="font-display text-lg font-bold text-ink mt-1">
+              <dd class="font-display text-base sm:text-lg font-bold text-ink mt-1">
                 {{ settingsStore.policies?.fine_grace_period_days ?? 0 }} days
               </dd>
             </div>
-            <div class="rounded-2xl bg-surface p-3.5">
+            <div class="rounded-2xl bg-surface p-3.5 min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Hold Window</dt>
-              <dd class="font-display text-lg font-bold text-ink mt-1">
+              <dd class="font-display text-base sm:text-lg font-bold text-ink mt-1">
                 {{ settingsStore.policies?.reservation_hold_hours ?? 48 }} hrs
               </dd>
             </div>
@@ -570,11 +570,11 @@ onMounted(() => {
 
         <!-- Assigned Role Permissions Matrix -->
         <div class="pt-4 border-t border-black/8">
-          <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted">My Assigned Permissions</h4>
             <span
               v-if="authStore.isAdmin"
-              class="rounded-full bg-lime/45 text-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+              class="rounded-full bg-lime/45 text-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
             >
               Full Administrator Access
             </span>

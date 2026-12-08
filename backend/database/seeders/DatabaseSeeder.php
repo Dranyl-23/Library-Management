@@ -66,9 +66,9 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 3. Seed Demo Accounts (strictly restricted to non-production environments)
+        // 3. Seed Demo Accounts (strictly restricted to local & testing environments)
         $adminUser = null;
-        if (! app()->isProduction()) {
+        if (app()->environment(['local', 'testing'])) {
             $adminUser = User::updateOrCreate(
                 ['email' => 'admin@library.local'],
                 [

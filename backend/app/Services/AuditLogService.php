@@ -66,7 +66,7 @@ class AuditLogService
         $sanitized = [];
 
         foreach ($payload as $key => $value) {
-            if (is_string($key) && in_array(strtolower($key), self::REDACTED_KEYS, true)) {
+            if (is_string($key) && $this->isSensitiveKey($key)) {
                 continue;
             }
 
@@ -74,5 +74,26 @@ class AuditLogService
         }
 
         return $sanitized;
+    }
+
+    private function isSensitiveKey(string $key): bool
+    {
+        $normalized = strtolower($key);
+        if (in_array($normalized, self::REDACTED_KEYS, true)) {
+            return true;
+        }
+
+        // Preserve non-secret operational counters (e.g. revoked_tokens_count, token_count)
+        if (str_ends_with($normalized, '_count') || $normalized === 'count') {
+            return false;
+        }
+
+        foreach (['password', 'secret', 'api_key', 'private_key', 'access_token', 'refresh_token', 'signature', 'set-cookie'] as $fragment) {
+            if (str_contains($normalized, $fragment)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

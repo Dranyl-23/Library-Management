@@ -102,7 +102,7 @@ class ReportController extends Controller
                 return true;
             });
 
-            $binary = SimpleXLSXGen::fromArray($rows)->__toString();
+            $binary = SimpleXLSXGen::fromArray(SimpleXLSXGen::rawArray($rows))->__toString();
             $filename = sprintf('folio-%s-report-%s.xlsx', $type, $timestamp);
 
             return response($binary, 200, [
@@ -123,7 +123,7 @@ class ReportController extends Controller
                     }
 
                     /** @var Borrowing|Fine|BookCopy $record */
-                    $rows[] = $this->reportService->csvRow($type, $record);
+                    $rows[] = $this->reportService->csvRow($type, $record, sanitizeForSpreadsheet: false);
                     $written++;
                 }
 

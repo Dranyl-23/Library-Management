@@ -127,6 +127,24 @@ class MemberService
                 }
             }
 
+            if (isset($data['membership_status'])) {
+                $targetStatus = $data['membership_status'] instanceof MembershipStatus
+                    ? $data['membership_status']
+                    : MembershipStatus::tryFrom((string) $data['membership_status']);
+
+                if (
+                    $member->membership_status === MembershipStatus::Pending
+                    && $targetStatus !== null
+                    && $targetStatus !== MembershipStatus::Pending
+                ) {
+                    throw new DomainException(
+                        message: 'Pending member applications must be approved or rejected via the approval workflow.',
+                        errorCode: 'USE_APPROVAL_WORKFLOW',
+                        statusCode: 409,
+                    );
+                }
+            }
+
             $before = $member->toArray();
 
             $memberFields = array_intersect_key($data, array_flip([

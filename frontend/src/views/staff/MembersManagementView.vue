@@ -158,6 +158,9 @@ async function saveMember() {
   try {
     const payload: Record<string, unknown> = { ...form };
     if (!payload.password) delete payload.password;
+    if (editingMember.value?.membership_status === 'pending') {
+      delete payload.membership_status;
+    }
 
     const emailChanged =
       Boolean(editingMember.value) &&
@@ -280,20 +283,20 @@ onBeforeUnmount(() => {
         type="search"
         aria-label="Search members by number, student ID, name, or email"
         placeholder="Search member #, student ID, name, or email..."
-        class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
+        class="w-full sm:w-auto sm:flex-1 sm:min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadMembers(1)"
       />
       <CustomSelect
         v-model="filters.membership_status"
         :options="membershipFilterOptions"
         aria-label="Filter by membership status"
-        min-width="min-w-43.75"
+        min-width="sm:min-w-43.75"
         @change="loadMembers(1)"
       />
       <button
         v-if="staffBadgesStore.pendingMembers > 0"
         type="button"
-        class="inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer"
+        class="inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
         :class="
           filters.membership_status === 'pending'
             ? 'bg-ink text-lime border-ink'
@@ -322,15 +325,15 @@ onBeforeUnmount(() => {
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-230 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Member # / Student ID</th>
-              <th class="px-4 py-3.5">Name &amp; Email</th>
-              <th class="px-4 py-3.5">Course &amp; Year</th>
-              <th class="px-4 py-3.5">Active Loans</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Member # / Student ID</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Name &amp; Email</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Course &amp; Year</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Active Loans</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -360,7 +363,7 @@ onBeforeUnmount(() => {
             </tr>
             <template v-else>
               <tr v-for="m in members" :key="m.id" class="hover:bg-surface/60 transition-colors">
-                <td class="px-4 py-3">
+                <td class="px-4 py-3 whitespace-nowrap">
                   <div class="font-mono font-semibold text-ink">{{ m.member_number }}</div>
                   <div class="text-xs font-mono text-ink-muted">{{ m.student_id || '—' }}</div>
                 </td>
@@ -372,24 +375,24 @@ onBeforeUnmount(() => {
                 <td class="px-4 py-3 font-semibold text-ink">{{ m.active_borrowings_count ?? 0 }}</td>
                 <td class="px-4 py-3">
                   <StatusBadge :status="m.membership_status" />
-                  <div v-if="m.user" class="text-[11px] mt-1">
+                  <div v-if="m.user" class="text-[11px] mt-1 whitespace-nowrap">
                     <span v-if="m.user.email_verified_at" class="text-teal-dark font-semibold">Email verified</span>
                     <span v-else class="text-amber-700 font-semibold">Email unverified</span>
                   </div>
                 </td>
                 <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                   <button
-                    v-if="m.user && !m.user.email_verified_at"
+                    v-if="authStore.hasPermission('members.manage') && m.user && !m.user.email_verified_at"
                     type="button"
                     :disabled="resendingId === m.id"
-                    class="rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    class="rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold whitespace-nowrap disabled:opacity-50 cursor-pointer"
                     @click="handleResendVerification(m)"
                   >
                     <LoadingSpinner v-if="resendingId === m.id" size="xs" />
                     {{ resendingId === m.id ? 'Sending...' : 'Resend Verify' }}
                   </button>
                   <button
-                    v-if="m.membership_status === 'pending'"
+                    v-if="authStore.hasPermission('members.manage') && m.membership_status === 'pending'"
                     type="button"
                     :disabled="approvingId === m.id"
                     class="btn-overtake-lime inline-flex items-center gap-1 px-3 py-1 text-xs disabled:opacity-50"
@@ -399,9 +402,9 @@ onBeforeUnmount(() => {
                     {{ approvingId === m.id ? 'Approving...' : 'Approve' }}
                   </button>
                   <button
-                    v-if="m.membership_status === 'pending'"
+                    v-if="authStore.hasPermission('members.manage') && m.membership_status === 'pending'"
                     type="button"
-                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
+                    class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold whitespace-nowrap cursor-pointer"
                     @click="openRejectModal(m)"
                   >
                     Reject
@@ -409,7 +412,12 @@ onBeforeUnmount(() => {
                   <button type="button" class="btn-overtake-outline px-3 py-1 text-xs" @click="openMemberDetails(m)">
                     Details
                   </button>
-                  <button type="button" class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer" @click="openEdit(m)">
+                  <button
+                    v-if="authStore.hasPermission('members.manage')"
+                    type="button"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink whitespace-nowrap transition-colors cursor-pointer"
+                    @click="openEdit(m)"
+                  >
                     Edit
                   </button>
                 </td>
@@ -432,10 +440,12 @@ onBeforeUnmount(() => {
           <div>
             <label for="member-first-name" class="block text-xs font-semibold text-ink mb-1">First Name</label>
             <input id="member-first-name" v-model="form.first_name" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+            <p v-if="formErrors.first_name" class="text-xs text-rose-600 mt-1">{{ formErrors.first_name[0] }}</p>
           </div>
           <div>
             <label for="member-last-name" class="block text-xs font-semibold text-ink mb-1">Last Name</label>
             <input id="member-last-name" v-model="form.last_name" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+            <p v-if="formErrors.last_name" class="text-xs text-rose-600 mt-1">{{ formErrors.last_name[0] }}</p>
           </div>
           <div>
             <label for="member-email" class="block text-xs font-semibold text-ink mb-1">Email Address</label>
@@ -494,30 +504,42 @@ onBeforeUnmount(() => {
           <div>
             <label for="member-contact" class="block text-xs font-semibold text-ink mb-1">Contact Number</label>
             <input id="member-contact" v-model="form.contact_number" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+            <p v-if="formErrors.contact_number" class="text-xs text-rose-600 mt-1">{{ formErrors.contact_number[0] }}</p>
           </div>
           <div>
             <span class="block text-xs font-semibold text-ink mb-1">Membership Status</span>
+            <div
+              v-if="editingMember?.membership_status === 'pending'"
+              class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900"
+            >
+              Pending — use Approve or Reject from the table after email verification.
+            </div>
             <CustomSelect
+              v-else
               v-model="form.membership_status"
               :options="membershipFormOptions"
               min-width="w-full"
               aria-label="Membership status"
             />
+            <p v-if="formErrors.membership_status" class="text-xs text-rose-600 mt-1">{{ formErrors.membership_status[0] }}</p>
           </div>
           <div>
             <label for="member-course" class="block text-xs font-semibold text-ink mb-1">Course / Department</label>
             <input id="member-course" v-model="form.course" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+            <p v-if="formErrors.course" class="text-xs text-rose-600 mt-1">{{ formErrors.course[0] }}</p>
           </div>
           <div>
             <label for="member-year" class="block text-xs font-semibold text-ink mb-1">Year Level</label>
             <input id="member-year" v-model="form.year_level" type="text" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+            <p v-if="formErrors.year_level" class="text-xs text-rose-600 mt-1">{{ formErrors.year_level[0] }}</p>
           </div>
           <div class="sm:col-span-2">
             <label for="member-address" class="block text-xs font-semibold text-ink mb-1">Address</label>
             <input id="member-address" v-model="form.address" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
+            <p v-if="formErrors.address" class="text-xs text-rose-600 mt-1">{{ formErrors.address[0] }}</p>
           </div>
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
             Cancel
           </button>
@@ -539,11 +561,11 @@ onBeforeUnmount(() => {
           <label for="member-reject-reason" class="block text-xs font-semibold text-ink mb-1">Optional Reason / Notes</label>
           <textarea id="member-reject-reason" v-model="rejectReason" rows="3" placeholder="e.g. Unverifiable student ID or incomplete address." class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="rejectOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="saving" class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer">
+          <button type="submit" :disabled="saving" class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold whitespace-nowrap disabled:opacity-50 cursor-pointer">
             <LoadingSpinner v-if="saving" size="xs" />
             {{ saving ? 'Declining...' : 'Confirm Decline' }}
           </button>
@@ -575,9 +597,9 @@ onBeforeUnmount(() => {
       </div>
       <div v-else-if="memberDetail" class="space-y-5 text-xs">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-2xl bg-surface border border-black/8 p-3.5">
+          <div class="rounded-2xl bg-surface border border-black/8 p-3.5 min-w-0">
             <div class="text-ink-muted uppercase text-[10px] font-bold">Member #</div>
-            <div class="font-mono font-bold text-ink mt-0.5">{{ memberDetail.member.member_number }}</div>
+            <div class="font-mono font-bold text-ink mt-0.5 break-all">{{ memberDetail.member.member_number }}</div>
           </div>
           <div class="rounded-2xl bg-surface border border-black/8 p-3.5">
             <div class="text-ink-muted uppercase text-[10px] font-bold">Status</div>
@@ -599,7 +621,7 @@ onBeforeUnmount(() => {
             <div v-if="!memberDetail.active_borrowings.length" class="text-ink-muted">No open borrowings.</div>
             <div v-for="loan in memberDetail.active_borrowings" :key="loan.id" class="border-t border-black/6 pt-2 first:border-t-0 first:pt-0">
               <div class="font-semibold text-ink">{{ loan.copy?.book?.title }}</div>
-              <div class="text-ink-muted flex items-center justify-between mt-0.5">
+              <div class="text-ink-muted flex flex-wrap items-center justify-between gap-2 mt-0.5">
                 <span>Due: {{ formatDateTime(loan.due_date) }}</span>
                 <StatusBadge :status="loan.status" />
               </div>
@@ -611,7 +633,7 @@ onBeforeUnmount(() => {
             <div v-if="!memberDetail.reservations.length" class="text-ink-muted">No reservation records.</div>
             <div v-for="res in memberDetail.reservations" :key="res.id" class="border-t border-black/6 pt-2 first:border-t-0 first:pt-0">
               <div class="font-semibold text-ink">{{ res.book?.title }}</div>
-              <div class="text-ink-muted flex items-center justify-between mt-0.5">
+              <div class="text-ink-muted flex flex-wrap items-center justify-between gap-2 mt-0.5">
                 <span>Queue #{{ res.queue_position }}</span>
                 <StatusBadge :status="res.status" />
               </div>
@@ -622,13 +644,13 @@ onBeforeUnmount(() => {
         <div class="rounded-2xl border border-black/8 p-4 space-y-2">
           <h4 class="font-bold uppercase tracking-wider text-ink-muted text-[11px]">Fines Ledger ({{ memberDetail.fines.length }})</h4>
           <div v-if="!memberDetail.fines.length" class="text-ink-muted">No fines on record.</div>
-          <div v-for="fine in memberDetail.fines" :key="fine.id" class="flex items-center justify-between border-t border-black/6 pt-2 first:border-t-0 first:pt-0">
-            <div>
+          <div v-for="fine in memberDetail.fines" :key="fine.id" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-black/6 pt-2 first:border-t-0 first:pt-0">
+            <div class="min-w-0">
               <span class="font-semibold capitalize text-ink">{{ fine.reason }} Fine</span>
               <span class="text-ink-muted"> &middot; {{ fine.borrowing?.copy?.book?.title || 'Loan #' + fine.borrowing_id }}</span>
             </div>
-            <div class="flex items-center gap-3">
-              <span class="font-bold text-ink">Due: {{ formatCurrency(fine.remaining_balance) }}</span>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-bold text-ink whitespace-nowrap">Due: {{ formatCurrency(fine.remaining_balance) }}</span>
               <StatusBadge :status="fine.status" />
             </div>
           </div>

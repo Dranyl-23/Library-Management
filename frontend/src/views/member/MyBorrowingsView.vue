@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
@@ -10,6 +11,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import type { Borrowing, PaginationMeta } from '@/types/library';
 
+const authStore = useAuthStore();
 const toastStore = useToastStore();
 const { formatCurrency, formatDateTime } = useFormatters();
 
@@ -62,10 +64,10 @@ onMounted(() => loadLoans(1));
         <h2 class="font-display text-2xl font-semibold text-ink">My Borrowings &amp; Borrowing History</h2>
         <p class="text-sm text-ink-muted">Track active and overdue book loans, check due dates, request eligible renewals, and view past returns.</p>
       </div>
-      <div class="inline-flex rounded-full border border-black/10 bg-white p-1 self-start sm:self-auto">
+      <div class="inline-flex max-w-full rounded-full border border-black/10 bg-white p-1 self-start sm:self-auto">
         <button
           type="button"
-          class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
           :class="tab === 'active' ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'"
           @click="tab = 'active'; loadLoans(1)"
         >
@@ -73,7 +75,7 @@ onMounted(() => loadLoans(1));
         </button>
         <button
           type="button"
-          class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
           :class="tab === 'history' ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'"
           @click="tab = 'history'; loadLoans(1)"
         >
@@ -84,14 +86,14 @@ onMounted(() => loadLoans(1));
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-170 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Book Title &amp; Copy Accession #</th>
-              <th class="px-4 py-3.5">Borrow Date</th>
-              <th class="px-4 py-3.5">Due Date</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Action</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Book Title &amp; Copy Accession #</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Borrow Date</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Due Date</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -125,8 +127,8 @@ onMounted(() => loadLoans(1));
                   <div class="font-semibold text-ink">{{ loan.copy?.book?.title }}</div>
                   <div class="text-xs font-mono text-ink-muted">Accession: {{ loan.copy?.accession_number }}</div>
                 </td>
-                <td class="px-4 py-3 text-xs text-ink-muted">{{ formatDateTime(loan.borrow_date) }}</td>
-                <td class="px-4 py-3 text-xs font-semibold text-ink">
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">{{ formatDateTime(loan.borrow_date) }}</td>
+                <td class="px-4 py-3 text-xs font-semibold text-ink whitespace-nowrap">
                   {{ formatDateTime(loan.due_date) }}
                   <div class="text-ink-muted font-normal">Renewed: {{ loan.renewed_count }}x</div>
                 </td>
@@ -134,14 +136,14 @@ onMounted(() => loadLoans(1));
                   <div><StatusBadge :status="loan.status" /></div>
                   <div
                     v-if="Number(loan.estimated_overdue_fine || 0) > 0"
-                    class="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700"
+                    class="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 whitespace-nowrap"
                   >
                     Est. Fine: {{ formatCurrency(loan.estimated_overdue_fine) }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-right">
                   <button
-                    v-if="loan.status === 'active'"
+                    v-if="loan.status === 'active' && authStore.hasPermission('circulation.renew')"
                     type="button"
                     :disabled="renewingId === loan.id"
                     class="btn-overtake-dark px-3.5 py-1.5 text-xs"

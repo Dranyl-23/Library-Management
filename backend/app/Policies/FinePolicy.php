@@ -30,6 +30,14 @@ class FinePolicy
         return $user->hasPermission('fines.collect_payment');
     }
 
+    public function payOnline(User $user, Fine $fine): bool
+    {
+        $user->loadMissing('member');
+
+        return $user->hasPermission('fines.collect_payment')
+            || ($user->hasPermission('fines.view_own') && $fine->member_id === $user->member?->id);
+    }
+
     public function waive(User $user): bool
     {
         return $user->hasPermission('fines.waive');

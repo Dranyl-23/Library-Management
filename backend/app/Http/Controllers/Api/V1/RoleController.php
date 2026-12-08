@@ -43,6 +43,14 @@ class RoleController extends Controller
         ]);
 
         $slug = $validated['slug'] ?? Str::substr(Str::slug($validated['name'], '_'), 0, 50);
+        if ($slug === '' || ! preg_match('/^[a-z0-9_\-]+$/', $slug)) {
+            throw new DomainException(
+                message: 'Role name must include at least one letter or number to generate a valid slug.',
+                errorCode: 'INVALID_ROLE_SLUG',
+                statusCode: 422,
+            );
+        }
+
         if (Role::where('slug', $slug)->exists()) {
             throw new DomainException(
                 message: "A role with slug [{$slug}] already exists.",

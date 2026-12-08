@@ -240,7 +240,7 @@ async function openReceiptPreview(payment: { id: number; reference_number?: stri
     const blob = await libraryApi.downloadPaymentReceipt(payment.id);
     const filename = `receipt-${payment.reference_number || payment.id}.pdf`;
     const url = URL.createObjectURL(blob);
-    const popup = window.open(url, '_blank', 'noopener');
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) {
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } else {
@@ -276,13 +276,13 @@ onMounted(() => loadFines(1));
         <h2 class="font-display text-2xl font-semibold text-ink">Fines &amp; Payments Processing</h2>
         <p class="text-sm text-ink-muted">Audit policy-calculated overdue/damage fines, assess manual fines, collect partial or full payments, and issue receipts.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <CustomSelect
           v-model="filters.status"
           :options="statusFilterOptions"
           variant="pill"
           aria-label="Filter by fine status"
-          min-width="min-w-41.25"
+          min-width="sm:min-w-41.25"
           @change="loadFines(1)"
         />
         <button
@@ -301,15 +301,15 @@ onMounted(() => loadFines(1));
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-210 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Member</th>
-              <th class="px-4 py-3.5">Reason &amp; Book Copy</th>
-              <th class="px-4 py-3.5">Total Fine</th>
-              <th class="px-4 py-3.5">Remaining Balance</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Member</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Reason &amp; Book Copy</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Total Fine</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Remaining Balance</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -359,17 +359,17 @@ onMounted(() => loadFines(1));
                       <button
                         type="button"
                         :disabled="downloadingPaymentId === p.id"
-                        class="inline-flex items-center gap-1 font-sans font-semibold text-ink hover:underline no-underline disabled:opacity-50 cursor-pointer"
+                        class="inline-flex items-center gap-1 font-sans font-semibold text-ink hover:underline no-underline whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                         @click="downloadReceipt(p)"
                       >
                         <LoadingSpinner v-if="downloadingPaymentId === p.id" size="xs" />
                         {{ downloadingPaymentId === p.id ? 'Generating...' : 'PDF Receipt' }}
                       </button>
-                      <span v-if="p.status === 'voided'" class="no-underline text-rose-600 font-sans font-semibold">[Voided]</span>
+                      <span v-if="p.status === 'voided'" class="no-underline text-rose-600 font-sans font-semibold whitespace-nowrap">[Voided]</span>
                       <button
-                        v-else-if="authStore.isAdmin && f.status !== 'waived'"
+                        v-else-if="authStore.hasPermission('fines.void_payment') && f.status !== 'waived'"
                         type="button"
-                        class="font-sans font-semibold text-rose-600 hover:underline cursor-pointer"
+                        class="font-sans font-semibold text-rose-600 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                         @click="openVoidPayment(p)"
                       >
                         Void
@@ -377,12 +377,13 @@ onMounted(() => loadFines(1));
                     </div>
                   </div>
                 </td>
-                <td class="px-4 py-3 font-semibold text-ink">{{ formatCurrency(f.amount) }}</td>
-                <td class="px-4 py-3 font-bold text-rose-600">{{ formatCurrency(f.remaining_balance) }}</td>
+                <td class="px-4 py-3 font-semibold text-ink whitespace-nowrap">{{ formatCurrency(f.amount) }}</td>
+                <td class="px-4 py-3 font-bold text-rose-600 whitespace-nowrap">{{ formatCurrency(f.remaining_balance) }}</td>
                 <td class="px-4 py-3"><StatusBadge :status="f.status" /></td>
                 <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                   <template v-if="f.status === 'unpaid' || f.status === 'partially_paid'">
                     <button
+                      v-if="authStore.hasPermission('fines.collect_payment')"
                       type="button"
                       class="btn-overtake-lime px-3.5 py-1 text-xs"
                       @click="openPayment(f)"
@@ -390,9 +391,9 @@ onMounted(() => loadFines(1));
                       Record Payment
                     </button>
                     <button
-                      v-if="authStore.isAdmin"
+                      v-if="authStore.hasPermission('fines.waive')"
                       type="button"
-                      class="rounded-full bg-lilac/50 hover:bg-lilac text-ink px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                      class="rounded-full bg-lilac/50 hover:bg-lilac text-ink px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
                       @click="openWaive(f)"
                     >
                       Waive
@@ -447,7 +448,7 @@ onMounted(() => loadFines(1));
             <p v-if="formErrors.amount" class="text-xs text-rose-600 mt-1">{{ formErrors.amount[0] }}</p>
           </div>
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="assessModalOpen = false">
             Cancel
           </button>
@@ -486,7 +487,7 @@ onMounted(() => loadFines(1));
             <p v-if="formErrors.reference_number" class="text-xs text-rose-600 mt-1">{{ formErrors.reference_number[0] }}</p>
           </div>
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="paymentModalOpen = false">
             Cancel
           </button>
@@ -505,7 +506,7 @@ onMounted(() => loadFines(1));
           <textarea id="waive-remarks-input" v-model="waiveForm.waiver_remarks" rows="3" required minlength="3" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           <p v-if="formErrors.waiver_remarks" class="text-xs text-rose-600 mt-1">{{ formErrors.waiver_remarks[0] }}</p>
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="waiveModalOpen = false">
             Cancel
           </button>
@@ -528,11 +529,11 @@ onMounted(() => loadFines(1));
           <textarea id="void-reason-input" v-model="voidForm.void_reason" rows="3" required minlength="3" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
           <p v-if="formErrors.void_reason" class="text-xs text-rose-600 mt-1">{{ formErrors.void_reason[0] }}</p>
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="voidModalOpen = false">
             Cancel
           </button>
-          <button type="submit" :disabled="processing" class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer">
+          <button type="submit" :disabled="processing" class="inline-flex items-center gap-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-semibold whitespace-nowrap disabled:opacity-50 cursor-pointer">
             <LoadingSpinner v-if="processing" size="xs" />
             {{ processing ? 'Voiding...' : 'Confirm Void Payment' }}
           </button>

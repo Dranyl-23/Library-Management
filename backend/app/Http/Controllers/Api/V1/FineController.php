@@ -38,7 +38,7 @@ class FineController extends Controller
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
         $user = $request->user();
 
-        $query = Fine::query()->with(['member.user:id,email,status', 'borrowing.copy.book', 'payments']);
+        $query = Fine::query()->with(['member.user:id,email,status,email_verified_at', 'borrowing.copy.book', 'payments']);
 
         if (! $user || ! $user->hasPermission('fines.view_all')) {
             $user?->loadMissing('member');
@@ -78,7 +78,7 @@ class FineController extends Controller
     {
         Gate::authorize('view', $fine);
 
-        return new FineResource($fine->load(['member.user:id,email,status', 'borrowing.copy.book', 'payments']));
+        return new FineResource($fine->load(['member.user:id,email,status,email_verified_at', 'borrowing.copy.book', 'payments']));
     }
 
     public function recordPayment(StorePaymentRequest $request, Fine $fine): JsonResponse

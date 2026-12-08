@@ -314,6 +314,7 @@ onBeforeUnmount(() => {
         </p>
       </div>
       <button
+        v-if="authStore.hasPermission('circulation.checkout')"
         type="button"
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openCheckout"
@@ -329,14 +330,14 @@ onBeforeUnmount(() => {
         type="search"
         aria-label="Search member, title, accession number, or barcode"
         placeholder="Search member, title, accession #, barcode..."
-        class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
+        class="w-full sm:w-auto sm:flex-1 sm:min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCirculation(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by loan status"
-        min-width="min-w-47.5"
+        min-width="sm:min-w-47.5"
         @change="loadCirculation(1)"
       />
       <CustomDatePicker
@@ -344,6 +345,7 @@ onBeforeUnmount(() => {
         variant="compact"
         placeholder="From date"
         aria-label="Borrowed from date"
+        class="w-full sm:w-auto"
         @change="loadCirculation(1)"
       />
       <CustomDatePicker
@@ -351,6 +353,7 @@ onBeforeUnmount(() => {
         variant="compact"
         placeholder="To date"
         aria-label="Borrowed to date"
+        class="w-full sm:w-auto"
         @change="loadCirculation(1)"
       />
       <CustomCheckbox
@@ -374,14 +377,14 @@ onBeforeUnmount(() => {
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-210 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Member</th>
-              <th class="px-4 py-3.5">Physical Copy &amp; Book Title</th>
-              <th class="px-4 py-3.5">Borrowed / Due Date</th>
-              <th class="px-4 py-3.5">Status &amp; Est. Fine</th>
-              <th class="px-4 py-3.5 text-right">Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Member</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Physical Copy &amp; Book Title</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Borrowed / Due Date</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status &amp; Est. Fine</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -421,7 +424,7 @@ onBeforeUnmount(() => {
                     Copy: {{ loan.copy?.accession_number }} ({{ loan.copy?.barcode || 'No barcode' }})
                   </div>
                 </td>
-                <td class="px-4 py-3 text-xs text-ink-muted">
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">
                   <div>Out: {{ formatDateTime(loan.borrow_date) }}</div>
                   <div class="font-semibold text-ink">Due: {{ formatDateTime(loan.due_date) }}</div>
                   <div class="text-ink-muted">Renewed: {{ loan.renewed_count }}x</div>
@@ -430,7 +433,7 @@ onBeforeUnmount(() => {
                   <div><StatusBadge :status="loan.status" /></div>
                   <div
                     v-if="Number(loan.estimated_overdue_fine || 0) > 0"
-                    class="text-[11px] font-bold text-rose-700 bg-rose-50 inline-block px-2.5 py-0.5 rounded-full"
+                    class="text-[11px] font-bold text-rose-700 bg-rose-50 inline-block px-2.5 py-0.5 rounded-full whitespace-nowrap"
                   >
                     Accruing: {{ formatCurrency(loan.estimated_overdue_fine) }}
                   </div>
@@ -438,7 +441,7 @@ onBeforeUnmount(() => {
                 <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                   <template v-if="loan.status === 'active' || loan.status === 'overdue'">
                     <button
-                      v-if="loan.status === 'active'"
+                      v-if="loan.status === 'active' && authStore.hasPermission('circulation.renew')"
                       type="button"
                       :disabled="renewingId === loan.id"
                       class="btn-overtake-outline inline-flex items-center gap-1 px-3 py-1 text-xs disabled:opacity-50"
@@ -448,6 +451,7 @@ onBeforeUnmount(() => {
                       {{ renewingId === loan.id ? 'Renewing...' : 'Renew' }}
                     </button>
                     <button
+                      v-if="authStore.hasPermission('circulation.return')"
                       type="button"
                       class="btn-overtake-lime px-3.5 py-1 text-xs"
                       @click="openReturnModal(loan)"
@@ -473,7 +477,7 @@ onBeforeUnmount(() => {
           <label for="quick-scan-input" class="block text-xs font-bold text-ink">
             Quick Barcode / Accession Scan
           </label>
-          <div class="flex gap-2">
+          <div class="flex flex-col sm:flex-row gap-2">
             <input
               id="quick-scan-input"
               ref="quickScanInputRef"
@@ -481,8 +485,8 @@ onBeforeUnmount(() => {
               :data-autofocus="autoFocusScanner ? '' : undefined"
               type="text"
               placeholder="Scan barcode (e.g. BC-89000001) or accession #..."
-              class="flex-1 rounded-xl border border-black/14 bg-white focus:border-ink px-3 py-1.5 text-sm font-mono focus:outline-none"
-              @keyup.enter.prevent="lookupScannedCopy"
+              class="min-w-0 flex-1 rounded-xl border border-black/14 bg-white focus:border-ink px-3 py-1.5 text-sm font-mono focus:outline-none"
+              @keydown.enter.prevent="lookupScannedCopy"
             />
             <button
               type="button"
@@ -538,7 +542,7 @@ onBeforeUnmount(() => {
           />
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="checkoutModalOpen = false">
             Cancel
           </button>
@@ -588,7 +592,7 @@ onBeforeUnmount(() => {
           <label for="return-remarks-input" class="block text-xs font-semibold text-ink mb-1">Return Remarks</label>
           <textarea id="return-remarks-input" v-model="returnForm.remarks" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="returnModalOpen = false">
             Cancel
           </button>

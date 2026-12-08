@@ -29,6 +29,7 @@ interface NavItem {
   icon: IconName;
   badge?: number;
   badgeTitle?: string;
+  permissions?: string[];
 }
 
 const memberBadgeTitle = computed(() => {
@@ -94,29 +95,35 @@ const navigationItems = computed<NavItem[]>(() => {
     ];
   }
 
-  if (authStore.isLibrarian) {
-    return [
+  if (authStore.isStaff) {
+    const items: NavItem[] = [
       { label: 'Dashboard', to: '/librarian/dashboard', icon: 'dashboard' },
-      { label: 'Book Catalog', to: '/librarian/catalog', icon: 'book' },
+      { label: 'Book Catalog', to: '/librarian/catalog', icon: 'book', permissions: ['catalog.view'] },
       {
         label: 'Member Registration',
         to: '/librarian/members',
         icon: 'members',
         badge: staffBadgesStore.pendingMembers,
         badgeTitle: memberBadgeTitle.value,
+        permissions: ['members.view'],
       },
-      { label: 'Borrowing & Returning', to: '/librarian/circulation', icon: 'circulation' },
-      { label: 'Reservations Queue', to: '/librarian/reservations', icon: 'reservations' },
-      { label: 'Fines & Payments', to: '/librarian/fines', icon: 'fines' },
-      { label: 'Inventory Lookup', to: '/librarian/inventory', icon: 'inventory' },
+      { label: 'Borrowing & Returning', to: '/librarian/circulation', icon: 'circulation', permissions: ['circulation.view_all'] },
+      { label: 'Reservations Queue', to: '/librarian/reservations', icon: 'reservations', permissions: ['reservations.view_all'] },
+      { label: 'Fines & Payments', to: '/librarian/fines', icon: 'fines', permissions: ['fines.view_all'] },
+      { label: 'Inventory Lookup', to: '/librarian/inventory', icon: 'inventory', permissions: ['inventory.view'] },
       {
         label: 'Purchase Requests',
         to: '/librarian/acquisitions',
         icon: 'acquisitions',
         badge: staffBadgesStore.pendingPurchaseRequests,
         badgeTitle: acquisitionsBadgeTitle.value,
+        permissions: ['acquisitions.view', 'acquisitions.manage'],
       },
-      { label: 'Operational Reports', to: '/librarian/reports', icon: 'reports' },
+      { label: 'Operational Reports', to: '/librarian/reports', icon: 'reports', permissions: ['reports.view'] },
+      { label: 'User Management', to: '/admin/users', icon: 'users', permissions: ['users.view'] },
+      { label: 'Roles & Permissions', to: '/admin/roles', icon: 'shield', permissions: ['roles.manage'] },
+      { label: 'Audit Logs', to: '/admin/audit-logs', icon: 'audit', permissions: ['audit_logs.view'] },
+      { label: 'System Settings', to: '/admin/settings', icon: 'settings', permissions: ['settings.manage'] },
       {
         label: 'Notifications',
         to: '/librarian/notifications',
@@ -126,6 +133,10 @@ const navigationItems = computed<NavItem[]>(() => {
       },
       { label: 'Account & Security', to: '/librarian/account', icon: 'key' },
     ];
+
+    return items.filter(
+      (item) => !item.permissions || authStore.hasAnyPermission(item.permissions)
+    );
   }
 
   return [
@@ -178,6 +189,7 @@ onBeforeUnmount(() => {
 const portalLabel = computed(() => {
   if (authStore.isAdmin) return 'Administrator Portal';
   if (authStore.isLibrarian) return 'Librarian Portal';
+  if (authStore.isStaff) return `${authStore.user?.role?.name || 'Staff'} Portal`;
   return 'Member Portal';
 });
 
@@ -287,11 +299,11 @@ async function confirmLogout() {
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0">
       <!-- Crisp White Editorial Topbar -->
-      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-black/[0.07] px-4 sm:px-6 py-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-3">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-black/[0.07] px-3 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <button
             type="button"
-            class="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-ink"
+            class="lg:hidden shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-ink cursor-pointer"
             :aria-expanded="mobileMenuOpen"
             aria-controls="mobile-portal-nav"
             @click="mobileMenuOpen = !mobileMenuOpen"
@@ -299,32 +311,35 @@ async function confirmLogout() {
             <AppIcon name="menu" size-class="w-4 h-4" />
             <span>Menu</span>
           </button>
-          <div>
-            <h1 class="font-display text-lg font-semibold text-ink tracking-tight">
+          <div class="min-w-0 flex-1">
+            <h1 class="font-display text-base sm:text-lg font-semibold text-ink tracking-tight truncate">
               {{ route.meta?.title || portalLabel }}
             </h1>
           </div>
         </div>
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
           <RouterLink
             to="/catalog"
-            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-surface hover:bg-[#ebebeb] px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors"
+            class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-surface hover:bg-[#ebebeb] px-3.5 py-1.5 text-xs font-semibold text-ink whitespace-nowrap shrink-0 transition-colors"
           >
             <AppIcon name="globe" size-class="w-3.5 h-3.5" />
             <WavyText text="Public OPAC" />
           </RouterLink>
           <NotificationBell />
-          <StatusBadge :status="authStore.roleSlug" />
-          <span class="hidden sm:inline text-xs text-ink-muted font-semibold">
+          <span class="hidden sm:inline-flex shrink-0">
+            <StatusBadge :status="authStore.roleSlug" />
+          </span>
+          <span class="hidden md:inline text-xs text-ink-muted font-semibold truncate max-w-36">
             {{ authStore.user?.name }}
           </span>
           <button
             type="button"
-            class="lg:hidden inline-flex items-center gap-1 rounded-full bg-ink text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            aria-label="Sign Out"
+            class="lg:hidden inline-flex items-center justify-center gap-1.5 rounded-full bg-ink text-white px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             @click="requestLogout"
           >
             <AppIcon name="logout" size-class="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <span class="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </header>
@@ -342,9 +357,16 @@ async function confirmLogout() {
           v-if="mobileMenuOpen"
           id="mobile-portal-nav"
           aria-label="Mobile Navigation"
-          class="lg:hidden bg-forest text-white px-4 py-3 space-y-1 border-b border-white/10"
+          class="lg:hidden bg-forest text-white px-4 py-3 space-y-1 border-b border-white/10 max-h-[calc(100dvh-4rem)] overflow-y-auto sidebar-scrollbar"
           @keydown.esc="mobileMenuOpen = false"
         >
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-1.5 border-b border-white/10 sm:hidden">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white truncate">{{ authStore.user?.name }}</div>
+              <div class="text-[11px] text-[#b7bcbc] truncate">{{ authStore.user?.email }}</div>
+            </div>
+            <StatusBadge :status="authStore.roleSlug" />
+          </div>
           <RouterLink
             v-for="item in navigationItems"
             :key="item.to"
@@ -386,7 +408,7 @@ async function confirmLogout() {
       </main>
 
       <!-- Minimal Editorial Portal Footer -->
-      <footer class="bg-white border-t border-black/6 px-6 py-3.5 text-xs text-ink-muted flex items-center justify-between">
+      <footer class="bg-white border-t border-black/6 px-4 sm:px-6 py-3.5 text-xs text-ink-muted flex items-center justify-between gap-2">
         <span>&copy; 2026 <strong class="font-display text-ink">Folio&reg;</strong> Library Management System</span>
         <span class="hidden sm:inline">Manage. Borrow. <strong class="text-ink">Learn.</strong></span>
       </footer>

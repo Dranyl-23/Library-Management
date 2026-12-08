@@ -30,6 +30,7 @@ const statusFilterOptions = [
   { value: 'reserved_hold', label: 'Reserved Hold' },
   { value: 'maintenance', label: 'Maintenance' },
   { value: 'lost', label: 'Lost' },
+  { value: 'archived', label: 'Archived' },
 ];
 const conditionFilterOptions = [
   { value: '', label: 'All Conditions' },
@@ -37,15 +38,23 @@ const conditionFilterOptions = [
   { value: 'good', label: 'Good' },
   { value: 'fair', label: 'Fair' },
   { value: 'damaged', label: 'Damaged' },
+  { value: 'lost', label: 'Lost' },
 ];
 const conditionFormOptions = [
   { value: 'new', label: 'New' },
   { value: 'good', label: 'Good' },
   { value: 'fair', label: 'Fair' },
   { value: 'damaged', label: 'Damaged' },
+  { value: 'lost', label: 'Lost' },
 ];
 const bookOptions = computed(() =>
   books.value.map((b) => ({ value: b.id, label: b.title }))
+);
+const copyStatusLocked = computed(() =>
+  Boolean(
+    editingCopy.value &&
+      ['borrowed', 'reserved_hold', 'archived'].includes(editingCopy.value.status)
+  )
 );
 const copyStatusFormOptions = computed(() => [
   { value: 'available', label: 'Available' },
@@ -153,11 +162,16 @@ async function saveCopy() {
   formErrors.value = {};
   try {
     if (editingCopy.value) {
-      await libraryApi.updateBookCopy(editingCopy.value.id, {
+      const updatePayload: Record<string, unknown> = {
+        accession_number: form.accession_number,
+        barcode: form.barcode || null,
         condition: form.condition,
-        status: form.status,
         notes: form.notes,
-      });
+      };
+      if (!copyStatusLocked.value) {
+        updatePayload.status = form.status;
+      }
+      await libraryApi.updateBookCopy(editingCopy.value.id, updatePayload);
       toastStore.success('Physical copy updated.');
     } else {
       await libraryApi.createBookCopy(form);
@@ -223,6 +237,7 @@ onBeforeUnmount(() => {
         <p class="text-sm text-ink-muted">Track individual physical book copies by unique accession number, barcode, physical condition, and circulation state.</p>
       </div>
       <button
+        v-if="authStore.hasPermission('inventory.manage')"
         type="button"
         class="btn-overtake-dark px-5 py-2.5 text-xs self-start sm:self-auto"
         @click="openRegister"
@@ -239,21 +254,21 @@ onBeforeUnmount(() => {
         type="search"
         aria-label="Search accession number, barcode, or book title"
         placeholder="Search accession #, barcode, or book title..."
-        class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
+        class="w-full sm:w-auto sm:flex-1 sm:min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadCopies(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by copy status"
-        min-width="min-w-40"
+        min-width="sm:min-w-40"
         @change="loadCopies(1)"
       />
       <CustomSelect
         v-model="filters.condition"
         :options="conditionFilterOptions"
         aria-label="Filter by physical condition"
-        min-width="min-w-40"
+        min-width="sm:min-w-40"
         @change="loadCopies(1)"
       />
       <button
@@ -271,14 +286,14 @@ onBeforeUnmount(() => {
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-190 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Accession # / Barcode</th>
-              <th class="px-4 py-3.5">Catalog Title</th>
-              <th class="px-4 py-3.5">Condition</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Accession # / Barcode</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Catalog Title</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Condition</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -308,7 +323,7 @@ onBeforeUnmount(() => {
             </tr>
             <template v-else>
               <tr v-for="c in copies" :key="c.id" class="hover:bg-surface/60 transition-colors">
-                <td class="px-4 py-3">
+                <td class="px-4 py-3 whitespace-nowrap">
                   <div class="font-mono font-semibold text-ink">{{ c.accession_number }}</div>
                   <div class="text-xs font-mono text-ink-muted">Barcode: {{ c.barcode || '—' }}</div>
                 </td>
@@ -324,8 +339,9 @@ onBeforeUnmount(() => {
                     Print Label
                   </button>
                   <button
+                    v-if="authStore.hasPermission('inventory.manage')"
                     type="button"
-                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink whitespace-nowrap transition-colors cursor-pointer"
                     @click="openEdit(c)"
                   >
                     Update
@@ -355,7 +371,7 @@ onBeforeUnmount(() => {
             aria-label="Catalog title"
           />
         </div>
-        <div v-if="!editingCopy" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="copy-accession-input" class="block text-xs font-semibold text-ink mb-1">Accession Number</label>
             <input id="copy-accession-input" v-model="form.accession_number" type="text" required class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
@@ -379,7 +395,14 @@ onBeforeUnmount(() => {
           </div>
           <div>
             <span class="block text-xs font-semibold text-ink mb-1">Circulation Status</span>
+            <div
+              v-if="copyStatusLocked"
+              class="rounded-xl border border-black/10 bg-surface px-3.5 py-2 text-xs font-medium text-ink-muted capitalize"
+            >
+              {{ editingCopy?.status?.replace(/_/g, ' ') }} (managed via circulation/reservations)
+            </div>
             <CustomSelect
+              v-else
               v-model="form.status"
               :options="copyStatusFormOptions"
               min-width="w-full"
@@ -391,7 +414,7 @@ onBeforeUnmount(() => {
           <label for="copy-notes-input" class="block text-xs font-semibold text-ink mb-1">Notes</label>
           <textarea id="copy-notes-input" v-model="form.notes" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
             Cancel
           </button>

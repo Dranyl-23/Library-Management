@@ -132,7 +132,7 @@ onMounted(loadMatrix);
     </div>
 
     <div v-if="loading" class="space-y-6">
-      <div v-for="n in 3" :key="n" class="card-editorial p-6 space-y-4">
+      <div v-for="n in 3" :key="n" class="card-editorial p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-black/6 pb-4">
           <div class="space-y-2">
             <div class="h-5 w-44 rounded-full skeleton-shimmer" />
@@ -140,7 +140,7 @@ onMounted(loadMatrix);
           </div>
           <div class="h-9 w-36 rounded-full skeleton-shimmer" />
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <div v-for="m in 6" :key="m" class="rounded-2xl border border-black/6 bg-surface/60 p-4 space-y-2.5">
             <div class="h-3 w-24 rounded-full skeleton-shimmer" />
             <div class="h-4 w-40 rounded-full skeleton-shimmer" />
@@ -163,14 +163,14 @@ onMounted(loadMatrix);
       <div
         v-for="role in roles"
         :key="role.id"
-        class="card-editorial p-6 space-y-4"
+        class="card-editorial p-4 sm:p-6 space-y-4"
       >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/6 pb-4">
-          <div>
-            <div class="flex items-center gap-2.5">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
               <h3 class="font-display text-lg font-semibold text-ink">{{ role.name }}</h3>
               <StatusBadge :status="role.slug" />
-              <span class="text-xs text-ink-muted font-medium">
+              <span class="text-xs text-ink-muted font-medium whitespace-nowrap">
                 ({{ (selectedPermIdsByRole[role.id] || []).length }} selected)
               </span>
             </div>
@@ -179,7 +179,7 @@ onMounted(loadMatrix);
           <button
             type="button"
             :disabled="savingRoleId === role.id"
-            class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs shrink-0 disabled:opacity-50"
+            class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs self-start sm:self-auto shrink-0 disabled:opacity-50"
             @click="saveRolePermissions(role)"
           >
             <LoadingSpinner v-if="savingRoleId === role.id" size="xs" />
@@ -187,25 +187,25 @@ onMounted(loadMatrix);
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <div
             v-for="(perms, modName) in groupedPermissions"
             :key="`${role.id}-${modName}`"
-            class="rounded-2xl border border-black/6 bg-surface/80 p-4 space-y-2.5"
+            class="rounded-2xl border border-black/6 bg-surface/80 p-4 space-y-2.5 min-w-0"
           >
             <div class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">{{ modName }}</div>
             <div
               v-for="perm in perms"
               :key="perm.id"
-              class="flex items-start"
+              class="flex items-start min-w-0"
             >
               <CustomCheckbox
                 :model-value="(selectedPermIdsByRole[role.id] || []).includes(perm.id)"
                 @update:model-value="togglePermission(role.id, perm.id)"
               >
-                <span>
+                <span class="min-w-0">
                   <strong class="font-medium text-ink block leading-tight">{{ perm.name }}</strong>
-                  <span class="font-mono text-[10px] text-ink-muted">{{ perm.slug }}</span>
+                  <span class="font-mono text-[10px] text-ink-muted break-all">{{ perm.slug }}</span>
                 </span>
               </CustomCheckbox>
             </div>
@@ -230,7 +230,7 @@ onMounted(loadMatrix);
           <label for="custom-role-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
           <textarea id="custom-role-desc" v-model="roleForm.description" rows="2" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="createModalOpen = false">
             Cancel
           </button>

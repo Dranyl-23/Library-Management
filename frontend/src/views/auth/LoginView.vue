@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.store';
+import { useSettingsStore } from '@/stores/settings.store';
 import { useToastStore } from '@/stores/toast.store';
 import { libraryApi } from '@/services/api/library.api';
 import libraryBg from '@/assets/library-sunlit-reading-space.webp';
@@ -10,6 +11,7 @@ import WavyText from '@/components/ui/WavyText.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
 const authStore = useAuthStore();
+const settingsStore = useSettingsStore();
 const toastStore = useToastStore();
 const router = useRouter();
 const route = useRoute();
@@ -85,7 +87,11 @@ async function resendVerificationEmail() {
         <RouterLink to="/catalog" class="btn-overtake-outline px-4 py-2 text-xs">
           <WavyText text="Public Catalog" />
         </RouterLink>
-        <RouterLink to="/register" class="btn-overtake-lime px-4 py-2 text-xs hidden sm:inline-flex">
+        <RouterLink
+          v-if="settingsStore.allowPublicRegistration"
+          to="/register"
+          class="btn-overtake-lime px-4 py-2 text-xs hidden sm:inline-flex"
+        >
           <WavyText text="Join Library" />
         </RouterLink>
       </div>
@@ -95,7 +101,7 @@ async function resendVerificationEmail() {
     <main class="flex-1 flex items-stretch py-1">
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <!-- Left Panel: Deep Forest-Teal Editorial Visual Card -->
-        <div class="lg:col-span-7 relative rounded-[30px] overflow-hidden bg-forest text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between min-h-105 lg:min-h-150">
+        <div class="lg:col-span-7 relative rounded-[30px] overflow-hidden bg-forest text-white p-6 sm:p-10 lg:p-9 xl:p-12 flex flex-col justify-between min-h-0 lg:min-h-150">
           <img
             :src="libraryBg"
             alt="Modern Library with Sunlit Reading Space"
@@ -158,7 +164,7 @@ async function resendVerificationEmail() {
         </div>
 
         <!-- Right Panel: Clean Architectural Sign-In Surface -->
-        <div class="lg:col-span-5 rounded-[30px] bg-surface bg-editorial-grid-light border border-black/[0.07] p-7 sm:p-10 flex flex-col justify-center">
+        <div class="lg:col-span-5 rounded-[30px] bg-surface bg-editorial-grid-light border border-black/[0.07] p-5 sm:p-10 flex flex-col justify-center">
           <div class="w-full max-w-md mx-auto">
             <div class="mb-7">
               <div class="eyebrow-pill mb-4">
@@ -303,13 +309,15 @@ async function resendVerificationEmail() {
                 </p>
               </div>
 
-              <div class="flex items-center justify-between pt-0.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
                 <RouterLink
+                  v-if="settingsStore.allowPublicRegistration"
                   to="/register"
                   class="font-semibold text-ink-muted hover:text-ink hover:underline"
                 >
                   Apply for membership
                 </RouterLink>
+                <span v-else />
                 <RouterLink
                   to="/forgot-password"
                   class="font-semibold text-ink hover:underline"
@@ -342,10 +350,10 @@ async function resendVerificationEmail() {
     <!-- Bottom Minimal Editorial Footer -->
     <footer class="w-full pt-4 px-1 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
       <div>© 2026 Folio®. All rights reserved.</div>
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
         <RouterLink to="/" class="hover:text-ink transition-colors">Public Catalog (OPAC)</RouterLink>
         <RouterLink to="/policies" class="hover:text-ink transition-colors">Policies &amp; Hours</RouterLink>
-        <RouterLink to="/register" class="hover:text-ink transition-colors">Apply for Membership</RouterLink>
+        <RouterLink v-if="settingsStore.allowPublicRegistration" to="/register" class="hover:text-ink transition-colors">Apply for Membership</RouterLink>
       </div>
     </footer>
   </div>

@@ -45,7 +45,7 @@ async function handleSubmit() {
 
 <template>
   <div class="min-h-screen flex items-center justify-center bg-white px-4 py-10">
-    <div class="w-full max-w-md rounded-[30px] bg-surface bg-editorial-grid-light border border-black/8 p-8 sm:p-9 space-y-5">
+    <div class="w-full max-w-md rounded-[30px] bg-surface bg-editorial-grid-light border border-black/8 p-6 sm:p-9 space-y-5">
       <div class="text-center space-y-2">
         <RouterLink to="/" class="inline-flex items-center gap-2">
           <BrandMark size-class="w-8 h-8" />
@@ -196,7 +196,7 @@ async function handleSubmit() {
         <button
           type="submit"
           :disabled="submitting"
-          class="btn-overtake-dark w-full py-3 text-sm disabled:opacity-50"
+          class="btn-overtake-dark w-full px-4 py-3 text-xs sm:text-sm disabled:opacity-50"
         >
           <LoadingSpinner v-if="submitting" size="sm" />
           <WavyText :text="submitting ? 'Resetting Password...' : 'Reset Password'" />

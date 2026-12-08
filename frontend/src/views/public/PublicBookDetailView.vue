@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { libraryApi } from '@/services/api/library.api';
 import { useAuthStore } from '@/stores/auth.store';
+import { useSettingsStore } from '@/stores/settings.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import WavyText from '@/components/ui/WavyText.vue';
@@ -13,25 +14,32 @@ import type { PublicBook } from '@/types/library';
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+const settingsStore = useSettingsStore();
 const toastStore = useToastStore();
 
 const loading = ref(true);
 const reserving = ref(false);
 const notFound = ref(false);
+const loadError = ref('');
 const book = ref<PublicBook | null>(null);
 
 async function fetchBook() {
   loading.value = true;
   notFound.value = false;
+  loadError.value = '';
   try {
     const res = await libraryApi.getPublicBook(String(route.params.id));
     book.value = res.data;
     if (typeof document !== 'undefined' && res.data?.title) {
       document.title = `${res.data.title} — Folio`;
     }
-  } catch {
-    notFound.value = true;
+  } catch (err: any) {
     book.value = null;
+    if (err?.status === 404) {
+      notFound.value = true;
+    } else {
+      loadError.value = err?.message || 'Unable to load book details right now.';
+    }
   } finally {
     loading.value = false;
   }
@@ -73,7 +81,7 @@ onMounted(fetchBook);
       &larr; Back to Public Catalog
     </RouterLink>
 
-    <div v-if="loading" class="rounded-[30px] bg-surface border border-black/[0.07] p-6 sm:p-10" aria-hidden="true">
+    <div v-if="loading" class="rounded-[30px] bg-surface border border-black/[0.07] p-4 sm:p-8 lg:p-10" aria-hidden="true">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div class="md:col-span-4">
           <div class="aspect-3/4 w-full max-w-67.5 mx-auto rounded-3xl skeleton-shimmer" />
@@ -96,7 +104,20 @@ onMounted(fetchBook);
       </div>
     </div>
 
-    <div v-else-if="notFound || !book" class="rounded-[30px] bg-surface border border-black/6 p-14 text-center space-y-4">
+    <div v-else-if="loadError" class="rounded-[30px] bg-surface border border-rose-200 p-6 sm:p-14 text-center space-y-4">
+      <h1 class="font-display text-2xl font-semibold text-ink">Unable to Load Book Details</h1>
+      <p class="text-xs text-ink-muted">{{ loadError }}</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" class="btn-overtake-dark px-5 py-2.5 text-xs" @click="fetchBook">
+          Try Again
+        </button>
+        <RouterLink to="/catalog" class="btn-overtake-outline px-5 py-2.5 text-xs">
+          Back to Catalog
+        </RouterLink>
+      </div>
+    </div>
+
+    <div v-else-if="notFound || !book" class="rounded-[30px] bg-surface border border-black/6 p-6 sm:p-14 text-center space-y-4">
       <h1 class="font-display text-2xl font-semibold text-ink">Title Not Found</h1>
       <p class="text-xs text-ink-muted">This book may have been archived or does not exist in our active public catalog.</p>
       <RouterLink to="/catalog" class="btn-overtake-dark px-5 py-2.5 text-xs">
@@ -104,7 +125,7 @@ onMounted(fetchBook);
       </RouterLink>
     </div>
 
-    <div v-else class="rounded-[30px] bg-surface border border-black/[0.07] p-6 sm:p-10">
+    <div v-else class="rounded-[30px] bg-surface border border-black/[0.07] p-4 sm:p-8 lg:p-10">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <!-- Cover Panel -->
         <div class="md:col-span-4">
@@ -139,32 +160,32 @@ onMounted(fetchBook);
           </p>
 
           <!-- Bibliographic Metadata -->
-          <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 rounded-[22px] bg-white border border-black/[0.07] p-5 text-xs">
-            <div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 rounded-[22px] bg-white border border-black/[0.07] p-4 sm:p-5 text-xs">
+            <div class="min-w-0">
               <dt class="text-ink-muted uppercase text-[10px] font-bold tracking-wider">ISBN</dt>
-              <dd class="font-mono font-semibold text-ink mt-1">{{ book.isbn || '—' }}</dd>
+              <dd class="font-mono font-semibold text-ink mt-1 break-all">{{ book.isbn || '—' }}</dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-ink-muted uppercase text-[10px] font-bold tracking-wider">Publisher</dt>
               <dd class="font-semibold text-ink mt-1">{{ book.publisher?.name || '—' }}</dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-ink-muted uppercase text-[10px] font-bold tracking-wider">Year</dt>
               <dd class="font-semibold text-ink mt-1">{{ book.publication_year || '—' }}</dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-ink-muted uppercase text-[10px] font-bold tracking-wider">Edition</dt>
               <dd class="font-semibold text-ink mt-1">{{ book.edition || 'Standard' }}</dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-ink-muted uppercase text-[10px] font-bold tracking-wider">Language</dt>
               <dd class="font-semibold text-ink mt-1">{{ book.language || 'English' }}</dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-ink-muted uppercase text-[10px] font-bold tracking-wider">Shelf Status</dt>
               <dd class="mt-1">
                 <span
-                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap"
                   :class="(book.available_copies_count ?? 0) > 0 ? 'bg-lime/50 text-ink' : 'bg-lilac/50 text-ink'"
                 >
                   {{ book.available_copies_count ?? 0 }} / {{ book.total_copies_count ?? 0 }} available
@@ -182,7 +203,7 @@ onMounted(fetchBook);
                 :key="copy.id"
                 class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-xs"
               >
-                <span class="text-ink-muted font-semibold">Copy {{ idx + 1 }}</span>
+                <span class="text-ink-muted font-semibold whitespace-nowrap">Copy {{ idx + 1 }}</span>
                 <StatusBadge :status="copy.status" />
               </div>
             </div>
@@ -191,7 +212,7 @@ onMounted(fetchBook);
           <!-- Action CTA -->
           <div class="pt-2 flex flex-wrap items-center gap-3">
             <button
-              v-if="authStore.isAuthenticated && authStore.isMember"
+              v-if="authStore.isAuthenticated && authStore.isMember && authStore.hasPermission('reservations.self')"
               type="button"
               :disabled="reserving"
               class="btn-overtake-dark pl-6 pr-2.5 py-2.5 text-sm"
@@ -206,7 +227,7 @@ onMounted(fetchBook);
               :to="authStore.portalHomeRoute"
               class="btn-overtake-dark px-6 py-3 text-sm"
             >
-              <WavyText text="Manage in Staff Portal" />
+              <WavyText :text="authStore.isStaff ? 'Manage in Staff Portal' : 'Open My Portal'" />
             </RouterLink>
             <template v-else>
               <button
@@ -217,7 +238,11 @@ onMounted(fetchBook);
                 <WavyText text="Sign In to Reserve" />
                 <span class="wavy-arrow w-7 h-7 rounded-full bg-lime text-ink inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
               </button>
-              <RouterLink to="/register" class="btn-overtake-outline px-5 py-3 text-sm">
+              <RouterLink
+                v-if="settingsStore.allowPublicRegistration"
+                to="/register"
+                class="btn-overtake-outline px-5 py-3 text-sm"
+              >
                 <WavyText text="Apply for Membership" />
               </RouterLink>
             </template>

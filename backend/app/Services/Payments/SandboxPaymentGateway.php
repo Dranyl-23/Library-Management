@@ -35,26 +35,16 @@ class SandboxPaymentGateway implements PaymentGatewayInterface
     {
         $secret = (string) config('payments.drivers.sandbox.webhook_secret', '');
 
-        if ($secret === '' || $signature === '') {
+        if ($secret === '' || $signature === '' || $timestamp === null || $timestamp === '' || ! ctype_digit($timestamp)) {
             return false;
         }
 
-        if ($timestamp !== null && $timestamp !== '') {
-            if (! ctype_digit($timestamp)) {
-                return false;
-            }
-
-            $tolerance = (int) config('payments.webhook_tolerance_seconds', 300);
-            if (abs(now()->timestamp - (int) $timestamp) > $tolerance) {
-                return false;
-            }
-
-            $expected = hash_hmac('sha256', $timestamp.'.'.$rawPayload, $secret);
-
-            return hash_equals($expected, $signature);
+        $tolerance = (int) config('payments.webhook_tolerance_seconds', 300);
+        if (abs(now()->timestamp - (int) $timestamp) > $tolerance) {
+            return false;
         }
 
-        $expected = hash_hmac('sha256', $rawPayload, $secret);
+        $expected = hash_hmac('sha256', $timestamp.'.'.$rawPayload, $secret);
 
         return hash_equals($expected, $signature);
     }

@@ -22,10 +22,11 @@ app.config.errorHandler = (err, _instance, info) => {
 registerUnauthorizedHandler(() => {
     const authStore = useAuthStore(pinia);
     authStore.clearSession();
-    if (router.currentRoute.value.path !== '/login') {
+    const current = router.currentRoute.value;
+    if (authStore.initialized && current.meta?.requiresAuth && current.path !== '/login') {
         router.push({
             path: '/login',
-            query: { expired: '1', redirect: router.currentRoute.value.fullPath },
+            query: { expired: '1', redirect: current.fullPath },
         });
     }
 });

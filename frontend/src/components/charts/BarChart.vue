@@ -27,8 +27,8 @@ const maxVal = computed(() => Math.max(1, ...props.items.map((i) => i.value)));
 const barHeight = 24;
 const rowGap = 14;
 const leftPad = 145;
-const rightPad = 56;
-const chartWidth = 460;
+const rightPad = 68;
+const chartWidth = 472;
 const plotWidth = chartWidth - leftPad - rightPad;
 
 const svgHeight = computed(() => Math.max(80, props.items.length * (barHeight + rowGap) + 16));
@@ -43,13 +43,13 @@ function truncate(text: string, max = 22): string {
     <div v-if="!items.length" class="py-10 text-center text-xs text-ink-muted">
       {{ emptyText }}
     </div>
-    <svg
-      v-else
-      :viewBox="`0 0 ${chartWidth} ${svgHeight}`"
-      class="w-full h-auto overflow-visible"
-      role="img"
-      :aria-label="title"
-    >
+    <div v-else class="w-full overflow-x-auto custom-scrollbar">
+      <svg
+        :viewBox="`0 0 ${chartWidth} ${svgHeight}`"
+        class="min-w-95 w-full h-auto"
+        role="img"
+        :aria-label="title"
+      >
       <g
         v-for="(item, idx) in items"
         :key="`${item.label}-${idx}`"
@@ -90,6 +90,7 @@ function truncate(text: string, max = 22): string {
           {{ item.value }}{{ valueSuffix }}
         </text>
       </g>
-    </svg>
+      </svg>
+    </div>
   </div>
 </template>

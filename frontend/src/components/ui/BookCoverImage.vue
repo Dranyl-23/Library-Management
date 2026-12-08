@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = withDefaults(
   defineProps<{
@@ -25,8 +25,23 @@ const props = withDefaults(
 const failed = ref(false);
 const loaded = ref(false);
 
+const resolvedSrc = computed<string | null>(() => {
+  if (!props.src) return null;
+  if (props.src.startsWith('/api/')) {
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+    if (/^https?:\/\//i.test(apiBase)) {
+      try {
+        return `${new URL(apiBase).origin}${props.src}`;
+      } catch {
+        return props.src;
+      }
+    }
+  }
+  return props.src;
+});
+
 watch(
-  () => props.src,
+  () => resolvedSrc.value,
   () => {
     failed.value = false;
     loaded.value = false;
@@ -36,14 +51,14 @@ watch(
 
 <template>
   <div class="relative w-full h-full overflow-hidden bg-surface-strong">
-    <template v-if="src && !failed">
+    <template v-if="resolvedSrc && !failed">
       <div
         v-if="!loaded"
         class="absolute inset-0 skeleton-shimmer"
         aria-hidden="true"
       />
       <img
-        :src="src"
+        :src="resolvedSrc"
         :alt="alt || title || 'Book cover'"
         :loading="eager ? 'eager' : 'lazy'"
         decoding="async"

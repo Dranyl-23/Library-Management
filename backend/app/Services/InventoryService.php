@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CopyCondition;
 use App\Enums\CopyStatus;
 use App\Exceptions\DomainException;
 use App\Models\Book;
@@ -68,10 +69,35 @@ class InventoryService
     public function updateCopy(BookCopy $copy, array $data, ?User $actor = null): BookCopy
     {
         return DB::transaction(function () use ($copy, $data, $actor): BookCopy {
+            // Canonical lock order: Book -> BookCopy
+            $lockedBook = Book::whereKey($copy->book_id)->lockForUpdate()->firstOrFail();
             $lockedCopy = BookCopy::whereKey($copy->id)->lockForUpdate()->firstOrFail();
 
+            $targetStatus = array_key_exists('status', $data)
+                ? ($data['status'] instanceof CopyStatus ? $data['status']->value : (string) $data['status'])
+                : $lockedCopy->status->value;
+            $targetCondition = array_key_exists('condition', $data)
+                ? ($data['condition'] instanceof CopyCondition ? $data['condition']->value : (string) $data['condition'])
+                : $lockedCopy->condition->value;
+
+            if ($targetStatus === CopyStatus::Available->value && $lockedBook->archived_at !== null) {
+                throw new DomainException(
+                    message: 'Cannot mark a copy of an archived book title as available. Restore the book title first.',
+                    errorCode: 'BOOK_ARCHIVED',
+                    statusCode: 409,
+                );
+            }
+
+            if ($targetStatus === CopyStatus::Available->value && $targetCondition === CopyCondition::Lost->value) {
+                throw new DomainException(
+                    message: 'A physical copy marked as lost cannot have an available status.',
+                    errorCode: 'INVALID_COPY_CONDITION_STATUS',
+                    statusCode: 422,
+                );
+            }
+
             if (array_key_exists('status', $data)) {
-                $newStatus = $data['status'] instanceof CopyStatus ? $data['status']->value : (string) $data['status'];
+                $newStatus = $targetStatus;
 
                 if ($lockedCopy->status === CopyStatus::Borrowed && $newStatus !== CopyStatus::Borrowed->value) {
                     throw new DomainException(

@@ -144,20 +144,21 @@ const sortDirOptions = [
   { value: 'desc', label: 'Desc' },
 ];
 
-async function loadCatalog(page = 1) {
+async function loadCatalog(page = 1, refreshRefs = false) {
   filters.page = page;
   loading.value = true;
   loadError.value = null;
   try {
+    const needRefs = refreshRefs || (!categories.value.length && !authors.value.length && !publishers.value.length);
     const [booksRes, catRes, authRes, pubRes] = await Promise.all([
       libraryApi.getBooks({
         ...filters,
         available_only: filters.available_only ? 1 : undefined,
         include_archived: filters.include_archived ? 1 : undefined,
       }),
-      libraryApi.getCategories(),
-      libraryApi.getAuthors(),
-      libraryApi.getPublishers(),
+      needRefs ? libraryApi.getCategories() : Promise.resolve({ data: categories.value }),
+      needRefs ? libraryApi.getAuthors() : Promise.resolve({ data: authors.value }),
+      needRefs ? libraryApi.getPublishers() : Promise.resolve({ data: publishers.value }),
     ]);
     books.value = booksRes.data || [];
     meta.value = booksRes.meta || null;
@@ -283,7 +284,7 @@ async function saveReference() {
   refErrors.value = {};
   try {
     if (activeRefTab.value === 'category') {
-      const payload = { name: refForm.name, description: refForm.description || undefined };
+      const payload = { name: refForm.name, description: refForm.description.trim() || null };
       if (editingRef.value) {
         await libraryApi.updateCategory(editingRef.value.id, payload);
         toastStore.success('Category updated.');
@@ -292,7 +293,7 @@ async function saveReference() {
         toastStore.success('Added new category.');
       }
     } else if (activeRefTab.value === 'author') {
-      const payload = { name: refForm.name, biography: refForm.description || undefined };
+      const payload = { name: refForm.name, biography: refForm.description.trim() || null };
       if (editingRef.value) {
         await libraryApi.updateAuthor(editingRef.value.id, payload);
         toastStore.success('Author updated.');
@@ -303,9 +304,9 @@ async function saveReference() {
     } else {
       const payload = {
         name: refForm.name,
-        address: refForm.description || undefined,
-        contact_number: refForm.contact_number || undefined,
-        email: refForm.email || undefined,
+        address: refForm.description.trim() || null,
+        contact_number: refForm.contact_number.trim() || null,
+        email: refForm.email.trim() || null,
       };
       if (editingRef.value) {
         await libraryApi.updatePublisher(editingRef.value.id, payload);
@@ -316,7 +317,7 @@ async function saveReference() {
       }
     }
     resetRefForm();
-    await loadCatalog(filters.page);
+    await loadCatalog(filters.page, true);
   } catch (err: any) {
     refErrors.value = err.validationErrors || {};
     toastStore.error(err.message);
@@ -429,13 +430,14 @@ onBeforeUnmount(() => {
         <h2 class="font-display text-2xl font-semibold text-ink">Book Catalog Management</h2>
         <p class="text-sm text-ink-muted">Manage bibliographic titles, categories, authors, and publishers. Physical copy availability is derived automatically.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div v-if="authStore.hasPermission('catalog.manage')" class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           class="btn-overtake-outline px-4 py-2 text-xs"
           @click="openRefManager('category')"
         >
-          <WavyText text="Manage Categories / Authors / Publishers" />
+          <span class="sm:hidden">Manage Metadata</span>
+          <WavyText class="hidden sm:inline-flex" text="Manage Categories / Authors / Publishers" />
         </button>
         <button
           type="button"
@@ -455,33 +457,33 @@ onBeforeUnmount(() => {
           type="search"
           aria-label="Search catalog by title, ISBN, or author"
           placeholder="Search by title, ISBN, or author..."
-          class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
+          class="w-full sm:w-auto sm:flex-1 sm:min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
           @keyup.enter="loadCatalog(1)"
         />
         <CustomSelect
           v-model="filters.category_id"
           :options="categoryFilterOptions"
           aria-label="Filter by category"
-          min-width="min-w-41.25"
+          min-width="sm:min-w-41.25"
           @change="loadCatalog(1)"
         />
         <CustomSelect
           v-model="filters.author_id"
           :options="authorFilterOptions"
           aria-label="Filter by author"
-          min-width="min-w-38.75"
+          min-width="sm:min-w-38.75"
           @change="loadCatalog(1)"
         />
         <CustomSelect
           v-model="filters.publisher_id"
           :options="publisherFilterOptions"
           aria-label="Filter by publisher"
-          min-width="min-w-41.25"
+          min-width="sm:min-w-41.25"
           @change="loadCatalog(1)"
         />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           <CustomCheckbox
             v-model="filters.available_only"
             label="Available Copies Only"
@@ -494,12 +496,13 @@ onBeforeUnmount(() => {
             pill
             @change="loadCatalog(1)"
           />
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="text-ink-muted">Sort:</span>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs w-full sm:w-auto">
+            <span class="text-ink-muted whitespace-nowrap shrink-0">Sort:</span>
             <CustomSelect
               v-model="filters.sort_by"
               :options="sortByOptions"
               variant="compact"
+              min-width="flex-1 sm:flex-none sm:w-auto"
               aria-label="Sort field"
               @change="loadCatalog(1)"
             />
@@ -507,12 +510,13 @@ onBeforeUnmount(() => {
               v-model="filters.sort_dir"
               :options="sortDirOptions"
               variant="compact"
+              min-width="flex-1 sm:flex-none sm:w-auto"
               aria-label="Sort direction"
               @change="loadCatalog(1)"
             />
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
           <button
             v-if="hasActiveFilters"
             type="button"
@@ -535,14 +539,14 @@ onBeforeUnmount(() => {
     <!-- Books Table -->
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-200 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Title &amp; ISBN</th>
-              <th class="px-4 py-3.5">Authors</th>
-              <th class="px-4 py-3.5">Category</th>
-              <th class="px-4 py-3.5">Physical Copies</th>
-              <th class="px-4 py-3.5 text-right">Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Title &amp; ISBN</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Authors</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Category</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Physical Copies</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -577,10 +581,10 @@ onBeforeUnmount(() => {
                     <div class="w-10 h-14 rounded-lg shrink-0 overflow-hidden border border-black/8">
                       <BookCoverImage :src="b.cover_image_url" :title="b.title" compact />
                     </div>
-                    <div>
-                      <div class="font-semibold text-ink flex items-center gap-2">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-ink flex flex-wrap items-center gap-2">
                         <span>{{ b.title }}</span>
-                        <span v-if="b.archived_at" class="rounded-full bg-black/10 text-ink px-2 py-0.5 text-[10px] font-bold uppercase">
+                        <span v-if="b.archived_at" class="rounded-full bg-black/10 text-ink px-2 py-0.5 text-[10px] font-bold uppercase whitespace-nowrap shrink-0">
                           Archived
                         </span>
                       </div>
@@ -596,7 +600,7 @@ onBeforeUnmount(() => {
                 <td class="px-4 py-3 text-xs text-ink">{{ b.category?.name || '—' }}</td>
                 <td class="px-4 py-3">
                   <span
-                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0"
                     :class="
                       b.available_copies_count > 0
                         ? 'bg-lime/35 text-forest'
@@ -608,24 +612,25 @@ onBeforeUnmount(() => {
                 </td>
                 <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                   <button
+                    v-if="authStore.hasPermission('catalog.manage')"
                     type="button"
-                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink whitespace-nowrap transition-colors cursor-pointer"
                     @click="openEditBook(b)"
                   >
                     Edit
                   </button>
                   <button
-                    v-if="authStore.isAdmin && !b.archived_at"
+                    v-if="authStore.hasPermission('catalog.archive') && !b.archived_at"
                     type="button"
-                    class="rounded-full border border-rose-200 hover:bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600 cursor-pointer"
+                    class="rounded-full border border-rose-200 hover:bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600 whitespace-nowrap cursor-pointer"
                     @click="requestArchive(b)"
                   >
                     Archive
                   </button>
                   <button
-                    v-if="authStore.isAdmin && b.archived_at"
+                    v-if="authStore.hasPermission('catalog.archive') && b.archived_at"
                     type="button"
-                    class="rounded-full bg-lime/35 hover:bg-lime px-3 py-1 text-xs font-semibold text-forest cursor-pointer"
+                    class="rounded-full bg-lime/35 hover:bg-lime px-3 py-1 text-xs font-semibold text-forest whitespace-nowrap cursor-pointer"
                     @click="requestRestore(b)"
                   >
                     Restore
@@ -722,17 +727,17 @@ onBeforeUnmount(() => {
             <p v-if="bookErrors.language" class="text-xs text-rose-600 mt-1">{{ bookErrors.language[0] }}</p>
           </div>
           <div v-if="editingBook" class="sm:col-span-2 rounded-2xl border border-black/8 bg-surface p-3.5">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
                 <div class="w-12 h-16 rounded-lg overflow-hidden border border-black/8 shrink-0">
                   <BookCoverImage :src="editingBook.cover_image_url" :title="editingBook.title" compact />
                 </div>
-                <div>
+                <div class="min-w-0">
                   <div class="text-xs font-bold text-ink">Book Cover Image</div>
                   <div class="text-[11px] text-ink-muted">JPG, PNG, or WebP up to 2 MB.</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <label class="btn-overtake-outline inline-flex items-center gap-1.5 px-3 py-1.5 text-xs">
                   <LoadingSpinner v-if="uploadingCover" size="xs" />
                   <span>{{ uploadingCover ? 'Uploading...' : 'Upload Cover' }}</span>
@@ -742,7 +747,7 @@ onBeforeUnmount(() => {
                   v-if="editingBook.cover_image_url"
                   type="button"
                   :disabled="uploadingCover"
-                  class="rounded-full border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+                  class="rounded-full border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 whitespace-nowrap disabled:opacity-50 cursor-pointer"
                   @click="handleRemoveCover"
                 >
                   Remove
@@ -770,7 +775,7 @@ onBeforeUnmount(() => {
             />
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button
             type="button"
             class="btn-overtake-outline px-4 py-2 text-xs"
@@ -798,12 +803,12 @@ onBeforeUnmount(() => {
       @close="refModalOpen = false"
     >
       <div class="space-y-5">
-        <div class="inline-flex rounded-full border border-black/10 bg-surface p-1">
+        <div class="inline-flex flex-wrap max-w-full rounded-2xl sm:rounded-full border border-black/10 bg-surface p-1">
           <button
             v-for="tab in (['category', 'author', 'publisher'] as const)"
             :key="tab"
             type="button"
-            class="px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors cursor-pointer"
+            class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold capitalize whitespace-nowrap transition-colors cursor-pointer"
             :class="activeRefTab === tab ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'"
             @click="switchRefTab(tab)"
           >
@@ -819,15 +824,15 @@ onBeforeUnmount(() => {
           <div
             v-for="item in activeRefList"
             :key="item.id"
-            class="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-surface/60"
+            class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-surface/60"
           >
-            <div>
+            <div class="min-w-0">
               <div class="font-semibold text-ink">{{ item.name }}</div>
               <div class="text-ink-muted">
                 {{ item.books_count ?? 0 }} linked book(s)
               </div>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 shrink-0">
               <button type="button" class="font-semibold text-ink hover:underline cursor-pointer" @click="editRefItem(item)">
                 Edit
               </button>
@@ -840,7 +845,7 @@ onBeforeUnmount(() => {
 
         <!-- Create / Edit Form -->
         <form class="space-y-3 border-t border-black/8 pt-4" @submit.prevent="saveReference">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-xs font-bold uppercase text-ink-muted">
               {{ editingRef ? `Editing ${activeRefTab}: ${editingRef.name}` : `Add New ${activeRefTab}` }}
             </h4>
@@ -881,7 +886,7 @@ onBeforeUnmount(() => {
               class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
             />
           </div>
-          <div class="flex justify-end gap-2">
+          <div class="flex flex-wrap justify-end gap-2">
             <button
               type="button"
               class="btn-overtake-outline px-4 py-2 text-xs"

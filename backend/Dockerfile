@@ -32,20 +32,32 @@ RUN apk add --no-cache \
         mbstring \
         intl \
         zip \
+        pcntl \
         opcache
 
-RUN { \
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && { \
         echo 'expose_php=0'; \
+        echo 'display_errors=0'; \
+        echo 'display_startup_errors=0'; \
+        echo 'log_errors=1'; \
+        echo 'error_log=/proc/self/fd/2'; \
+        echo 'upload_max_filesize=5M'; \
+        echo 'post_max_size=10M'; \
+        echo 'memory_limit=256M'; \
+        echo 'max_execution_time=60'; \
         echo 'opcache.enable=1'; \
         echo 'opcache.validate_timestamps=0'; \
         echo 'opcache.memory_consumption=128'; \
+        echo 'opcache.interned_strings_buffer=16'; \
         echo 'opcache.max_accelerated_files=10000'; \
-    } > /usr/local/etc/php/conf.d/opcache.ini
+    } > /usr/local/etc/php/conf.d/99-production.ini
 
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
 
-RUN mkdir -p storage/app/public/book-covers storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+RUN rm -f bootstrap/cache/*.php \
+    && mkdir -p storage/app/public/book-covers storage/app/private storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && php artisan package:discover --ansi \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 

@@ -46,11 +46,21 @@ watch(
 const commonActions = [
   'auth.login',
   'auth.login_failed',
+  'auth.login_blocked_inactive',
+  'auth.login_blocked_pending',
+  'auth.login_blocked_unverified',
   'auth.logout',
   'auth.password_updated',
   'auth.password_reset_requested',
   'auth.password_reset_completed',
   'auth.email_verified',
+  'auth.verification_resent',
+  'auth.verification_resent_by_admin',
+  'auth.verification_resent_by_staff',
+  'auth.profile_updated',
+  'auth.preferences_updated',
+  'auth.session_revoked',
+  'auth.sessions_revoked',
   'user.created',
   'user.updated',
   'role.created',
@@ -69,6 +79,7 @@ const commonActions = [
   'book.archived',
   'book.restored',
   'book.cover_updated',
+  'book.cover_removed',
   'book_copy.registered',
   'book_copy.updated',
   'member.registered',
@@ -81,6 +92,7 @@ const commonActions = [
   'borrowing.renewed',
   'reservation.placed',
   'reservation.cancelled',
+  'reservation.expired',
   'fine.assessed',
   'fine.payment_recorded',
   'fine.waived',
@@ -93,6 +105,8 @@ const commonActions = [
   'purchase_request.received',
   'purchase_request.rejected',
   'system_settings.updated',
+  'system_settings.reset_defaults',
+  'system_settings.test_email_sent',
   'report.exported',
 ];
 
@@ -161,14 +175,14 @@ onBeforeUnmount(() => {
         @click="loadLogs(filters.page)"
       >
         <LoadingSpinner v-if="loading" size="xs" />
-        <AppIcon v-else name="refresh" class="w-3.5 h-3.5" />
+        <AppIcon v-else name="refresh" size-class="w-3.5 h-3.5" />
         {{ loading ? 'Refreshing...' : 'Refresh Logs' }}
       </button>
     </div>
 
     <!-- Filter Bar -->
     <div class="card-editorial p-4 flex flex-wrap items-end gap-3">
-      <div class="flex-1 min-w-50">
+      <div class="w-full sm:w-auto sm:flex-1 sm:min-w-50">
         <label for="audit-search-input" class="block text-xs font-semibold text-ink-muted mb-1">Search Actor / Subject</label>
         <input
           id="audit-search-input"
@@ -179,26 +193,26 @@ onBeforeUnmount(() => {
           @keyup.enter="loadLogs(1)"
         />
       </div>
-      <div>
+      <div class="w-full sm:w-auto">
         <span class="block text-xs font-semibold text-ink-muted mb-1">Action</span>
         <CustomSelect
           v-model="filters.action"
           :options="actionOptions"
           searchable
           aria-label="Filter by audit action"
-          min-width="min-w-52.5"
+          min-width="sm:min-w-52.5"
           @change="loadLogs(1)"
         />
       </div>
-      <div>
+      <div class="w-full sm:w-auto">
         <span class="block text-xs font-semibold text-ink-muted mb-1">From Date</span>
-        <CustomDatePicker v-model="filters.from" placeholder="Start date" aria-label="From date" />
+        <CustomDatePicker v-model="filters.from" placeholder="Start date" aria-label="From date" class="w-full sm:w-auto" />
       </div>
-      <div>
+      <div class="w-full sm:w-auto">
         <span class="block text-xs font-semibold text-ink-muted mb-1">To Date</span>
-        <CustomDatePicker v-model="filters.to" placeholder="End date" aria-label="To date" />
+        <CustomDatePicker v-model="filters.to" placeholder="End date" aria-label="To date" class="w-full sm:w-auto" />
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-overtake-dark px-5 py-2 text-xs" @click="loadLogs(1)">
           Filter
         </button>
@@ -210,15 +224,15 @@ onBeforeUnmount(() => {
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-215 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Timestamp</th>
-              <th class="px-4 py-3.5">Actor</th>
-              <th class="px-4 py-3.5">Action</th>
-              <th class="px-4 py-3.5">Subject</th>
-              <th class="px-4 py-3.5">IP Address</th>
-              <th class="px-4 py-3.5 text-right">Details</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Timestamp</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Actor</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Action</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Subject</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">IP Address</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Details</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -248,24 +262,24 @@ onBeforeUnmount(() => {
             </tr>
             <template v-else>
               <tr v-for="log in logs" :key="log.id" class="hover:bg-surface/60 transition-colors">
-                <td class="px-4 py-3 text-xs text-ink-muted">{{ formatDateTime(log.created_at) }}</td>
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">{{ formatDateTime(log.created_at) }}</td>
                 <td class="px-4 py-3 font-medium text-ink">
                   {{ log.actor?.name || 'System / Guest' }}
                   <div class="text-xs text-ink-muted">{{ log.actor?.email || '' }}</div>
                 </td>
                 <td class="px-4 py-3">
-                  <span class="font-mono text-xs font-semibold rounded-full bg-surface border border-black/[0.07] px-2.5 py-1 text-ink">
+                  <span class="inline-block whitespace-nowrap font-mono text-xs font-semibold rounded-full bg-surface border border-black/[0.07] px-2.5 py-1 text-ink">
                     {{ log.action }}
                   </span>
                 </td>
-                <td class="px-4 py-3 text-xs font-mono text-ink-muted">
+                <td class="px-4 py-3 text-xs font-mono text-ink-muted whitespace-nowrap">
                   {{ log.subject_type?.split('\\').pop() }} #{{ log.subject_id || '—' }}
                 </td>
-                <td class="px-4 py-3 text-xs font-mono text-ink-muted">{{ log.ip_address || '127.0.0.1' }}</td>
-                <td class="px-4 py-3 text-right">
+                <td class="px-4 py-3 text-xs font-mono text-ink-muted whitespace-nowrap">{{ log.ip_address || '127.0.0.1' }}</td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
                   <button
                     type="button"
-                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink whitespace-nowrap transition-colors cursor-pointer"
                     @click="inspectedLog = log"
                   >
                     Inspect Diff
@@ -306,13 +320,13 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
+          <div class="min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1.5">Before State</div>
-            <pre class="rounded-2xl bg-forest text-[#f0f0f0] p-4 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.before_data) }}</pre>
+            <pre class="rounded-2xl bg-forest text-[#f0f0f0] p-3 sm:p-4 text-[11px] overflow-x-auto max-h-72 custom-scrollbar">{{ formatJson(inspectedLog.before_data) }}</pre>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider text-teal-dark mb-1.5">After State</div>
-            <pre class="rounded-2xl bg-forest text-lime p-4 text-[11px] overflow-x-auto max-h-72">{{ formatJson(inspectedLog.after_data) }}</pre>
+            <pre class="rounded-2xl bg-forest text-lime p-3 sm:p-4 text-[11px] overflow-x-auto max-h-72 custom-scrollbar">{{ formatJson(inspectedLog.after_data) }}</pre>
           </div>
         </div>
       </div>

@@ -17,23 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $trustedProxiesEnv = trim((string) env('TRUSTED_PROXIES', ''));
-        if ($trustedProxiesEnv !== '') {
-            $proxies = $trustedProxiesEnv === '*'
-                ? '*'
-                : array_values(array_filter(array_map('trim', explode(',', $trustedProxiesEnv))));
-
-            if ($proxies !== []) {
-                $middleware->trustProxies(
-                    at: $proxies,
-                    headers: Request::HEADER_X_FORWARDED_FOR
-                        | Request::HEADER_X_FORWARDED_HOST
-                        | Request::HEADER_X_FORWARDED_PORT
-                        | Request::HEADER_X_FORWARDED_PROTO
-                        | Request::HEADER_X_FORWARDED_PREFIX,
-                );
-            }
-        }
+        // Proxy IP allowlist is loaded via config/trustedproxy.php (config:cache-safe).
+        // Deliberately exclude X-Forwarded-Host and X-Forwarded-Prefix to prevent header spoofing.
+        $middleware->trustProxies(
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         $middleware->append(SecurityHeadersMiddleware::class);
 

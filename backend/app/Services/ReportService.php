@@ -46,6 +46,9 @@ class ReportService
             'catalog.manage',
             'members.view',
             'inventory.view',
+            'fines.view_all',
+            'reservations.view_all',
+            'acquisitions.view',
         ]);
 
         if (! $hasStaffDashboardAccess) {
@@ -70,34 +73,53 @@ class ReportService
             );
         }
 
-        return [
+        $canReports = $user->hasPermission('reports.view');
+        $summary = [
             'role' => $user->role?->slug ?? 'staff',
-            'catalog' => [
+        ];
+
+        if ($canReports || $user->hasAnyPermission(['catalog.manage', 'catalog.archive'])) {
+            $summary['catalog'] = [
                 'total_titles' => Book::query()->active()->count(),
                 'archived_titles' => Book::query()->whereNotNull('archived_at')->count(),
-            ],
-            'inventory' => [
+            ];
+        }
+
+        if ($canReports || $user->hasPermission('inventory.view')) {
+            $summary['inventory'] = [
                 'total_copies' => BookCopy::count(),
                 'available_copies' => BookCopy::where('status', CopyStatus::Available)->count(),
                 'borrowed_copies' => BookCopy::where('status', CopyStatus::Borrowed)->count(),
                 'reserved_hold_copies' => BookCopy::where('status', CopyStatus::ReservedHold)->count(),
                 'maintenance_copies' => BookCopy::where('status', CopyStatus::Maintenance)->count(),
                 'lost_copies' => BookCopy::where('status', CopyStatus::Lost)->count(),
-            ],
-            'members' => [
+            ];
+        }
+
+        if ($canReports || $user->hasPermission('members.view')) {
+            $summary['members'] = [
                 'total_members' => Member::count(),
                 'active_members' => Member::where('membership_status', MembershipStatus::Active)->count(),
                 'pending_members' => Member::where('membership_status', MembershipStatus::Pending)->count(),
-            ],
-            'acquisitions' => [
+            ];
+        }
+
+        if ($canReports || $user->hasAnyPermission(['acquisitions.view', 'acquisitions.manage'])) {
+            $summary['acquisitions'] = [
                 'pending_requests' => PurchaseRequest::where('status', PurchaseRequestStatus::Pending)->count(),
-            ],
-            'circulation' => [
+            ];
+        }
+
+        if ($canReports || $user->hasAnyPermission(['circulation.view_all', 'reservations.view_all'])) {
+            $summary['circulation'] = [
                 'active_loans' => Borrowing::where('status', BorrowingStatus::Active)->count(),
                 'overdue_loans' => Borrowing::where('status', BorrowingStatus::Overdue)->count(),
                 'active_reservations' => Reservation::active()->count(),
-            ],
-            'finance' => [
+            ];
+        }
+
+        if ($canReports || $user->hasPermission('fines.view_all')) {
+            $summary['finance'] = [
                 'outstanding_fines_amount' => $this->sumOutstandingFines(),
                 'total_collected_payments' => number_format(
                     (float) Payment::where('status', PaymentStatus::Completed)->sum('amount'),
@@ -105,8 +127,10 @@ class ReportService
                     '.',
                     ''
                 ),
-            ],
-        ];
+            ];
+        }
+
+        return $summary;
     }
 
     /**
@@ -251,12 +275,7 @@ class ReportService
             ''
         );
 
-        $waivedTotal = number_format(
-            (float) Fine::where('status', FineStatus::Waived)->sum('amount'),
-            2,
-            '.',
-            ''
-        );
+        $waivedTotal = $this->sumWaivedFines();
 
         return [
             'monthly_trends' => array_values($monthKeys),
@@ -298,6 +317,31 @@ class ReportService
         $remaining = bcsub($totalAssessed, $totalPaid, 2);
 
         return bccomp($remaining, '0.00', 2) < 0 ? '0.00' : $remaining;
+    }
+
+    private function sumWaivedFines(): string
+    {
+        $totalAssessed = number_format(
+            (float) (Fine::query()->where('status', FineStatus::Waived)->sum('amount') ?? 0),
+            2,
+            '.',
+            ''
+        );
+
+        $totalPaidOnWaived = number_format(
+            (float) (Payment::query()
+                ->join('fines', 'payments.fine_id', '=', 'fines.id')
+                ->where('payments.status', PaymentStatus::Completed)
+                ->where('fines.status', FineStatus::Waived)
+                ->sum('payments.amount') ?? 0),
+            2,
+            '.',
+            ''
+        );
+
+        $netWaived = bcsub($totalAssessed, $totalPaidOnWaived, 2);
+
+        return bccomp($netWaived, '0.00', 2) < 0 ? '0.00' : $netWaived;
     }
 
     /**
@@ -354,7 +398,7 @@ class ReportService
     /**
      * @return list<string>
      */
-    public function csvRow(string $type, Borrowing|Fine|BookCopy $record): array
+    public function csvRow(string $type, Borrowing|Fine|BookCopy $record, bool $sanitizeForSpreadsheet = true): array
     {
         $raw = match ($type) {
             'overdue' => $record instanceof Borrowing ? [
@@ -402,15 +446,23 @@ class ReportService
             ] : [],
         };
 
-        return array_map($this->sanitizeCsvCell(...), $raw);
+        return $sanitizeForSpreadsheet
+            ? array_map($this->sanitizeCsvCell(...), $raw)
+            : $raw;
     }
 
     /**
-     * Neutralize spreadsheet formula injection characters (=, +, -, @, tab, CR).
+     * Neutralize spreadsheet formula injection characters (=, +, -, @, tab, CR, LF, or leading whitespace before them).
      */
     public function sanitizeCsvCell(string $value): string
     {
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        if (
+            $value !== ''
+            && (
+                in_array($value[0], ['=', '+', '-', '@', "\t", "\r", "\n"], true)
+                || preg_match('/^[\s\x00]+[=+\-@]/u', $value) === 1
+            )
+        ) {
             return "'".$value;
         }
 

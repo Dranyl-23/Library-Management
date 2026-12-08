@@ -222,7 +222,7 @@ onBeforeUnmount(() => {
               </div>
               <RouterLink
                 to="/policies"
-                class="rounded-full bg-white/18 hover:bg-white/28 backdrop-blur-md border border-white/25 px-4 py-1.5 text-xs font-semibold text-white transition-colors"
+                class="rounded-full bg-white/18 hover:bg-white/28 backdrop-blur-md border border-white/25 px-4 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0"
               >
                 <WavyText text="Hours & Rules →" />
               </RouterLink>
@@ -322,10 +322,10 @@ onBeforeUnmount(() => {
           class="group rounded-[22px] bg-surface hover:bg-ink border border-black/6 p-6 transition-all duration-300 flex flex-col justify-between min-h-37.5"
         >
           <div class="flex items-start justify-between gap-3">
-            <span class="rounded-full bg-white group-hover:bg-lime text-ink px-3 py-1 text-[11px] font-bold transition-colors">
+            <span class="rounded-full bg-white group-hover:bg-lime text-ink px-3 py-1 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0">
               {{ cat.active_books_count ?? cat.books_count ?? 0 }} titles
             </span>
-            <span class="w-8 h-8 rounded-full bg-white/80 group-hover:bg-white/15 text-ink group-hover:text-lime inline-flex items-center justify-center text-xs font-bold transition-colors">
+            <span class="w-8 h-8 rounded-full bg-white/80 group-hover:bg-white/15 text-ink group-hover:text-lime inline-flex items-center justify-center text-xs font-bold transition-colors shrink-0">
               &#8599;
             </span>
           </div>
@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
         </RouterLink>
       </div>
 
-      <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
+      <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" aria-hidden="true">
         <div
           v-for="n in 6"
           :key="`book-sk-${n}`"
@@ -381,7 +381,7 @@ onBeforeUnmount(() => {
           description="Check back soon as librarians publish new books to the public collection."
         />
       </div>
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         <RouterLink
           v-for="book in newArrivals"
           :key="book.id"
@@ -409,14 +409,14 @@ onBeforeUnmount(() => {
                 {{ (book.authors || []).map((a) => a.name).join(', ') || 'Unknown Author' }}
               </p>
             </div>
-            <div class="mt-3 flex items-center justify-between text-xs">
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span
-                class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0"
                 :class="(book.available_copies_count ?? 0) > 0 ? 'bg-lime/40 text-ink' : 'bg-lilac/50 text-ink'"
               >
                 {{ book.available_copies_count ?? 0 }} / {{ book.total_copies_count ?? 0 }} available
               </span>
-              <span class="text-ink-muted font-medium">{{ book.publication_year || '' }}</span>
+              <span class="text-ink-muted font-medium whitespace-nowrap shrink-0">{{ book.publication_year || '' }}</span>
             </div>
           </div>
         </RouterLink>
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
 
     <!-- Signature Dark Charcoal Editorial Policy Band (#0b0b0c, 30px radius) -->
     <section class="px-3 sm:px-4 lg:px-5 pb-6">
-      <div class="w-full rounded-[30px] bg-ink bg-editorial-grid-dark text-white px-6 sm:px-12 py-12 sm:py-16">
+      <div class="w-full rounded-[30px] bg-ink bg-editorial-grid-dark text-white px-5 sm:px-12 py-10 sm:py-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-6 space-y-4">
             <div class="eyebrow-pill-dark">
@@ -448,7 +448,7 @@ onBeforeUnmount(() => {
                 <WavyText text="Open My Portal →" />
               </RouterLink>
               <RouterLink
-                v-else
+                v-else-if="settingsStore.allowPublicRegistration"
                 to="/register"
                 class="btn-overtake-lime px-5 py-2.5 text-xs"
               >
@@ -456,38 +456,38 @@ onBeforeUnmount(() => {
               </RouterLink>
               <RouterLink
                 to="/policies"
-                class="rounded-full border border-white/20 hover:bg-white/10 px-5 py-2.5 text-xs font-semibold text-white transition-colors"
+                class="rounded-full border border-white/20 hover:bg-white/10 px-5 py-2.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0"
               >
                 <WavyText text="Read Full Policies" />
               </RouterLink>
             </div>
           </div>
 
-          <div class="lg:col-span-6 grid grid-cols-2 gap-3.5">
-            <div class="rounded-[22px] bg-charcoal border border-white/10 p-5">
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="rounded-[22px] bg-charcoal border border-white/10 p-4 sm:p-5">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Max Active Loans</div>
-              <div class="font-display text-4xl font-semibold text-lime mt-2">
+              <div class="font-display text-3xl sm:text-4xl font-semibold text-lime mt-2">
                 {{ settingsStore.policies?.max_active_loans ?? 3 }}
               </div>
               <div class="text-xs text-[#b7bcbc] mt-1">Concurrent titles per member</div>
             </div>
-            <div class="rounded-[22px] bg-charcoal border border-white/10 p-5">
+            <div class="rounded-[22px] bg-charcoal border border-white/10 p-4 sm:p-5">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Loan Period</div>
-              <div class="font-display text-4xl font-semibold text-white mt-2">
+              <div class="font-display text-3xl sm:text-4xl font-semibold text-white mt-2">
                 {{ settingsStore.policies?.loan_duration_days ?? 7 }}d
               </div>
               <div class="text-xs text-[#b7bcbc] mt-1">Up to {{ settingsStore.policies?.max_renewals ?? 1 }} renewal(s)</div>
             </div>
-            <div class="rounded-[22px] bg-charcoal border border-white/10 p-5">
+            <div class="rounded-[22px] bg-charcoal border border-white/10 p-4 sm:p-5">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Daily Fine Rate</div>
               <div class="font-display text-3xl sm:text-4xl font-semibold text-lilac mt-2">
                 {{ formatCurrency(settingsStore.policies?.daily_fine_rate ?? 10) }}
               </div>
               <div class="text-xs text-[#b7bcbc] mt-1">Per overdue day</div>
             </div>
-            <div class="rounded-[22px] bg-charcoal border border-white/10 p-5">
+            <div class="rounded-[22px] bg-charcoal border border-white/10 p-4 sm:p-5">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Hold Window</div>
-              <div class="font-display text-4xl font-semibold text-lime mt-2">
+              <div class="font-display text-3xl sm:text-4xl font-semibold text-lime mt-2">
                 {{ settingsStore.policies?.reservation_hold_hours ?? 48 }}h
               </div>
               <div class="text-xs text-[#b7bcbc] mt-1">Pickup hold reservation time</div>

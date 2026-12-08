@@ -92,12 +92,16 @@ class PublicRegistrationController extends Controller
     public function resendVerification(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email', 'max:255'],
         ]);
 
         $user = User::query()->where('email', strtolower(trim($validated['email'])))->first();
 
-        if ($user && $user->email_verified_at === null) {
+        if (
+            $user
+            && $user->email_verified_at === null
+            && in_array($user->status, [UserStatus::Active, UserStatus::Pending], true)
+        ) {
             $context = $user->status === UserStatus::Pending
                 ? VerifyEmailNotification::CONTEXT_REGISTRATION
                 : VerifyEmailNotification::CONTEXT_ACCOUNT_CREATED;

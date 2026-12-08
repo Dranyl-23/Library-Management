@@ -59,9 +59,9 @@ onMounted(verifyFromQuery);
 </script>
 
 <template>
-  <div class="min-h-screen bg-white flex items-center justify-center p-6">
+  <div class="min-h-screen bg-white flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md rounded-[30px] bg-white border border-black/8 shadow-sm overflow-hidden">
-      <div class="bg-forest bg-editorial-grid-dark text-white px-7 py-6 space-y-2">
+      <div class="bg-forest bg-editorial-grid-dark text-white px-5 sm:px-7 py-5 sm:py-6 space-y-2">
         <div class="eyebrow-pill-dark">
           <span class="w-1.5 h-1.5 rounded-full bg-lime" />
           <span>Folio Verification</span>
@@ -69,7 +69,7 @@ onMounted(verifyFromQuery);
         <h1 class="font-display text-2xl font-semibold tracking-tight">Email Verification</h1>
       </div>
 
-      <div class="p-7 space-y-5">
+      <div class="p-5 sm:p-7 space-y-5">
         <div v-if="state === 'verifying'" class="flex flex-col items-center justify-center gap-3 py-8 text-center">
           <LoadingSpinner size-class="w-6 h-6 text-forest" />
           <p class="text-sm font-medium text-ink-muted">Verifying your email address...</p>
@@ -82,7 +82,7 @@ onMounted(verifyFromQuery);
             </strong>
             {{ statusMessage }}
           </div>
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <RouterLink to="/catalog" class="text-xs font-semibold text-ink-muted hover:text-ink hover:underline">
               Browse Public Catalog
             </RouterLink>
@@ -123,7 +123,7 @@ onMounted(verifyFromQuery);
             </button>
           </form>
 
-          <div class="flex items-center justify-between pt-3 border-t border-black/6 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/6 text-xs">
             <RouterLink to="/login" class="font-semibold text-ink hover:underline">&larr; Back to Sign In</RouterLink>
             <RouterLink to="/" class="text-ink-muted hover:text-ink hover:underline">Public Catalog</RouterLink>
           </div>

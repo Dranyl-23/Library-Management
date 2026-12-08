@@ -27,13 +27,13 @@ function onToggle(event: Event) {
 
 <template>
   <label
-    class="inline-flex items-center gap-2 select-none transition-all"
+    class="inline-flex items-center gap-2 max-w-full select-none transition-all"
     :class="[
       disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
       pill
         ? modelValue
-          ? 'rounded-full bg-forest text-white px-3.5 py-1.5 text-xs font-semibold border border-forest'
-          : 'rounded-full bg-surface hover:bg-[#ebebeb] text-ink px-3.5 py-1.5 text-xs font-medium border border-black/8'
+          ? 'rounded-full bg-forest text-white px-3.5 py-1.5 text-xs font-semibold border border-forest whitespace-nowrap shrink-0'
+          : 'rounded-full bg-surface hover:bg-[#ebebeb] text-ink px-3.5 py-1.5 text-xs font-medium border border-black/8 whitespace-nowrap shrink-0'
         : 'text-xs font-medium text-ink',
     ]"
   >

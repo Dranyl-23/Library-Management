@@ -7,6 +7,9 @@ x-backend-env: &backend-env
   FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
   TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16,127.0.0.1}
   LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  APP_MAINTENANCE_DRIVER: ${APP_MAINTENANCE_DRIVER:-cache}
+  APP_MAINTENANCE_STORE: ${APP_MAINTENANCE_STORE:-database}
   DB_CONNECTION: mysql
   DB_HOST: mysql
   DB_PORT: 3306
@@ -16,6 +19,9 @@ x-backend-env: &backend-env
   CACHE_STORE: database
   QUEUE_CONNECTION: database
   SESSION_DRIVER: database
+  SESSION_ENCRYPT: ${SESSION_ENCRYPT:-true}
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+  SESSION_SAME_SITE: ${SESSION_SAME_SITE:-lax}
   SANCTUM_TOKEN_EXPIRATION: ${SANCTUM_TOKEN_EXPIRATION:-480}
   SANCTUM_TOKEN_PREFIX: ${SANCTUM_TOKEN_PREFIX:-lc_}
   PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-sandbox}
@@ -90,7 +96,8 @@ services:
         condition: service_healthy
       backend:
         condition: service_started
-    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--backoff=10,30,60", "--timeout=60", "--memory=256", "--max-time=3600"]
+    stop_grace_period: 75s
     environment:
       <<: *backend-env
     volumes:

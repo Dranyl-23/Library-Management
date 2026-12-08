@@ -14,6 +14,8 @@ declare module 'vue-router' {
         requiresAuth?: boolean;
         guestOnly?: boolean;
         roles?: RoleSlug[];
+        allowCustomStaff?: boolean;
+        permissions?: string[];
         title?: string;
     }
 }
@@ -87,86 +89,86 @@ const routes: RouteRecordRaw[] = [
     {
         path: '/admin',
         component: PortalLayout,
-        meta: { requiresAuth: true, roles: ['admin'] },
+        meta: { requiresAuth: true, roles: ['admin'], allowCustomStaff: true },
         children: [
             { path: '', redirect: '/admin/dashboard' },
             {
                 path: 'dashboard',
                 name: 'admin.dashboard',
                 component: () => import('@/views/admin/AdminDashboardView.vue'),
-                meta: { title: 'Administrator Dashboard' },
+                meta: { title: 'Administrator Dashboard', roles: ['admin'], allowCustomStaff: false },
             },
             {
                 path: 'users',
                 name: 'admin.users',
                 component: () => import('@/views/admin/UsersManagementView.vue'),
-                meta: { title: 'User Management' },
+                meta: { title: 'User Management', permissions: ['users.view'] },
             },
             {
                 path: 'roles',
                 name: 'admin.roles',
                 component: () => import('@/views/admin/RolesPermissionsView.vue'),
-                meta: { title: 'Roles & Permissions' },
+                meta: { title: 'Roles & Permissions', permissions: ['roles.manage'] },
             },
             {
                 path: 'books',
                 name: 'admin.books',
                 component: () => import('@/views/staff/BooksCatalogManageView.vue'),
-                meta: { title: 'Book Catalog Management' },
+                meta: { title: 'Book Catalog Management', permissions: ['catalog.view'] },
             },
             {
                 path: 'inventory',
                 name: 'admin.inventory',
                 component: () => import('@/views/staff/InventoryManagementView.vue'),
-                meta: { title: 'Physical Inventory Management' },
+                meta: { title: 'Physical Inventory Management', permissions: ['inventory.view'] },
             },
             {
                 path: 'members',
                 name: 'admin.members',
                 component: () => import('@/views/staff/MembersManagementView.vue'),
-                meta: { title: 'Member Management' },
+                meta: { title: 'Member Management', permissions: ['members.view'] },
             },
             {
                 path: 'circulation',
                 name: 'admin.circulation',
                 component: () => import('@/views/staff/CirculationManagementView.vue'),
-                meta: { title: 'Borrowing & Returning' },
+                meta: { title: 'Borrowing & Returning', permissions: ['circulation.view_all'] },
             },
             {
                 path: 'reservations',
                 name: 'admin.reservations',
                 component: () => import('@/views/staff/ReservationsManagementView.vue'),
-                meta: { title: 'Reservations Queue' },
+                meta: { title: 'Reservations Queue', permissions: ['reservations.view_all'] },
             },
             {
                 path: 'fines',
                 name: 'admin.fines',
                 component: () => import('@/views/staff/FinesPaymentsView.vue'),
-                meta: { title: 'Fines & Payments' },
+                meta: { title: 'Fines & Payments', permissions: ['fines.view_all'] },
             },
             {
                 path: 'acquisitions',
                 name: 'admin.acquisitions',
                 component: () => import('@/views/staff/AcquisitionsManagementView.vue'),
-                meta: { title: 'Acquisitions & Purchase Requests' },
+                meta: { title: 'Acquisitions & Purchase Requests', permissions: ['acquisitions.view', 'acquisitions.manage'] },
             },
             {
                 path: 'reports',
                 name: 'admin.reports',
                 component: () => import('@/views/staff/ReportsAnalyticsView.vue'),
-                meta: { title: 'Reports & Analytics' },
+                meta: { title: 'Reports & Analytics', permissions: ['reports.view'] },
             },
             {
                 path: 'audit-logs',
                 name: 'admin.audit-logs',
                 component: () => import('@/views/admin/AuditLogsView.vue'),
-                meta: { title: 'Audit Logs' },
+                meta: { title: 'Audit Logs', permissions: ['audit_logs.view'] },
             },
             {
                 path: 'settings',
                 name: 'admin.settings',
                 component: () => import('@/views/admin/SystemSettingsView.vue'),
-                meta: { title: 'System Settings' },
+                meta: { title: 'System Settings', permissions: ['settings.manage'] },
             },
             {
                 path: 'notifications',
@@ -183,11 +185,11 @@ const routes: RouteRecordRaw[] = [
         ],
     },
 
-    // Librarian Portal Routes
+    // Librarian & Custom Staff Portal Routes
     {
         path: '/librarian',
         component: PortalLayout,
-        meta: { requiresAuth: true, roles: ['librarian', 'admin'] },
+        meta: { requiresAuth: true, roles: ['librarian', 'admin'], allowCustomStaff: true },
         children: [
             { path: '', redirect: '/librarian/dashboard' },
             {
@@ -200,49 +202,49 @@ const routes: RouteRecordRaw[] = [
                 path: 'catalog',
                 name: 'librarian.catalog',
                 component: () => import('@/views/staff/BooksCatalogManageView.vue'),
-                meta: { title: 'Book Catalog' },
+                meta: { title: 'Book Catalog', permissions: ['catalog.view'] },
             },
             {
                 path: 'members',
                 name: 'librarian.members',
                 component: () => import('@/views/staff/MembersManagementView.vue'),
-                meta: { title: 'Member Registration' },
+                meta: { title: 'Member Registration', permissions: ['members.view'] },
             },
             {
                 path: 'circulation',
                 name: 'librarian.circulation',
                 component: () => import('@/views/staff/CirculationManagementView.vue'),
-                meta: { title: 'Book Borrowing & Returning' },
+                meta: { title: 'Book Borrowing & Returning', permissions: ['circulation.view_all'] },
             },
             {
                 path: 'reservations',
                 name: 'librarian.reservations',
                 component: () => import('@/views/staff/ReservationsManagementView.vue'),
-                meta: { title: 'Reservations Queue' },
+                meta: { title: 'Reservations Queue', permissions: ['reservations.view_all'] },
             },
             {
                 path: 'fines',
                 name: 'librarian.fines',
                 component: () => import('@/views/staff/FinesPaymentsView.vue'),
-                meta: { title: 'Fines & Payments' },
+                meta: { title: 'Fines & Payments', permissions: ['fines.view_all'] },
             },
             {
                 path: 'inventory',
                 name: 'librarian.inventory',
                 component: () => import('@/views/staff/InventoryManagementView.vue'),
-                meta: { title: 'Physical Inventory' },
+                meta: { title: 'Physical Inventory', permissions: ['inventory.view'] },
             },
             {
                 path: 'acquisitions',
                 name: 'librarian.acquisitions',
                 component: () => import('@/views/staff/AcquisitionsManagementView.vue'),
-                meta: { title: 'Acquisitions & Purchase Requests' },
+                meta: { title: 'Acquisitions & Purchase Requests', permissions: ['acquisitions.view', 'acquisitions.manage'] },
             },
             {
                 path: 'reports',
                 name: 'librarian.reports',
                 component: () => import('@/views/staff/ReportsAnalyticsView.vue'),
-                meta: { title: 'Operational Reports' },
+                meta: { title: 'Operational Reports', permissions: ['reports.view'] },
             },
             {
                 path: 'notifications',
@@ -358,12 +360,34 @@ router.beforeEach(async (to, from) => {
     }
 
     if (to.meta?.guestOnly && authStore.isAuthenticated) {
-        return { path: authStore.portalHomeRoute };
+        const home = authStore.portalHomeRoute;
+        return home === to.path ? true : { path: home };
     }
 
     const allowedRoles = to.matched.flatMap((record) => record.meta?.roles || []);
-    if (allowedRoles.length > 0 && (!authStore.roleSlug || !allowedRoles.includes(authStore.roleSlug))) {
-        return { path: authStore.portalHomeRoute };
+    const requiredPermissions = to.matched.flatMap((record) => record.meta?.permissions || []);
+    const allowsCustomStaff =
+        to.matched.some((record) => record.meta?.allowCustomStaff === true) &&
+        !to.matched.some((record) => record.meta?.allowCustomStaff === false);
+
+    if (allowedRoles.length > 0) {
+        const hasExplicitRole = Boolean(authStore.roleSlug && allowedRoles.includes(authStore.roleSlug));
+        const hasStaffAccess =
+            allowsCustomStaff &&
+            authStore.isStaff &&
+            (requiredPermissions.length === 0
+                ? allowedRoles.includes('librarian')
+                : authStore.hasAnyPermission(requiredPermissions));
+
+        if (!hasExplicitRole && !hasStaffAccess) {
+            const home = authStore.portalHomeRoute;
+            return home === to.path ? { path: '/' } : { path: home };
+        }
+    }
+
+    if (requiredPermissions.length > 0 && !authStore.hasAnyPermission(requiredPermissions)) {
+        const home = authStore.portalHomeRoute;
+        return home === to.path ? { path: '/' } : { path: home };
     }
 
     return true;

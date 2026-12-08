@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
@@ -11,6 +12,7 @@ import BookCoverImage from '@/components/ui/BookCoverImage.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
+const authStore = useAuthStore();
 const toastStore = useToastStore();
 const books = ref<any[]>([]);
 const categories = ref<any[]>([]);
@@ -70,6 +72,7 @@ async function loadBooks(page = 1) {
     const [booksRes, catRes, authRes] = await Promise.all([
       libraryApi.getBooks({
         ...filters,
+        sort_dir: filters.sort_by === 'title' ? 'asc' : 'desc',
         available_only: filters.available_only ? 1 : undefined,
       }),
       categories.value.length ? Promise.resolve({ data: categories.value }) : libraryApi.getCategories(),
@@ -144,21 +147,21 @@ onBeforeUnmount(() => {
         type="search"
         aria-label="Search books by title, ISBN, or author"
         placeholder="Search by title, ISBN, or author..."
-        class="flex-1 min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
+        class="w-full sm:w-auto sm:flex-1 sm:min-w-55 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadBooks(1)"
       />
       <CustomSelect
         v-model="filters.category_id"
         :options="categoryOptions"
         aria-label="Filter by category"
-        min-width="min-w-41.25"
+        min-width="sm:min-w-41.25"
         @change="loadBooks(1)"
       />
       <CustomSelect
         v-model="filters.author_id"
         :options="authorOptions"
         aria-label="Filter by author"
-        min-width="min-w-38.75"
+        min-width="sm:min-w-38.75"
         @change="loadBooks(1)"
       />
       <CustomSelect
@@ -187,7 +190,7 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
       <div v-for="n in 8" :key="n" class="card-editorial p-5 space-y-4">
         <div class="flex gap-3.5">
           <div class="w-16 h-22 rounded-xl skeleton-shimmer shrink-0" />
@@ -225,7 +228,7 @@ onBeforeUnmount(() => {
       @action="resetFilters"
     />
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
       <div
         v-for="b in books"
         :key="b.id"
@@ -240,7 +243,7 @@ onBeforeUnmount(() => {
               <div class="flex items-start justify-between gap-2">
                 <span class="text-[11px] font-semibold text-teal-dark truncate">{{ b.category?.name }}</span>
                 <span
-                  class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0"
+                  class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold shrink-0 whitespace-nowrap"
                   :class="b.available_copies_count > 0 ? 'bg-lime/35 text-forest' : 'bg-amber-50 text-amber-800'"
                 >
                   {{ b.available_copies_count ?? 0 }} / {{ b.total_copies_count ?? 0 }}
@@ -255,9 +258,9 @@ onBeforeUnmount(() => {
           <p class="text-xs text-ink-muted mt-3 line-clamp-2 leading-relaxed">{{ b.description || 'No description provided.' }}</p>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-black/6 flex items-center justify-between gap-2">
-          <span class="text-[11px] font-mono text-ink-muted">ISBN: {{ b.isbn || 'N/A' }}</span>
-          <div class="flex items-center gap-2">
+        <div class="mt-4 pt-3 border-t border-black/6 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-ink-muted truncate min-w-0">ISBN: {{ b.isbn || 'N/A' }}</span>
+          <div class="flex items-center gap-2 shrink-0">
             <button
               type="button"
               :disabled="loadingCopiesId === b.id"
@@ -268,6 +271,7 @@ onBeforeUnmount(() => {
               {{ loadingCopiesId === b.id ? 'Loading...' : 'View Copies' }}
             </button>
             <button
+              v-if="authStore.hasPermission('reservations.self')"
               type="button"
               :disabled="reservingBookId === b.id"
               class="btn-overtake-dark inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs disabled:opacity-50"
@@ -305,13 +309,13 @@ onBeforeUnmount(() => {
             <div
               v-for="copy in selectedBook.copies || []"
               :key="copy.id"
-              class="px-3.5 py-2.5 flex items-center justify-between text-xs"
+              class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
             >
-              <div>
+              <div class="min-w-0">
                 <span class="font-mono font-semibold text-ink">{{ copy.accession_number }}</span>
                 <span class="text-ink-muted ml-2">({{ copy.barcode || 'No barcode' }})</span>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 shrink-0">
                 <StatusBadge :status="copy.condition" />
                 <StatusBadge :status="copy.status" />
               </div>
@@ -319,11 +323,12 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="detailModalOpen = false">
             Close
           </button>
           <button
+            v-if="authStore.hasPermission('reservations.self')"
             type="button"
             :disabled="reservingBookId === selectedBook.id"
             class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50"

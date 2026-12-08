@@ -99,7 +99,13 @@ describe('Shared UI Components', () => {
             unread_count: 0,
         });
 
-        const wrapper = mount(NotificationBell);
+        const wrapper = mount(NotificationBell, {
+            global: {
+                stubs: {
+                    Teleport: true,
+                },
+            },
+        });
         await flushPromises();
 
         expect(wrapper.text()).toContain('1');

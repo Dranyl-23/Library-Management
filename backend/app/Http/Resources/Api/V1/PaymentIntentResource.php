@@ -23,7 +23,9 @@ class PaymentIntentResource extends JsonResource
             'currency' => $this->currency,
             'status' => $this->status?->value ?? $this->status,
             'checkout_url' => $this->checkout_url,
-            'simulator_enabled' => $this->driver === 'sandbox' && (bool) config('payments.drivers.sandbox.allow_simulator', true),
+            'simulator_enabled' => $this->driver === 'sandbox'
+                && app()->environment(['local', 'testing'])
+                && (bool) config('payments.drivers.sandbox.allow_simulator', false),
             'payment_id' => $this->payment_id,
             'completed_at' => $this->completed_at?->toIso8601String(),
             'payment' => new PaymentResource($this->whenLoaded('payment')),

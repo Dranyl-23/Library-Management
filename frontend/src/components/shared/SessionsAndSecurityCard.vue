@@ -103,10 +103,10 @@ defineExpose({ reload: loadSecurityData });
 <template>
   <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
     <!-- Active Sessions Card -->
-    <div class="card-editorial p-6 flex flex-col justify-between gap-4">
+    <div class="card-editorial p-4 sm:p-6 flex flex-col justify-between gap-4">
       <div>
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <h3 class="font-display text-lg font-semibold text-ink">Active Sessions &amp; Devices</h3>
             <p class="text-xs text-ink-muted mt-0.5">
               Review devices currently signed in to your Folio account and revoke any unrecognized session.
@@ -115,7 +115,7 @@ defineExpose({ reload: loadSecurityData });
           <button
             v-if="otherSessionsCount > 0"
             type="button"
-            class="rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            class="rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0"
             @click="revokeAllOpen = true"
           >
             Sign Out Other Devices ({{ otherSessionsCount }})
@@ -149,7 +149,7 @@ defineExpose({ reload: loadSecurityData });
           <li
             v-for="session in sessions"
             :key="session.id"
-            class="rounded-2xl border border-black/8 bg-surface/65 px-4 py-3 flex items-center justify-between gap-3"
+            class="rounded-2xl border border-black/8 bg-surface/65 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
           >
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
@@ -158,7 +158,7 @@ defineExpose({ reload: loadSecurityData });
                 </span>
                 <span
                   v-if="session.is_current"
-                  class="rounded-full bg-lime/50 text-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                  class="rounded-full bg-lime/50 text-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
                 >
                   Current Session
                 </span>
@@ -174,7 +174,7 @@ defineExpose({ reload: loadSecurityData });
               v-if="!session.is_current"
               type="button"
               :disabled="revokingId === session.id"
-              class="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+              class="self-start sm:self-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
               @click="handleRevokeSession(session)"
             >
               <LoadingSpinner v-if="revokingId === session.id" size="xs" />
@@ -186,9 +186,9 @@ defineExpose({ reload: loadSecurityData });
     </div>
 
     <!-- Recent Security Activity Card -->
-    <div class="card-editorial p-6">
+    <div class="card-editorial p-4 sm:p-6">
       <div class="flex items-start justify-between gap-3">
-        <div>
+        <div class="min-w-0">
           <h3 class="font-display text-lg font-semibold text-ink">Recent Security Activity</h3>
           <p class="text-xs text-ink-muted mt-0.5">
             Latest sign-ins, password updates, and session changes recorded for your account.
@@ -196,7 +196,7 @@ defineExpose({ reload: loadSecurityData });
         </div>
         <button
           type="button"
-          class="rounded-full border border-black/10 bg-surface hover:bg-surface-strong px-3 py-1 text-[11px] font-semibold text-ink transition-colors cursor-pointer"
+          class="shrink-0 whitespace-nowrap rounded-full border border-black/10 bg-surface hover:bg-surface-strong px-3 py-1 text-[11px] font-semibold text-ink transition-colors cursor-pointer"
           @click="loadSecurityData"
         >
           Refresh
@@ -219,7 +219,7 @@ defineExpose({ reload: loadSecurityData });
         <li
           v-for="item in activity"
           :key="item.id"
-          class="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
+          class="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-3"
         >
           <div class="flex items-start gap-2.5 min-w-0">
             <span

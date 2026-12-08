@@ -263,7 +263,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative inline-block" :class="minWidth || 'w-full sm:w-auto'">
+  <div
+    class="relative inline-block"
+    :class="minWidth ? (/\bw-/.test(minWidth) ? minWidth : `w-full sm:w-auto ${minWidth}`) : 'w-full sm:w-auto'"
+  >
     <button
       :id="id"
       ref="triggerRef"

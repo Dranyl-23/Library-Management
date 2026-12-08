@@ -98,13 +98,13 @@ onMounted(() => loadRequests(1));
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-150 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Suggested Title</th>
-              <th class="px-4 py-3.5">Submitted</th>
-              <th class="px-4 py-3.5">Library Notes</th>
-              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Suggested Title</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Submitted</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Library Notes</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -139,7 +139,7 @@ onMounted(() => loadRequests(1));
                     <span v-if="req.isbn"> &middot; ISBN: {{ req.isbn }}</span>
                   </div>
                 </td>
-                <td class="px-4 py-3 text-xs text-ink-muted">{{ formatDate(req.created_at) }}</td>
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">{{ formatDate(req.created_at) }}</td>
                 <td class="px-4 py-3 text-xs text-ink-muted">{{ req.review_notes || 'Pending librarian review' }}</td>
                 <td class="px-4 py-3"><StatusBadge :status="req.status" /></td>
               </tr>
@@ -178,7 +178,7 @@ onMounted(() => loadRequests(1));
           <label for="pr-justification" class="block text-xs font-semibold text-ink mb-1">Why should the library acquire this book?</label>
           <textarea id="pr-justification" v-model="form.justification" rows="3" class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="modalOpen = false">
             Cancel
           </button>

@@ -138,20 +138,28 @@ class OnlinePaymentService
         }
 
         return DB::transaction(function () use ($driverName, $parsed): PaymentIntent {
-            $intent = PaymentIntent::query()
-                ->with(['fine.member.user', 'initiatedByUser'])
+            $intentLookup = PaymentIntent::query()
+                ->select(['id', 'fine_id'])
                 ->where('driver', $driverName)
                 ->where('external_reference', $parsed['external_reference'])
-                ->lockForUpdate()
                 ->first();
 
-            if (! $intent) {
+            if (! $intentLookup) {
                 throw new DomainException(
                     message: 'Payment intent not found for webhook reference.',
                     errorCode: 'PAYMENT_INTENT_NOT_FOUND',
                     statusCode: 404,
                 );
             }
+
+            // Acquire Fine lock before PaymentIntent lock to match initiateCheckout() lock order and avoid deadlocks
+            Fine::query()->whereKey($intentLookup->fine_id)->lockForUpdate()->first();
+
+            $intent = PaymentIntent::query()
+                ->with(['fine.member.user', 'initiatedByUser'])
+                ->whereKey($intentLookup->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             // Idempotency: already finalized intents are returned cleanly without duplicate charges
             if ($intent->status === PaymentIntentStatus::Completed) {
@@ -167,7 +175,19 @@ class OnlinePaymentService
                 );
             }
 
-            if ($parsed['status'] !== 'succeeded' && $parsed['event'] !== 'payment.succeeded') {
+            $isSucceeded = $parsed['event'] === 'payment.succeeded' && $parsed['status'] === 'succeeded';
+            $isIntermediatePending = in_array($parsed['status'], ['pending', 'processing'], true)
+                && $parsed['event'] !== 'payment.failed';
+
+            if ($isIntermediatePending) {
+                $intent->update([
+                    'metadata' => array_merge($intent->metadata ?? [], ['webhook_event' => $parsed]),
+                ]);
+
+                return $intent->load(['fine.payments', 'payment']);
+            }
+
+            if (! $isSucceeded) {
                 $intent->update([
                     'status' => PaymentIntentStatus::Failed,
                     'metadata' => array_merge($intent->metadata ?? [], ['webhook_event' => $parsed]),

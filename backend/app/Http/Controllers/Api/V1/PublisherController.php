@@ -79,6 +79,13 @@ class PublisherController extends Controller
 
     public function destroy(Request $request, Publisher $publisher): JsonResponse
     {
+        if ($publisher->books()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete publisher because it is linked to existing books.',
+                'error_code' => 'PUBLISHER_IN_USE',
+            ], 409);
+        }
+
         $before = $publisher->toArray();
         $publisherId = $publisher->id;
         $publisher->delete();

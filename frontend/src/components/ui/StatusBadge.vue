@@ -60,7 +60,7 @@ const badgeConfig = computed(() => {
 
 <template>
   <span
-    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset whitespace-nowrap"
+    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset whitespace-nowrap shrink-0"
     :class="badgeConfig.classes"
   >
     {{ badgeConfig.label }}

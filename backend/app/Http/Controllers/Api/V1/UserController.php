@@ -83,9 +83,12 @@ class UserController extends Controller
                     'last_name' => $lastName,
                     'contact_number' => 'N/A',
                     'address' => 'Not provided yet',
-                    'membership_status' => $user->status === UserStatus::Active
-                        ? MembershipStatus::Active
-                        : ($user->status === UserStatus::Suspended ? MembershipStatus::Suspended : MembershipStatus::Inactive),
+                    'membership_status' => match ($user->status) {
+                        UserStatus::Active => MembershipStatus::Active,
+                        UserStatus::Pending => MembershipStatus::Pending,
+                        UserStatus::Suspended => MembershipStatus::Suspended,
+                        default => MembershipStatus::Inactive,
+                    },
                     'registered_at' => now(),
                 ]);
             }
@@ -148,6 +151,7 @@ class UserController extends Controller
                 $otherActiveAdmins = User::query()
                     ->where('role_id', $adminRoleId)
                     ->where('status', UserStatus::Active)
+                    ->whereNotNull('email_verified_at')
                     ->whereKeyNot($lockedUser->id)
                     ->lockForUpdate()
                     ->count();

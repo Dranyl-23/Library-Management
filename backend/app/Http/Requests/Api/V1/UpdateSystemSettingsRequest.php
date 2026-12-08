@@ -77,7 +77,7 @@ class UpdateSystemSettingsRequest extends FormRequest
 
                     if (isset($intRanges[$key])) {
                         [$min, $max] = $intRanges[$key];
-                        if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < $min || (int) $value > $max) {
+                        if (is_bool($value) || filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < $min || (int) $value > $max) {
                             $validator->errors()->add(
                                 "settings.{$index}.value",
                                 "The {$key} setting must be an integer between {$min} and {$max}."
@@ -85,7 +85,7 @@ class UpdateSystemSettingsRequest extends FormRequest
                         }
                     } elseif (isset($decimalRanges[$key])) {
                         [$min, $max] = $decimalRanges[$key];
-                        if (! is_numeric($value) || (float) $value < $min || (float) $value > $max) {
+                        if (is_bool($value) || ! is_numeric($value) || (float) $value < $min || (float) $value > $max) {
                             $validator->errors()->add(
                                 "settings.{$index}.value",
                                 "The {$key} setting must be a numeric amount between {$min} and {$max}."
@@ -99,7 +99,7 @@ class UpdateSystemSettingsRequest extends FormRequest
                             );
                         }
                     } elseif ($key === 'currency_code') {
-                        if (! is_string($value) || ! preg_match('/^[A-Z]{3}$/', trim($value))) {
+                        if (! is_string($value) || ! preg_match('/^[A-Z]{3}$/', strtoupper(trim($value)))) {
                             $validator->errors()->add(
                                 "settings.{$index}.value",
                                 'The currency_code setting must be a 3-letter uppercase ISO currency code (e.g. PHP, USD).'
@@ -121,6 +121,9 @@ class UpdateSystemSettingsRequest extends FormRequest
                         }
                     } elseif (isset($stringLimits[$key])) {
                         [$minLen, $maxLen] = $stringLimits[$key];
+                        if ($value === null && $minLen === 0) {
+                            continue;
+                        }
                         $trimmed = is_string($value) ? trim($value) : '';
                         if (! is_string($value) || mb_strlen($trimmed) < $minLen || mb_strlen($trimmed) > $maxLen) {
                             $validator->errors()->add(

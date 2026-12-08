@@ -72,9 +72,9 @@ describe('Role Settings & Account Enhancements', () => {
     expect(wrapper.text()).not.toContain('Live Policy Simulator');
     expect(wrapper.text().toLowerCase()).toContain('resend');
 
-    const sendBtn = wrapper.findAll('button').find((b) => b.text().includes('Send Test Email'));
-    expect(sendBtn).toBeTruthy();
-    await sendBtn!.trigger('click');
+    const diagForm = wrapper.findAll('form').find((f) => f.find('#diagnostic-email-input').exists());
+    expect(diagForm).toBeTruthy();
+    await diagForm!.trigger('submit');
     await flushPromises();
     expect(sendTestSpy).toHaveBeenCalledWith({ recipient_email: 'admin@library.local' });
 
@@ -444,7 +444,7 @@ describe('Role Settings & Account Enhancements', () => {
     await flushPromises();
 
     expect(receiptSpy).toHaveBeenCalledWith(901);
-    expect(openSpy).toHaveBeenCalledWith('blob:mock-receipt', '_blank', 'noopener');
+    expect(openSpy).toHaveBeenCalledWith('blob:mock-receipt', '_blank', 'noopener,noreferrer');
     wrapperOn.unmount();
 
     // Case 2: desk_auto_print_receipt = false

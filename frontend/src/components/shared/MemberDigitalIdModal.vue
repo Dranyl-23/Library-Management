@@ -83,13 +83,13 @@ onBeforeUnmount(cleanupPrintClass);
       <!-- Printable Editorial Library Card -->
       <div class="printable-member-card rounded-3xl overflow-hidden border border-black/12 shadow-md bg-white">
         <!-- Deep Forest Top Brand Strip -->
-        <div class="bg-forest text-white px-6 py-5 flex items-center justify-between gap-4 border-b-4 border-lime">
-          <div class="flex items-center gap-3">
+        <div class="bg-forest text-white px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-3 border-b-4 border-lime">
+          <div class="flex items-center gap-3 min-w-0">
             <span class="rounded-xl ring-1 ring-white/15 overflow-hidden shrink-0">
               <BrandMark size-class="w-9 h-9" />
             </span>
-            <div>
-              <div class="font-display text-base font-bold tracking-tight leading-none">
+            <div class="min-w-0">
+              <div class="font-display text-base font-bold tracking-tight leading-none truncate">
                 {{ libraryName || 'Folio Library' }}
               </div>
               <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#b7bcbc] mt-1">
@@ -101,7 +101,7 @@ onBeforeUnmount(cleanupPrintClass);
         </div>
 
         <!-- Member Details -->
-        <div class="p-6 space-y-4">
+        <div class="p-4 sm:p-6 space-y-4">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
               <div class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Cardholder</div>
@@ -115,23 +115,23 @@ onBeforeUnmount(cleanupPrintClass);
             </div>
           </div>
 
-          <dl class="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-black/8">
-            <div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-black/8">
+            <div class="min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Member Number</dt>
-              <dd class="font-mono font-bold text-ink mt-0.5">{{ member.member_number }}</dd>
+              <dd class="font-mono font-bold text-ink mt-0.5 break-all">{{ member.member_number }}</dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Student ID</dt>
-              <dd class="font-mono font-semibold text-ink mt-0.5">{{ member.student_id || '—' }}</dd>
+              <dd class="font-mono font-semibold text-ink mt-0.5 break-all">{{ member.student_id || '—' }}</dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Academic Program</dt>
-              <dd class="font-semibold text-ink mt-0.5">
+              <dd class="font-semibold text-ink mt-0.5 wrap-break-word">
                 {{ member.course || 'General Member' }}
                 <span v-if="member.year_level" class="text-ink-muted">({{ member.year_level }})</span>
               </dd>
             </div>
-            <div>
+            <div class="min-w-0">
               <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Member Since</dt>
               <dd class="font-semibold text-ink mt-0.5">{{ formatDate(member.registered_at) }}</dd>
             </div>
@@ -155,7 +155,7 @@ onBeforeUnmount(cleanupPrintClass);
                 fill="#0b0b0c"
               />
             </svg>
-            <div class="font-mono text-[11px] font-bold tracking-[0.2em] text-ink mt-1">
+            <div class="font-mono text-[11px] font-bold tracking-[0.12em] sm:tracking-[0.2em] text-ink break-all mt-1">
               {{ barcodeValue }}
             </div>
           </div>
@@ -166,7 +166,7 @@ onBeforeUnmount(cleanupPrintClass);
         Present this digital pass at the circulation desk for quick barcode lookup during book checkouts and returns.
       </p>
 
-      <div class="flex justify-end gap-2.5 pt-2 border-t border-black/8">
+      <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-black/8">
         <button type="button" class="btn-overtake-outline px-4 py-2 text-xs" @click="emit('close')">
           Close
         </button>

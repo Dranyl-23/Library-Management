@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Enums\BorrowingStatus;
 use App\Enums\CopyStatus;
+use App\Enums\MembershipStatus;
 use App\Enums\ReservationStatus;
+use App\Enums\UserStatus;
 use App\Exceptions\DomainException;
 use App\Models\Book;
 use App\Models\BookCopy;
@@ -96,13 +98,15 @@ class ReservationService
                 );
             }
 
+            $this->assertWithinUnpaidFineThreshold($lockedMember);
+
             $maxQueuePos = (int) Reservation::query()
                 ->where('book_id', $lockedBook->id)
                 ->where('status', ReservationStatus::Pending)
                 ->lockForUpdate()
                 ->max('queue_position');
 
-            if ($availableCopy) {
+            if ($availableCopy && $maxQueuePos === 0) {
                 $availableCopy->update(['status' => CopyStatus::ReservedHold]);
 
                 $reservation = Reservation::create([
@@ -215,6 +219,18 @@ class ReservationService
                 );
             }
 
+            if (
+                $lockedReservation->status === ReservationStatus::ReadyForPickup
+                && $lockedReservation->expires_at !== null
+                && $lockedReservation->expires_at->isPast()
+            ) {
+                throw new DomainException(
+                    message: 'This reservation pickup hold has expired.',
+                    errorCode: 'RESERVATION_HOLD_EXPIRED',
+                    statusCode: 409,
+                );
+            }
+
             if ($copy !== null && $copy->book_id !== $lockedReservation->book_id) {
                 throw new DomainException(
                     message: 'The selected physical copy does not belong to the reserved book title.',
@@ -251,6 +267,8 @@ class ReservationService
             if ($previouslyHeldCopyId !== null && $previouslyHeldCopyId !== $targetCopy->id) {
                 $this->releaseOrReassignHeldCopy($previouslyHeldCopyId, $lockedReservation->book_id);
             }
+
+            $this->resequenceQueue($lockedReservation->book_id);
 
             return $borrowing;
         });
@@ -290,6 +308,15 @@ class ReservationService
                 }
 
                 $this->resequenceQueue($locked->book_id);
+
+                $this->auditLogService->record(
+                    actor: null,
+                    action: 'reservation.expired',
+                    subjectType: Reservation::class,
+                    subjectId: $locked->id,
+                    after: $locked->fresh()?->toArray(),
+                );
+
                 $count++;
             });
         }
@@ -304,7 +331,7 @@ class ReservationService
         $horizon = $now->copy()->addHours($hours);
 
         $expiringHolds = Reservation::query()
-            ->with(['member.user', 'book'])
+            ->with(['member.user', 'book', 'fulfilledCopy'])
             ->where('status', ReservationStatus::ReadyForPickup)
             ->whereNull('expiry_reminded_at')
             ->whereNotNull('expires_at')
@@ -343,6 +370,10 @@ class ReservationService
         $nextPending = Reservation::query()
             ->where('book_id', $bookId)
             ->where('status', ReservationStatus::Pending)
+            ->whereHas('member', function ($mq): void {
+                $mq->where('membership_status', MembershipStatus::Active)
+                    ->whereHas('user', fn ($uq) => $uq->where('status', UserStatus::Active));
+            })
             ->orderBy('queue_position')
             ->orderBy('reservation_date')
             ->lockForUpdate()
@@ -378,6 +409,26 @@ class ReservationService
                 $item->update(['queue_position' => $pos]);
             }
             $pos++;
+        }
+    }
+
+    private function assertWithinUnpaidFineThreshold(Member $lockedMember): void
+    {
+        $unpaidBalance = '0.00';
+        $unpaidFines = $lockedMember->unpaidFines()->with('payments')->get();
+
+        foreach ($unpaidFines as $fine) {
+            $unpaidBalance = bcadd($unpaidBalance, $fine->remainingBalance(), 2);
+        }
+
+        $threshold = $this->policyService->maxUnpaidFineThreshold();
+
+        if (bccomp($unpaidBalance, $threshold, 2) > 0) {
+            throw new DomainException(
+                message: sprintf('Member has unpaid fines (%s) exceeding the allowed threshold (%s).', $unpaidBalance, $threshold),
+                errorCode: 'UNPAID_FINES_BLOCK',
+                statusCode: 409,
+            );
         }
     }
 }

@@ -160,25 +160,25 @@ onMounted(async () => {
           Search active library titles, inspect edition details, and verify real-time shelf availability.
         </p>
       </div>
-      <div class="inline-flex items-center rounded-full bg-surface border border-black/8 px-4 py-1.5 text-xs font-semibold text-ink">
+      <div class="inline-flex items-center self-start sm:self-auto whitespace-nowrap shrink-0 rounded-full bg-surface border border-black/8 px-4 py-1.5 text-xs font-semibold text-ink">
         Showing {{ books.length }} of {{ meta?.total ?? books.length }} active titles
       </div>
     </div>
 
     <!-- Search & Filter Bar -->
     <form
-      class="rounded-[26px] bg-surface border border-black/[0.07] p-5 space-y-4"
+      class="rounded-[26px] bg-surface border border-black/[0.07] p-4 sm:p-5 space-y-4"
       @submit.prevent="fetchBooks(1)"
     >
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
         <input
           v-model="filters.search"
           type="search"
           placeholder="Search title, ISBN, or author..."
           aria-label="Search books"
-          class="md:col-span-5 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
+          class="sm:col-span-2 lg:col-span-5 rounded-full border border-black/10 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
         />
-        <div class="md:col-span-3">
+        <div class="lg:col-span-3">
           <CustomSelect
             v-model="filters.category_id"
             :options="categoryOptions"
@@ -188,7 +188,7 @@ onMounted(async () => {
             @change="fetchBooks(1)"
           />
         </div>
-        <div class="md:col-span-2">
+        <div class="lg:col-span-2">
           <CustomSelect
             v-model="filters.author_id"
             :options="authorOptions"
@@ -198,7 +198,7 @@ onMounted(async () => {
             @change="fetchBooks(1)"
           />
         </div>
-        <div class="md:col-span-2">
+        <div class="lg:col-span-2">
           <CustomSelect
             v-model="filters.publisher_id"
             :options="publisherOptions"
@@ -211,19 +211,20 @@ onMounted(async () => {
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           <CustomCheckbox
             v-model="filters.available_only"
             label="Available copies only"
             pill
             @change="fetchBooks(1)"
           />
-          <div class="flex items-center gap-2 text-xs">
-            <span class="text-ink-muted font-medium">Sort by:</span>
+          <div class="flex flex-wrap items-center gap-2 text-xs w-full sm:w-auto">
+            <span class="text-ink-muted font-medium whitespace-nowrap shrink-0">Sort by:</span>
             <CustomSelect
               v-model="filters.sort_by"
               :options="sortByOptions"
               variant="pill"
+              min-width="flex-1 sm:flex-none sm:w-auto"
               aria-label="Sort field"
               @change="fetchBooks(1)"
             />
@@ -231,13 +232,14 @@ onMounted(async () => {
               v-model="filters.sort_dir"
               :options="sortDirOptions"
               variant="pill"
+              min-width="flex-1 sm:flex-none sm:w-auto"
               aria-label="Sort direction"
               @change="fetchBooks(1)"
             />
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
           <button
             type="button"
             class="btn-overtake-outline px-4 py-2 text-xs"
@@ -256,7 +258,7 @@ onMounted(async () => {
     </form>
 
     <!-- Results Grid -->
-    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" aria-hidden="true">
+    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4" aria-hidden="true">
       <div
         v-for="n in 8"
         :key="`cat-book-sk-${n}`"
@@ -290,7 +292,7 @@ onMounted(async () => {
         @action="resetFilters"
       />
     </div>
-    <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
       <RouterLink
         v-for="book in books"
         :key="book.id"
@@ -325,14 +327,14 @@ onMounted(async () => {
             </p>
           </div>
 
-          <div class="mt-3 pt-2.5 border-t border-black/6 flex items-center justify-between text-xs">
+          <div class="mt-3 pt-2.5 border-t border-black/6 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span
-              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap shrink-0"
               :class="(book.available_copies_count ?? 0) > 0 ? 'bg-lime/40 text-ink' : 'bg-lilac/50 text-ink'"
             >
               {{ book.available_copies_count ?? 0 }} / {{ book.total_copies_count ?? 0 }} available
             </span>
-            <span class="font-semibold text-ink group-hover:translate-x-0.5 transition-transform">
+            <span class="font-semibold text-ink group-hover:translate-x-0.5 transition-transform whitespace-nowrap shrink-0">
               View &#8599;
             </span>
           </div>

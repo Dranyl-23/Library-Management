@@ -154,6 +154,8 @@ test('self-service password reset prevents user enumeration, resets password, an
         ->assertUnauthorized();
 
     // 4th password-reset request within 1 minute for the same email+IP is rate-limited (429)
+    $this->postJson('/api/v1/auth/forgot-password', ['email' => 'member@library.local'])->assertOk();
+    $this->postJson('/api/v1/auth/forgot-password', ['email' => 'member@library.local'])->assertOk();
     $this->postJson('/api/v1/auth/forgot-password', [
         'email' => 'member@library.local',
     ])->assertTooManyRequests();

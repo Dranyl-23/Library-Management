@@ -33,11 +33,13 @@ const roleFormOptions = computed(() =>
 const statusFilterOptions = [
   { value: '', label: 'All Statuses' },
   { value: 'active', label: 'Active' },
+  { value: 'pending', label: 'Pending' },
   { value: 'inactive', label: 'Inactive' },
   { value: 'suspended', label: 'Suspended' },
 ];
 const statusFormOptions = [
   { value: 'active', label: 'Active' },
+  { value: 'pending', label: 'Pending' },
   { value: 'inactive', label: 'Inactive' },
   { value: 'suspended', label: 'Suspended' },
 ];
@@ -138,14 +140,25 @@ async function saveUser() {
       form.email.trim().toLowerCase() !== (editingUser.value?.email || '').trim().toLowerCase();
     const editingSelf = Boolean(editingUser.value) && editingUser.value.id === authStore.user?.id;
 
+    const passwordChanged = Boolean(payload.password);
+
     if (editingUser.value) {
       await libraryApi.updateUser(editingUser.value.id, payload);
       modalOpen.value = false;
       if (editingSelf && emailChanged) {
-        toastStore.success('Email updated. Please verify your new email address before signing back in.');
         authStore.clearSession();
+        toastStore.success('Email updated. Please verify your new email address before signing back in.');
         router.push({ path: '/login', query: { email_changed: '1' } });
         return;
+      }
+      if (editingSelf && passwordChanged) {
+        authStore.clearSession();
+        toastStore.success('Password updated. Please sign in again with your new password.');
+        router.push({ path: '/login', query: { reset: '1' } });
+        return;
+      }
+      if (editingSelf) {
+        await authStore.refreshProfile();
       }
       toastStore.success(
         emailChanged
@@ -207,21 +220,21 @@ onBeforeUnmount(() => {
         type="search"
         aria-label="Search users by name or email"
         placeholder="Search name or email..."
-        class="flex-1 min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
+        class="w-full sm:w-auto sm:flex-1 sm:min-w-50 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm focus:outline-none"
         @keyup.enter="loadData(1)"
       />
       <CustomSelect
         v-model="filters.role"
         :options="roleFilterOptions"
         aria-label="Filter by role"
-        min-width="min-w-37.5"
+        min-width="sm:min-w-37.5"
         @change="loadData(1)"
       />
       <CustomSelect
         v-model="filters.status"
         :options="statusFilterOptions"
         aria-label="Filter by status"
-        min-width="min-w-37.5"
+        min-width="sm:min-w-37.5"
         @change="loadData(1)"
       />
       <button
@@ -244,14 +257,14 @@ onBeforeUnmount(() => {
     <!-- Table -->
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-180 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Name</th>
-              <th class="px-4 py-3.5">Email</th>
-              <th class="px-4 py-3.5">Role</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Name</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Email</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Role</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -284,7 +297,7 @@ onBeforeUnmount(() => {
                 <td class="px-4 py-3 font-medium text-ink">{{ u.name }}</td>
                 <td class="px-4 py-3 text-ink-muted">
                   <div>{{ u.email }}</div>
-                  <div class="text-[11px] mt-0.5">
+                  <div class="text-[11px] mt-0.5 whitespace-nowrap">
                     <span v-if="u.email_verified_at || u.email_verified" class="text-teal-dark font-semibold">Email verified</span>
                     <span v-else class="text-amber-700 font-semibold">Email unverified</span>
                   </div>
@@ -300,7 +313,7 @@ onBeforeUnmount(() => {
                     v-if="!u.email_verified_at && !u.email_verified"
                     type="button"
                     :disabled="resendingId === u.id"
-                    class="rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    class="rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold whitespace-nowrap disabled:opacity-50 cursor-pointer"
                     @click="handleResendVerification(u)"
                   >
                     <LoadingSpinner v-if="resendingId === u.id" size="xs" />
@@ -308,7 +321,7 @@ onBeforeUnmount(() => {
                   </button>
                   <button
                     type="button"
-                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                    class="rounded-full bg-surface hover:bg-ink hover:text-white px-3 py-1 text-xs font-semibold text-ink whitespace-nowrap transition-colors cursor-pointer"
                     @click="openEdit(u)"
                   >
                     Edit
@@ -405,7 +418,7 @@ onBeforeUnmount(() => {
           </div>
           <p v-if="formErrors.password" class="text-xs text-rose-600 mt-1">{{ formErrors.password[0] }}</p>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <button
             type="button"
             class="btn-overtake-outline px-4 py-2 text-xs"

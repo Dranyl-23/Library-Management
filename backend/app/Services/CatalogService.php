@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CopyCondition;
 use App\Enums\CopyStatus;
 use App\Enums\ReservationStatus;
 use App\Exceptions\DomainException;
@@ -132,7 +133,9 @@ class CatalogService
     public function restoreBook(Book $book, ?User $actor = null): Book
     {
         return DB::transaction(function () use ($book, $actor): Book {
-            if ($book->archived_at === null) {
+            $lockedBook = Book::whereKey($book->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedBook->archived_at === null) {
                 throw new DomainException(
                     message: 'This book title is already active and not archived.',
                     errorCode: 'BOOK_NOT_ARCHIVED',
@@ -140,23 +143,28 @@ class CatalogService
                 );
             }
 
-            $before = $book->toArray();
-            $book->update(['archived_at' => null]);
+            $before = $lockedBook->toArray();
+            $lockedBook->update(['archived_at' => null]);
 
-            $book->copies()
+            $lockedBook->copies()
                 ->where('status', CopyStatus::Archived)
+                ->whereIn('condition', [
+                    CopyCondition::New->value,
+                    CopyCondition::Good->value,
+                    CopyCondition::Fair->value,
+                ])
                 ->update(['status' => CopyStatus::Available]);
 
             $this->auditLogService->record(
                 actor: $actor,
                 action: 'book.restored',
                 subjectType: Book::class,
-                subjectId: $book->id,
+                subjectId: $lockedBook->id,
                 before: $before,
-                after: $book->fresh()?->toArray(),
+                after: $lockedBook->fresh()?->toArray(),
             );
 
-            return $book->load(['category', 'publisher', 'authors'])->loadCount(['copies as total_copies_count', 'availableCopies as available_copies_count']);
+            return $lockedBook->load(['category', 'publisher', 'authors'])->loadCount(['copies as total_copies_count', 'availableCopies as available_copies_count']);
         });
     }
 

@@ -15,6 +15,7 @@ use App\Policies\ReservationPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->environment('production'));
+        Markdown::withSecuredEncoding();
 
         $this->configurePolicies();
         $this->configureRateLimiting();
@@ -57,11 +59,16 @@ class AppServiceProvider extends ServiceProvider
             $ip = (string) $request->ip();
             $perKeyLimit = (int) config('library.rate_limits.login', 5);
 
-            return [
-                Limit::perMinute($perKeyLimit)->by($email.'|'.$ip),
+            $limits = [
+                Limit::perMinute($perKeyLimit)->by('login|'.$email.'|'.$ip),
                 Limit::perMinute(max($perKeyLimit * 4, 20))->by('login-ip|'.$ip),
-                Limit::perMinute(max($perKeyLimit * 2, 10))->by('login-email|'.$email),
             ];
+
+            if ($email !== '') {
+                $limits[] = Limit::perMinute(max($perKeyLimit * 2, 10))->by('login-email|'.$email);
+            }
+
+            return $limits;
         });
 
         RateLimiter::for('password-reset', function (Request $request): array {
@@ -69,11 +76,60 @@ class AppServiceProvider extends ServiceProvider
             $ip = (string) $request->ip();
             $perKeyLimit = (int) config('library.rate_limits.password_reset', 3);
 
-            return [
-                Limit::perMinute($perKeyLimit)->by($email.'|'.$ip),
+            $limits = [
+                Limit::perMinute($perKeyLimit)->by('pwreset|'.$email.'|'.$ip),
                 Limit::perMinute(max($perKeyLimit * 5, 15))->by('pwreset-ip|'.$ip),
-                Limit::perMinute(max($perKeyLimit * 2, 6))->by('pwreset-email|'.$email),
             ];
+
+            if ($email !== '') {
+                $limits[] = Limit::perMinute(max($perKeyLimit * 2, 6))->by('pwreset-email|'.$email);
+            }
+
+            return $limits;
+        });
+
+        RateLimiter::for('password-reset-submit', function (Request $request): array {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $ip = (string) $request->ip();
+
+            $limits = [
+                Limit::perMinute(5)->by('pwreset-submit|'.$email.'|'.$ip),
+                Limit::perMinute(15)->by('pwreset-submit-ip|'.$ip),
+            ];
+
+            if ($email !== '') {
+                $limits[] = Limit::perMinute(10)->by('pwreset-submit-email|'.$email);
+            }
+
+            return $limits;
+        });
+
+        RateLimiter::for('email-resend', function (Request $request): array {
+            $email = Str::lower(trim((string) $request->input('email')));
+            $ip = (string) $request->ip();
+
+            $limits = [
+                Limit::perMinute(3)->by('email-resend|'.$email.'|'.$ip),
+                Limit::perMinute(15)->by('email-resend-ip|'.$ip),
+            ];
+
+            if ($email !== '') {
+                $limits[] = Limit::perMinute(6)->by('email-resend-email|'.$email);
+            }
+
+            return $limits;
+        });
+
+        RateLimiter::for('staff-email', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('staff-email|'.($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('sensitive-auth', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('sensitive-auth|'.($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('receipts', function (Request $request): Limit {
+            return Limit::perMinute(15)->by('receipts|'.($request->user()?->id ?: $request->ip()));
         });
 
         RateLimiter::for('email-verify', function (Request $request): Limit {

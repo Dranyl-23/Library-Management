@@ -140,23 +140,23 @@ export const libraryApi = {
 
     getCategories: (params: Record<string, unknown> = {}) =>
         apiClient.get<{ data: Category[] }>('/categories', { params }).then((r) => r.data),
-    createCategory: (payload: { name: string; description?: string }) =>
+    createCategory: (payload: { name: string; description?: string | null }) =>
         apiClient.post<{ data: Category }>('/categories', payload).then((r) => r.data),
-    updateCategory: (id: number, payload: { name?: string; description?: string }) =>
+    updateCategory: (id: number, payload: { name?: string; description?: string | null }) =>
         apiClient.put<{ data: Category }>(`/categories/${id}`, payload).then((r) => r.data),
     deleteCategory: (id: number) => apiClient.delete(`/categories/${id}`).then((r) => r.data),
 
     getAuthors: (params: Record<string, unknown> = {}) =>
         apiClient.get<{ data: Author[] }>('/authors', { params }).then((r) => r.data),
-    createAuthor: (payload: { name: string; biography?: string }) =>
+    createAuthor: (payload: { name: string; biography?: string | null }) =>
         apiClient.post<{ data: Author }>('/authors', payload).then((r) => r.data),
-    updateAuthor: (id: number, payload: { name?: string; biography?: string }) =>
+    updateAuthor: (id: number, payload: { name?: string; biography?: string | null }) =>
         apiClient.put<{ data: Author }>(`/authors/${id}`, payload).then((r) => r.data),
     deleteAuthor: (id: number) => apiClient.delete(`/authors/${id}`).then((r) => r.data),
 
     getPublishers: (params: Record<string, unknown> = {}) =>
         apiClient.get<{ data: Publisher[] }>('/publishers', { params }).then((r) => r.data),
-    createPublisher: (payload: { name: string; address?: string; contact_number?: string; email?: string }) =>
+    createPublisher: (payload: { name: string; address?: string | null; contact_number?: string | null; email?: string | null }) =>
         apiClient.post<{ data: Publisher }>('/publishers', payload).then((r) => r.data),
     updatePublisher: (id: number, payload: Record<string, unknown>) =>
         apiClient.put<{ data: Publisher }>(`/publishers/${id}`, payload).then((r) => r.data),

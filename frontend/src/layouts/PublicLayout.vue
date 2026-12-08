@@ -66,7 +66,7 @@ onMounted(() => {
         </nav>
 
         <!-- Right Pill CTAs -->
-        <div class="hidden md:flex items-center gap-2.5">
+        <div class="hidden md:flex items-center gap-2.5 shrink-0">
           <template v-if="authStore.isAuthenticated">
             <RouterLink
               :to="authStore.portalHomeRoute"
@@ -78,6 +78,7 @@ onMounted(() => {
           </template>
           <template v-else>
             <RouterLink
+              v-if="settingsStore.allowPublicRegistration"
               to="/register"
               class="btn-overtake-outline px-4 py-2.5 text-xs"
             >
@@ -96,7 +97,7 @@ onMounted(() => {
         <!-- Mobile Menu Toggle -->
         <button
           type="button"
-          class="md:hidden inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3.5 py-2 text-xs font-semibold text-ink cursor-pointer"
+          class="md:hidden shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3.5 py-2 text-xs font-semibold text-ink cursor-pointer"
           :aria-expanded="mobileMenuOpen"
           aria-controls="public-mobile-nav"
           @click="mobileMenuOpen = !mobileMenuOpen"
@@ -143,6 +144,7 @@ onMounted(() => {
             </RouterLink>
             <template v-else>
               <RouterLink
+                v-if="settingsStore.allowPublicRegistration"
                 to="/register"
                 class="btn-overtake-outline py-2.5 text-xs text-center"
                 @click="mobileMenuOpen = false"
@@ -193,9 +195,9 @@ onMounted(() => {
               <span class="wavy-arrow w-8 h-8 rounded-full bg-ink text-lime inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">&#8599;</span>
             </RouterLink>
             <RouterLink
-              v-if="!authStore.isAuthenticated"
+              v-if="!authStore.isAuthenticated && settingsStore.allowPublicRegistration"
               to="/register"
-              class="rounded-full border border-white/20 hover:bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors"
+              class="rounded-full border border-white/20 hover:bg-white/10 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors"
             >
               <WavyText text="Apply for Membership" />
             </RouterLink>
@@ -245,15 +247,20 @@ onMounted(() => {
           <div class="md:col-span-2 space-y-2.5">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Portals</div>
             <ul class="space-y-2">
-              <li>
-                <RouterLink to="/login" class="text-white/80 hover:text-lime">Sign In</RouterLink>
+              <li v-if="authStore.isAuthenticated">
+                <RouterLink :to="authStore.portalHomeRoute" class="text-white/80 hover:text-lime">Go to My Portal</RouterLink>
               </li>
-              <li>
-                <RouterLink to="/register" class="text-white/80 hover:text-lime">Apply Online</RouterLink>
-              </li>
-              <li>
-                <RouterLink to="/forgot-password" class="text-white/80 hover:text-lime">Reset Password</RouterLink>
-              </li>
+              <template v-else>
+                <li>
+                  <RouterLink to="/login" class="text-white/80 hover:text-lime">Sign In</RouterLink>
+                </li>
+                <li v-if="settingsStore.allowPublicRegistration">
+                  <RouterLink to="/register" class="text-white/80 hover:text-lime">Apply Online</RouterLink>
+                </li>
+                <li>
+                  <RouterLink to="/forgot-password" class="text-white/80 hover:text-lime">Reset Password</RouterLink>
+                </li>
+              </template>
             </ul>
           </div>
 
@@ -261,7 +268,8 @@ onMounted(() => {
             <div class="text-[11px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Circulation Desk</div>
             <p class="text-white/85 leading-relaxed">{{ settingsStore.libraryInfo?.opening_hours || 'Mon–Fri: 8:00 AM – 7:00 PM' }}</p>
             <p class="text-[#b7bcbc]">{{ settingsStore.libraryInfo?.address || 'Main Academic Library Building' }}</p>
-            <p class="text-lime font-medium pt-1">{{ settingsStore.libraryInfo?.contact_email || 'circulation@library.local' }}</p>
+            <p v-if="settingsStore.libraryInfo?.contact_phone" class="text-[#b7bcbc]">{{ settingsStore.libraryInfo.contact_phone }}</p>
+            <p class="text-lime font-medium pt-1 break-all">{{ settingsStore.libraryInfo?.contact_email || 'circulation@library.local' }}</p>
           </div>
         </div>
 

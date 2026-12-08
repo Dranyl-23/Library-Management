@@ -40,17 +40,51 @@ apiClient.interceptors.request.use((config) => {
     return config;
 });
 
+const ACCOUNT_LOCKOUT_CODES = new Set([
+    'ACCOUNT_INACTIVE',
+    'EMAIL_UNVERIFIED',
+    'MEMBERSHIP_EXPIRED',
+    'MEMBERSHIP_INACTIVE',
+]);
+
 apiClient.interceptors.response.use(
     (response) => response,
-    (error: AxiosError<{ message?: string; error_code?: string; errors?: Record<string, string[]> }>) => {
+    async (error: AxiosError<{ message?: string; error_code?: string; errors?: Record<string, string[]> } | Blob>) => {
         const status = error.response?.status;
-        const data = error.response?.data || {};
-        const requestUrl = error.config?.url || '';
+        const rawData = error.response?.data;
+        let data: { message?: string; error_code?: string; errors?: Record<string, string[]> } = {};
 
-        if (status === 401) {
+        if (rawData instanceof Blob) {
+            if (rawData.type.includes('json') || rawData.type.includes('text')) {
+                try {
+                    const text = await rawData.text();
+                    const parsed = JSON.parse(text);
+                    if (parsed && typeof parsed === 'object') {
+                        data = parsed;
+                    }
+                } catch {
+                    // Fall back to generic message when blob body is not JSON
+                }
+            }
+        } else if (rawData && typeof rawData === 'object') {
+            data = rawData;
+        }
+
+        const requestUrl = error.config?.url || '';
+        const isLockout403 =
+            status === 403 &&
+            typeof data.error_code === 'string' &&
+            ACCOUNT_LOCKOUT_CODES.has(data.error_code);
+
+        if (status === 401 || isLockout403) {
             const hadToken = Boolean(getStoredAuthToken());
             setStoredAuthToken(null);
-            if (hadToken && !requestUrl.includes('/auth/login') && unauthorizedHandler) {
+            if (
+                hadToken &&
+                !requestUrl.includes('/auth/login') &&
+                !requestUrl.includes('/auth/me') &&
+                unauthorizedHandler
+            ) {
                 unauthorizedHandler();
             }
         }

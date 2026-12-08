@@ -44,7 +44,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         ->middleware('throttle:email-verify')
         ->name('auth.email.verify');
     Route::post('/auth/email/resend', [PublicRegistrationController::class, 'resendVerification'])
-        ->middleware('throttle:password-reset')
+        ->middleware('throttle:email-resend')
         ->name('auth.email.resend');
 
     // Public Payment Gateway Webhook Receiver (HMAC Signature Verified)
@@ -60,7 +60,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         ->middleware('throttle:password-reset')
         ->name('auth.forgot-password');
     Route::post('/auth/reset-password', [PasswordResetController::class, 'reset'])
-        ->middleware('throttle:password-reset')
+        ->middleware('throttle:password-reset-submit')
         ->name('auth.reset-password');
 
     // Protected Authenticated Endpoints
@@ -68,8 +68,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // Session, Profile, Security & Preferences Auth
         Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
-        Route::put('/auth/password', [AuthController::class, 'updatePassword'])->name('auth.password');
-        Route::put('/auth/profile', [AuthController::class, 'updateProfile'])->name('auth.profile.update');
+        Route::put('/auth/password', [AuthController::class, 'updatePassword'])
+            ->middleware('throttle:sensitive-auth')
+            ->name('auth.password');
+        Route::put('/auth/profile', [AuthController::class, 'updateProfile'])
+            ->middleware('throttle:sensitive-auth')
+            ->name('auth.profile.update');
         Route::put('/auth/preferences', [AuthController::class, 'updatePreferences'])->name('auth.preferences.update');
         Route::get('/auth/sessions', [AuthController::class, 'sessions'])->name('auth.sessions.index');
         Route::delete('/auth/sessions', [AuthController::class, 'revokeOtherSessions'])->name('auth.sessions.revoke-others');
@@ -144,7 +148,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/members/{member}/approve', [MemberController::class, 'approve'])->middleware('permission:members.manage')->name('members.approve');
         Route::post('/members/{member}/reject', [MemberController::class, 'reject'])->middleware('permission:members.manage')->name('members.reject');
         Route::post('/members/{member}/resend-verification', [MemberController::class, 'resendVerification'])
-            ->middleware(['permission:members.manage', 'throttle:password-reset'])
+            ->middleware(['permission:members.manage', 'throttle:staff-email'])
             ->name('members.resend-verification');
 
         // Circulation: Borrowing, Returning, Renewal
@@ -167,7 +171,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('/fines/{fine}/payments', [FineController::class, 'recordPayment'])->middleware('permission:fines.collect_payment')->name('fines.payments.store');
         Route::post('/fines/{fine}/online-checkout', [OnlinePaymentController::class, 'checkout'])->name('fines.online-checkout');
         Route::post('/payments/sandbox/{paymentIntent}/complete', [OnlinePaymentController::class, 'simulateSandbox'])->name('payments.sandbox.complete');
-        Route::get('/payments/{payment}/receipt', [FineController::class, 'receipt'])->name('payments.receipt');
+        Route::get('/payments/{payment}/receipt', [FineController::class, 'receipt'])
+            ->middleware('throttle:receipts')
+            ->name('payments.receipt');
         Route::post('/payments/{payment}/void', [FineController::class, 'voidPayment'])->middleware('permission:fines.void_payment')->name('payments.void');
         Route::post('/fines/{fine}/waive', [FineController::class, 'waive'])->middleware('permission:fines.waive')->name('fines.waive');
 
@@ -189,24 +195,50 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->name('reports.export');
         Route::get('/reports/{type}', [ReportController::class, 'show'])->middleware('permission:reports.view')->name('reports.show');
 
-        // Administrator-Only Governance: Users, Roles, Permissions, Settings, Audit Logs
-        Route::middleware('role:admin')->group(function (): void {
-            Route::get('/roles', [UserController::class, 'roles'])->name('roles.index');
-            Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
-            Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.permissions.update');
-            Route::get('/permissions', [RoleController::class, 'permissions'])->name('permissions.index');
-            Route::apiResource('users', UserController::class)->except(['destroy']);
-            Route::post('/users/{user}/resend-verification', [UserController::class, 'resendVerification'])
-                ->middleware('throttle:password-reset')
-                ->name('users.resend-verification');
+        // Governance: Users, Roles, Permissions, Settings, Audit Logs (Granular Dynamic RBAC)
+        Route::get('/roles', [UserController::class, 'roles'])
+            ->middleware('permission:roles.manage|users.view|users.manage')
+            ->name('roles.index');
+        Route::post('/roles', [RoleController::class, 'store'])
+            ->middleware('permission:roles.manage')
+            ->name('roles.store');
+        Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])
+            ->middleware('permission:roles.manage')
+            ->name('roles.permissions.update');
+        Route::get('/permissions', [RoleController::class, 'permissions'])
+            ->middleware('permission:roles.manage')
+            ->name('permissions.index');
+
+        Route::get('/users', [UserController::class, 'index'])
+            ->middleware('permission:users.view')
+            ->name('users.index');
+        Route::get('/users/{user}', [UserController::class, 'show'])
+            ->middleware('permission:users.view')
+            ->name('users.show');
+        Route::post('/users', [UserController::class, 'store'])
+            ->middleware('permission:users.manage')
+            ->name('users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])
+            ->middleware('permission:users.manage')
+            ->name('users.update');
+        Route::patch('/users/{user}', [UserController::class, 'update'])
+            ->middleware('permission:users.manage');
+        Route::post('/users/{user}/resend-verification', [UserController::class, 'resendVerification'])
+            ->middleware(['permission:users.manage', 'throttle:staff-email'])
+            ->name('users.resend-verification');
+
+        Route::middleware('permission:settings.manage')->group(function (): void {
             Route::get('/settings', [SystemSettingController::class, 'index'])->name('settings.index');
             Route::put('/settings', [SystemSettingController::class, 'update'])->name('settings.update');
             Route::post('/settings/reset-defaults', [SystemSettingController::class, 'resetDefaults'])->name('settings.reset-defaults');
             Route::post('/settings/test-email', [SystemSettingController::class, 'sendTestEmail'])
-                ->middleware('throttle:password-reset')
+                ->middleware('throttle:staff-email')
                 ->name('settings.test-email');
             Route::get('/settings/history', [SystemSettingController::class, 'history'])->name('settings.history');
-            Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         });
+
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])
+            ->middleware('permission:audit_logs.view')
+            ->name('audit-logs.index');
     });
 });

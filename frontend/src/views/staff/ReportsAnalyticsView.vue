@@ -165,13 +165,13 @@ onMounted(() => {
           Inspect live circulation &amp; inventory charts and export audited CSV, Excel (XLSX), or PDF reports.
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <CustomSelect
           v-model="reportType"
           :options="reportTypeOptions"
           variant="pill"
           aria-label="Report type"
-          min-width="min-w-53.75"
+          min-width="sm:min-w-53.75"
           @change="loadReport(1)"
         />
         <CustomSelect
@@ -179,7 +179,7 @@ onMounted(() => {
           :options="exportFormatOptions"
           variant="pill"
           aria-label="Export format"
-          min-width="min-w-32.5"
+          min-width="sm:min-w-32.5"
         />
         <button
           type="button"
@@ -194,8 +194,8 @@ onMounted(() => {
     </div>
 
     <!-- Visual Analytics Charts Grid -->
-    <div v-if="analyticsLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <div class="lg:col-span-2 card-editorial p-6 space-y-4">
+    <div v-if="analyticsLoading" class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <div class="xl:col-span-2 card-editorial p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <div class="space-y-2">
             <div class="h-4 w-44 rounded-full skeleton-shimmer" />
@@ -205,25 +205,25 @@ onMounted(() => {
         </div>
         <div class="h-52 w-full rounded-2xl skeleton-shimmer" />
       </div>
-      <div class="card-editorial p-6 space-y-4">
+      <div class="card-editorial p-4 sm:p-6 space-y-4">
         <div class="h-4 w-44 rounded-full skeleton-shimmer" />
         <div class="h-3 w-48 rounded-full skeleton-shimmer" />
         <div class="h-52 w-full rounded-2xl skeleton-shimmer" />
       </div>
-      <div class="lg:col-span-3 card-editorial p-6 space-y-4">
+      <div class="xl:col-span-3 card-editorial p-4 sm:p-6 space-y-4">
         <div class="h-4 w-48 rounded-full skeleton-shimmer" />
         <div class="h-36 w-full rounded-2xl skeleton-shimmer" />
       </div>
     </div>
 
-    <div v-else-if="analytics" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <div class="lg:col-span-2 card-editorial p-6">
-        <div class="flex items-center justify-between mb-3">
+    <div v-else-if="analytics" class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <div class="xl:col-span-2 card-editorial p-4 sm:p-6">
+        <div class="flex flex-wrap items-start sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="font-display text-base font-semibold text-ink">6-Month Circulation Trend</h3>
             <p class="text-xs text-ink-muted">Monthly checkouts vs. completed returns</p>
           </div>
-          <div class="rounded-full bg-lime/30 px-3 py-1 text-xs">
+          <div class="rounded-full bg-lime/30 px-3 py-1 text-xs whitespace-nowrap shrink-0">
             <span class="text-forest">Collected Fines:</span>
             <strong class="text-ink ml-1">{{ formatCurrency(analytics.finance_breakdown.collected_total) }}</strong>
           </div>
@@ -231,13 +231,13 @@ onMounted(() => {
         <LineChart title="Monthly borrowings and returns trend" :labels="trendLabels" :series="trendSeries" />
       </div>
 
-      <div class="card-editorial p-6">
+      <div class="card-editorial p-4 sm:p-6">
         <h3 class="font-display text-base font-semibold text-ink mb-1">Physical Copy Distribution</h3>
         <p class="text-xs text-ink-muted mb-4">Current inventory breakdown by copy status</p>
         <DonutChart title="Physical inventory status distribution" :slices="inventorySlices" center-label="Copies" />
       </div>
 
-      <div class="lg:col-span-3 card-editorial p-6">
+      <div class="xl:col-span-3 card-editorial p-4 sm:p-6">
         <h3 class="font-display text-base font-semibold text-ink mb-1">Most Borrowed Catalog Titles</h3>
         <p class="text-xs text-ink-muted mb-3">Top circulating titles across all recorded borrowing transactions</p>
         <BarChart
@@ -252,15 +252,15 @@ onMounted(() => {
 
     <!-- Date Range Filter Bar -->
     <div class="card-editorial p-4 flex flex-wrap items-end gap-3">
-      <div>
+      <div class="w-full sm:w-auto">
         <span class="block text-xs font-semibold text-ink-muted mb-1">From Date</span>
-        <CustomDatePicker v-model="filters.from" placeholder="Start date" aria-label="Report from date" />
+        <CustomDatePicker v-model="filters.from" placeholder="Start date" aria-label="Report from date" class="w-full sm:w-auto" />
       </div>
-      <div>
+      <div class="w-full sm:w-auto">
         <span class="block text-xs font-semibold text-ink-muted mb-1">To Date</span>
-        <CustomDatePicker v-model="filters.to" placeholder="End date" aria-label="Report to date" />
+        <CustomDatePicker v-model="filters.to" placeholder="End date" aria-label="Report to date" class="w-full sm:w-auto" />
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button" :disabled="loading" class="btn-overtake-dark inline-flex items-center gap-1.5 px-5 py-2 text-xs disabled:opacity-50" @click="loadReport(1)">
           <LoadingSpinner v-if="loading" size="xs" />
           Apply Date Filter
@@ -273,14 +273,14 @@ onMounted(() => {
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-180 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">ID</th>
-              <th class="px-4 py-3.5">Primary Record</th>
-              <th class="px-4 py-3.5">Details</th>
-              <th class="px-4 py-3.5">Timestamp</th>
-              <th class="px-4 py-3.5">Status</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">ID</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Primary Record</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Details</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Timestamp</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -310,7 +310,7 @@ onMounted(() => {
             </tr>
             <template v-else>
               <tr v-for="r in rows" :key="r.id" class="hover:bg-surface/60 transition-colors">
-                <td class="px-4 py-3 font-mono text-xs text-ink-muted">#{{ r.id }}</td>
+                <td class="px-4 py-3 font-mono text-xs text-ink-muted whitespace-nowrap">#{{ r.id }}</td>
                 <td class="px-4 py-3">
                   <div class="font-medium text-ink">
                     {{ r.copy?.book?.title || r.borrowing?.copy?.book?.title || r.book?.title || r.accession_number || 'Record' }}
@@ -330,7 +330,7 @@ onMounted(() => {
                     Copy: {{ r.copy?.accession_number }} &middot; Due: {{ formatDateTime(r.due_date) }}
                   </span>
                 </td>
-                <td class="px-4 py-3 text-xs text-ink-muted">
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">
                   {{ formatDateTime(r.borrow_date || r.assessed_at || r.created_at) }}
                 </td>
                 <td class="px-4 py-3">

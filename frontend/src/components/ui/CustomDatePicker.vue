@@ -260,7 +260,7 @@ onBeforeUnmount(() => {
       :aria-label="ariaLabel || placeholder"
       class="w-full inline-flex items-center justify-between gap-2.5 rounded-xl border border-black/14 bg-surface/50 hover:bg-white hover:border-black/30 text-left transition-all cursor-pointer focus:outline-none"
       :class="[
-        variant === 'compact' ? 'pl-3 py-2 text-xs min-w-38' : 'pl-3.5 py-2 text-sm min-w-43',
+        variant === 'compact' ? 'pl-3 py-2 text-xs min-w-0 sm:min-w-38' : 'pl-3.5 py-2 text-sm min-w-0 sm:min-w-43',
         clearable && modelValue ? 'pr-8' : variant === 'compact' ? 'pr-3' : 'pr-3.5',
         open ? 'bg-white border-ink ring-2 ring-lime/70' : '',
       ]"
@@ -306,7 +306,7 @@ onBeforeUnmount(() => {
           role="dialog"
           aria-label="Calendar date picker"
           :style="popoverStyle"
-          class="fixed rounded-3xl bg-white border border-black/10 shadow-[0_24px_56px_-14px_rgba(11,11,12,0.28)] overflow-hidden select-none"
+          class="fixed rounded-3xl bg-white border border-black/10 shadow-[0_24px_56px_-14px_rgba(11,11,12,0.28)] max-h-[calc(100dvh-24px)] overflow-y-auto custom-scrollbar select-none"
         >
           <!-- Deep Forest-Teal Editorial Header -->
           <div class="bg-forest bg-editorial-grid-dark text-white px-4 py-3.5 flex items-center justify-between gap-2">

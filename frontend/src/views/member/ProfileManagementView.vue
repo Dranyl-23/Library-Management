@@ -168,18 +168,18 @@ async function changePassword() {
     <!-- Membership Identity, Standing & Digital Library ID Hero Card -->
     <section
       v-if="member"
-      class="rounded-[26px] bg-forest text-white p-6 sm:p-7 border border-white/10 shadow-sm"
+      class="rounded-[26px] bg-forest text-white p-5 sm:p-7 border border-white/10 shadow-sm"
     >
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="space-y-3">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+        <div class="space-y-3 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-white/10 border border-white/15 px-3 py-0.5 font-mono text-xs font-bold text-lime">
+            <span class="rounded-full bg-white/10 border border-white/15 px-3 py-0.5 font-mono text-xs font-bold text-lime whitespace-nowrap">
               {{ member.member_number }}
             </span>
             <StatusBadge :status="member.membership_status" />
             <span
               v-if="authStore.user?.email_verified_at || authStore.user?.email_verified"
-              class="rounded-full bg-lime/20 text-lime px-2.5 py-0.5 text-[11px] font-semibold"
+              class="rounded-full bg-lime/20 text-lime px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap"
             >
               Email Verified
             </span>
@@ -199,7 +199,7 @@ async function changePassword() {
           <div class="pt-1">
             <button
               type="button"
-              class="btn-overtake-lime px-5 py-2 text-xs"
+              class="btn-overtake-lime px-4 sm:px-5 py-2 text-xs"
               @click="idCardOpen = true"
             >
               <span>View &amp; Print Digital Library Card &nearr;</span>
@@ -208,7 +208,7 @@ async function changePassword() {
         </div>
 
         <!-- Live Borrowing Allowance & Standing Snapshot -->
-        <dl class="grid grid-cols-3 gap-3 lg:min-w-90">
+        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 xl:min-w-90">
           <div class="rounded-2xl bg-white/8 border border-white/10 p-3.5">
             <dt class="text-[10px] font-semibold uppercase tracking-wider text-[#b7bcbc]">Active Loans</dt>
             <dd class="font-display text-xl font-bold text-lime mt-1">
@@ -237,9 +237,9 @@ async function changePassword() {
     </section>
 
     <!-- Main Row: Contact Profile + Notification Preferences & Password -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
       <!-- Profile Form -->
-      <form class="card-editorial p-6 space-y-4" @submit.prevent="updateProfile">
+      <form class="card-editorial p-4 sm:p-6 space-y-4" @submit.prevent="updateProfile">
         <div>
           <h3 class="font-display text-lg font-semibold text-ink">My Member Profile</h3>
           <p class="text-xs text-ink-muted">Update your personal contact information and sign-in email.</p>
@@ -255,6 +255,7 @@ async function changePassword() {
               required
               class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm text-ink focus:outline-none"
             />
+            <p v-if="profileErrors.first_name" class="text-xs text-rose-600 mt-1">{{ profileErrors.first_name[0] }}</p>
           </div>
           <div>
             <label for="profile-last-name" class="block text-xs font-semibold text-ink mb-1">Last Name</label>
@@ -265,6 +266,7 @@ async function changePassword() {
               required
               class="w-full rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm text-ink focus:outline-none"
             />
+            <p v-if="profileErrors.last_name" class="text-xs text-rose-600 mt-1">{{ profileErrors.last_name[0] }}</p>
           </div>
         </div>
 
@@ -309,6 +311,7 @@ async function changePassword() {
               </svg>
             </button>
           </div>
+          <p v-if="profileErrors.current_password" class="text-xs text-rose-600 mt-1">{{ profileErrors.current_password[0] }}</p>
           <p class="text-[11px] text-ink-muted">
             Changing your email will send a fresh verification link and require you to sign in again after verifying.
           </p>
@@ -355,7 +358,7 @@ async function changePassword() {
       <!-- Right Column: Email Preferences + Password -->
       <div class="space-y-6">
         <!-- Email Notification Preferences Card -->
-        <div class="card-editorial p-6 space-y-4">
+        <div class="card-editorial p-4 sm:p-6 space-y-4">
           <div>
             <h3 class="font-display text-lg font-semibold text-ink">Email Notification Preferences</h3>
             <p class="text-xs text-ink-muted">
@@ -429,7 +432,7 @@ async function changePassword() {
 
             <div class="rounded-2xl bg-surface/40 border border-dashed border-black/10 p-3 flex items-center justify-between gap-3 text-xs">
               <span class="text-ink-muted">Account security, verification &amp; overdue notices</span>
-              <span class="rounded-full bg-ink/8 text-ink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
+              <span class="rounded-full bg-ink/8 text-ink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
                 Always On
               </span>
             </div>
@@ -447,7 +450,7 @@ async function changePassword() {
         </div>
 
         <!-- Password Form -->
-        <form class="card-editorial p-6 space-y-4" @submit.prevent="changePassword">
+        <form class="card-editorial p-4 sm:p-6 space-y-4" @submit.prevent="changePassword">
           <div>
             <h3 class="font-display text-lg font-semibold text-ink">Change Account Password</h3>
             <p class="text-xs text-ink-muted">Use a strong password of at least 8 characters. Other sessions will be signed out.</p>

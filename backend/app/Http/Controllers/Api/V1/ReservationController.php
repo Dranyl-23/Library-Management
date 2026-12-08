@@ -28,7 +28,7 @@ class ReservationController extends Controller
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
         $user = $request->user();
 
-        $query = Reservation::query()->with(['member.user:id,email,status', 'book', 'fulfilledCopy']);
+        $query = Reservation::query()->with(['member.user:id,email,status,email_verified_at', 'book', 'fulfilledCopy']);
 
         if (! $user || ! $user->hasPermission('reservations.view_all')) {
             $user?->loadMissing('member');
@@ -65,6 +65,7 @@ class ReservationController extends Controller
             }
             $memberId = $user->member?->id;
         } else {
+            $user->loadMissing('member');
             $memberId = $validated['member_id'] ?? $user->member?->id;
         }
 

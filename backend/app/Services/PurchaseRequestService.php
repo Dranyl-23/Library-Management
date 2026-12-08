@@ -33,7 +33,7 @@ class PurchaseRequestService
                 'member_id' => $requester->member?->id,
                 'title' => $data['title'],
                 'author' => $data['author'] ?? null,
-                'isbn' => $data['isbn'] ?? null,
+                'isbn' => isset($data['isbn']) ? $this->catalogService->normalizeIsbn((string) $data['isbn']) : null,
                 'publisher' => $data['publisher'] ?? null,
                 'publication_year' => $data['publication_year'] ?? null,
                 'estimated_price' => isset($data['estimated_price']) ? number_format((float) $data['estimated_price'], 2, '.', '') : null,
@@ -118,7 +118,7 @@ class PurchaseRequestService
                     $authorIds[] = $author->id;
                 }
 
-                $isbn = $locked->isbn;
+                $isbn = $locked->isbn ? $this->catalogService->normalizeIsbn($locked->isbn) : null;
                 if ($isbn && Book::where('isbn', $isbn)->exists()) {
                     $isbn = null;
                 }

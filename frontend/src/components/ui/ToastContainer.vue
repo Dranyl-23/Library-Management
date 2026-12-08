@@ -6,7 +6,7 @@ const toastStore = useToastStore();
 
 <template>
   <div
-    class="fixed bottom-5 right-5 z-60 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] sm:w-full pointer-events-none"
+    class="fixed bottom-4 sm:bottom-5 right-4 sm:right-5 z-60 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] sm:w-full pointer-events-none"
     aria-live="polite"
   >
     <TransitionGroup

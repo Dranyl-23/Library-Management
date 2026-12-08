@@ -276,7 +276,10 @@ async function saveSettings() {
     .filter((key) => key in values)
     .map((key) => ({
       setting_key: key,
-      value: values[key],
+      value:
+        key === 'currency_code' && typeof values[key] === 'string'
+          ? values[key].trim().toUpperCase()
+          : values[key],
     }));
 
   try {
@@ -367,7 +370,7 @@ onMounted(loadSettings);
           <h2 class="font-display text-2xl font-semibold text-ink">Institutional System Settings</h2>
           <span
             v-if="hasUnsavedChanges"
-            class="rounded-full bg-amber-100 text-amber-900 border border-amber-200 px-3 py-0.5 text-[11px] font-bold"
+            class="rounded-full bg-amber-100 text-amber-900 border border-amber-200 px-3 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0"
           >
             Unsaved Changes
           </span>
@@ -388,7 +391,7 @@ onMounted(loadSettings);
         </button>
         <button
           type="button"
-          class="rounded-full border border-black/14 bg-white hover:bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors cursor-pointer"
+          class="rounded-full border border-black/14 bg-white hover:bg-surface px-4 py-2 text-xs font-semibold text-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           @click="resetDialogOpen = true"
         >
           Reset to Defaults
@@ -407,7 +410,7 @@ onMounted(loadSettings);
 
     <!-- Loading Skeleton -->
     <div v-if="loading" class="space-y-6">
-      <div v-for="card in 3" :key="card" class="card-editorial p-6 space-y-4">
+      <div v-for="card in 3" :key="card" class="card-editorial p-4 sm:p-6 space-y-4">
         <div class="h-5 w-56 rounded-full skeleton-shimmer" />
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div v-for="n in 4" :key="n" class="h-16 rounded-2xl skeleton-shimmer" />
@@ -426,7 +429,7 @@ onMounted(loadSettings);
 
     <form v-else class="space-y-6" @submit.prevent="saveSettings">
       <!-- 1. Institutional Profile -->
-      <section class="card-editorial p-6 space-y-5">
+      <section class="card-editorial p-4 sm:p-6 space-y-5">
         <div class="border-b border-black/6 pb-4">
           <h3 class="font-display text-lg font-semibold text-ink">Institutional Profile &amp; Public Branding</h3>
           <p class="text-xs text-ink-muted mt-0.5">
@@ -457,7 +460,7 @@ onMounted(loadSettings);
       </section>
 
       <!-- 2. Circulation & Fine Policies + Live Fine Calculator -->
-      <section class="card-editorial p-6 space-y-5">
+      <section class="card-editorial p-4 sm:p-6 space-y-5">
         <div class="border-b border-black/6 pb-4">
           <h3 class="font-display text-lg font-semibold text-ink">Circulation, Renewal &amp; Fine Policies</h3>
           <p class="text-xs text-ink-muted mt-0.5">
@@ -465,7 +468,7 @@ onMounted(loadSettings);
           </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           <div v-for="field in CIRCULATION_FIELDS" :key="field.key">
             <label :for="`setting-${field.key}`" class="block text-xs font-semibold text-ink mb-1">
               {{ field.label }}
@@ -488,7 +491,7 @@ onMounted(loadSettings);
       </section>
 
       <!-- 3. Reservations, Reminders & Public Self-Registration -->
-      <section class="card-editorial p-6 space-y-5">
+      <section class="card-editorial p-4 sm:p-6 space-y-5">
         <div class="border-b border-black/6 pb-4">
           <h3 class="font-display text-lg font-semibold text-ink">Reservations, Reminders &amp; Enrollment</h3>
           <p class="text-xs text-ink-muted mt-0.5">
@@ -496,7 +499,7 @@ onMounted(loadSettings);
           </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div v-for="field in RESERVATION_AND_REMINDER_FIELDS" :key="field.key">
             <label :for="`setting-${field.key}`" class="block text-xs font-semibold text-ink mb-1">
               {{ field.label }}
@@ -518,11 +521,11 @@ onMounted(loadSettings);
 
         <!-- Allow Public Self-Registration Toggle -->
         <div class="rounded-2xl border border-black/8 bg-surface/65 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-semibold text-ink">Allow Public Self-Registration</span>
               <span
-                class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
                 :class="values.allow_public_registration ? 'bg-lime/45 text-forest' : 'bg-amber-100 text-amber-900'"
               >
                 {{ values.allow_public_registration ? 'Open' : 'Staff Only' }}
@@ -565,7 +568,7 @@ onMounted(loadSettings);
     <!-- 4. Email Delivery Diagnostics & Recent Policy Change History -->
     <div v-if="!loading && !loadError" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
       <!-- Mail Diagnostics Card -->
-      <section class="xl:col-span-5 card-editorial p-6 space-y-4">
+      <section class="xl:col-span-5 card-editorial p-4 sm:p-6 space-y-4">
         <div>
           <h3 class="font-display text-lg font-semibold text-ink">Email Transport Diagnostics</h3>
           <p class="text-xs text-ink-muted mt-0.5">
@@ -573,12 +576,12 @@ onMounted(loadSettings);
           </p>
         </div>
 
-        <dl class="grid grid-cols-2 gap-3 text-xs">
-          <div class="rounded-2xl bg-surface p-3.5">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-2xl bg-surface p-3.5 min-w-0">
             <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Active Driver</dt>
             <dd class="font-mono font-bold text-ink mt-1 uppercase">{{ mailMeta.mail_mailer || 'log' }}</dd>
           </div>
-          <div class="rounded-2xl bg-surface p-3.5">
+          <div class="rounded-2xl bg-surface p-3.5 min-w-0">
             <dt class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Sender Identity</dt>
             <dd class="font-semibold text-ink mt-1 truncate" :title="mailMeta.mail_from_address">
               {{ mailMeta.mail_from_address || 'Not configured' }}
@@ -586,31 +589,31 @@ onMounted(loadSettings);
           </div>
         </dl>
 
-        <div class="space-y-2 pt-1">
+        <form class="space-y-2 pt-1" @submit.prevent="handleSendTestEmail">
           <label for="diagnostic-email-input" class="block text-xs font-semibold text-ink">Recipient Email</label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input
               id="diagnostic-email-input"
               v-model="testEmailRecipient"
               type="email"
+              required
               placeholder="admin@example.com"
-              class="flex-1 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm text-ink focus:outline-none"
+              class="min-w-0 flex-1 rounded-xl border border-black/14 bg-surface/50 focus:bg-white focus:border-ink px-3.5 py-2 text-sm text-ink focus:outline-none"
             />
             <button
-              type="button"
+              type="submit"
               :disabled="sendingTestEmail"
               class="btn-overtake-dark inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs shrink-0 disabled:opacity-50"
-              @click="handleSendTestEmail"
             >
               <LoadingSpinner v-if="sendingTestEmail" size="xs" />
               <span>{{ sendingTestEmail ? 'Sending...' : 'Send Test Email' }}</span>
             </button>
           </div>
-        </div>
+        </form>
       </section>
 
       <!-- Recent Settings Change History -->
-      <section class="xl:col-span-7 card-editorial p-6">
+      <section class="xl:col-span-7 card-editorial p-4 sm:p-6">
         <div class="mb-4">
           <h3 class="font-display text-lg font-semibold text-ink">Recent Policy Change History</h3>
           <p class="text-xs text-ink-muted mt-0.5">
@@ -634,7 +637,7 @@ onMounted(loadSettings);
             <div class="min-w-0">
               <div class="text-xs font-semibold text-ink">
                 {{ item.actor?.name || 'System' }}
-                <span class="text-ink-muted font-normal">({{ item.actor?.email || 'system' }})</span>
+                <span class="text-ink-muted font-normal break-all">({{ item.actor?.email || 'system' }})</span>
               </div>
               <p class="text-xs text-ink-muted mt-0.5 wrap-break-word">
                 {{ summarizeHistoryChanges(item) }}

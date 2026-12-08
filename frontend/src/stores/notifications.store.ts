@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import type { AppNotification } from '@/types/library';
 
 export const useNotificationsStore = defineStore('notifications', () => {
@@ -10,9 +11,12 @@ export const useNotificationsStore = defineStore('notifications', () => {
     const markingAll = ref(false);
 
     async function fetchRecent(limit = 10): Promise<void> {
+        const authStore = useAuthStore();
+        const version = authStore.sessionVersion;
         loading.value = true;
         try {
             const res = await libraryApi.getNotifications({ per_page: limit });
+            if (version !== authStore.sessionVersion || !authStore.isAuthenticated) return;
             recentItems.value = res.data || [];
             unreadCount.value = res.unread_count ?? 0;
         } finally {

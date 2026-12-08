@@ -298,12 +298,14 @@ test('online payment gateway enforces HMAC signature verification, idempotency, 
         'HTTP_X_PAYMENT_SIGNATURE' => 'tampered-signature',
     ], $rawPayload)->assertUnauthorized();
 
-    // Valid HMAC-SHA256 webhook settles fine atomically
-    $validSig = app(SandboxPaymentGateway::class)->signPayload($rawPayload);
+    // Valid timestamped HMAC-SHA256 webhook settles fine atomically
+    $webhookTs = (string) now()->timestamp;
+    $validSig = app(SandboxPaymentGateway::class)->signPayload($rawPayload, $webhookTs);
     $webhookRes = $this->call('POST', '/api/v1/webhooks/payments/sandbox', [], [], [], [
         'CONTENT_TYPE' => 'application/json',
         'HTTP_ACCEPT' => 'application/json',
         'HTTP_X_PAYMENT_SIGNATURE' => $validSig,
+        'HTTP_X_PAYMENT_TIMESTAMP' => $webhookTs,
     ], $rawPayload);
 
     $webhookRes->assertOk()->assertJsonPath('data.status', PaymentIntentStatus::Completed->value);
@@ -315,6 +317,7 @@ test('online payment gateway enforces HMAC signature verification, idempotency, 
         'CONTENT_TYPE' => 'application/json',
         'HTTP_ACCEPT' => 'application/json',
         'HTTP_X_PAYMENT_SIGNATURE' => $validSig,
+        'HTTP_X_PAYMENT_TIMESTAMP' => $webhookTs,
     ], $rawPayload)->assertOk();
     expect(Payment::where('fine_id', $fine->id)->count())->toBe(1);
 

@@ -31,7 +31,7 @@ class BorrowingController extends Controller
         $user = $request->user();
 
         $query = Borrowing::query()
-            ->with(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines.payments']);
+            ->with(['member.user:id,email,status,email_verified_at', 'copy.book', 'returnRecord', 'fines.payments']);
 
         if (! $user || ! $user->hasPermission('circulation.view_all')) {
             $user?->loadMissing('member');
@@ -110,7 +110,7 @@ class BorrowingController extends Controller
     {
         Gate::authorize('view', $borrowing);
 
-        return new BorrowingResource($borrowing->load(['member.user:id,email,status', 'copy.book', 'returnRecord', 'fines.payments']));
+        return new BorrowingResource($borrowing->load(['member.user:id,email,status,email_verified_at', 'copy.book', 'returnRecord', 'fines.payments']));
     }
 
     public function returnCopy(ReturnBorrowingRequest $request, Borrowing $borrowing): ReturnRecordResource

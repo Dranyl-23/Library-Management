@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import { libraryApi } from '@/services/api/library.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useToastStore } from '@/stores/toast.store';
 import { useFormatters } from '@/composables/useFormatters';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
@@ -11,6 +12,7 @@ import TableSkeletonRows from '@/components/ui/TableSkeletonRows.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue';
 
+const authStore = useAuthStore();
 const toastStore = useToastStore();
 const { formatDateTime } = useFormatters();
 
@@ -97,23 +99,23 @@ onMounted(() => loadReservations(1));
         variant="pill"
         align="right"
         aria-label="Filter reservations by status"
-        min-width="min-w-42.5"
-        class="self-start sm:self-auto"
+        min-width="sm:min-w-42.5"
+        class="w-full sm:w-auto sm:self-auto"
         @change="loadReservations(1)"
       />
     </div>
 
     <div class="card-editorial overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+        <table class="w-full min-w-210 text-left border-collapse text-sm">
           <thead>
             <tr class="border-b border-black/[0.07] bg-[#fafafa] text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <th class="px-4 py-3.5">Queue #</th>
-              <th class="px-4 py-3.5">Member</th>
-              <th class="px-4 py-3.5">Book Title &amp; Held Copy</th>
-              <th class="px-4 py-3.5">Reserved / Hold Expiry</th>
-              <th class="px-4 py-3.5">Status</th>
-              <th class="px-4 py-3.5 text-right">Actions</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Queue #</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Member</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Book Title &amp; Held Copy</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Reserved / Hold Expiry</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/6">
@@ -143,7 +145,7 @@ onMounted(() => loadReservations(1));
             </tr>
             <template v-else>
               <tr v-for="r in reservations" :key="r.id" class="hover:bg-surface/60 transition-colors">
-                <td class="px-4 py-3 font-display font-bold text-ink">#{{ r.queue_position }}</td>
+                <td class="px-4 py-3 font-display font-bold text-ink whitespace-nowrap">#{{ r.queue_position }}</td>
                 <td class="px-4 py-3">
                   <div class="font-semibold text-ink">{{ r.member?.full_name }}</div>
                   <div class="text-xs font-mono text-ink-muted">{{ r.member?.member_number }}</div>
@@ -154,13 +156,13 @@ onMounted(() => loadReservations(1));
                     Held Copy: {{ r.fulfilled_copy.accession_number }}
                   </div>
                 </td>
-                <td class="px-4 py-3 text-xs text-ink-muted">
+                <td class="px-4 py-3 text-xs text-ink-muted whitespace-nowrap">
                   <div>Placed: {{ formatDateTime(r.reservation_date) }}</div>
                   <div v-if="r.expires_at" class="text-amber-700 font-medium">Expires: {{ formatDateTime(r.expires_at) }}</div>
                 </td>
                 <td class="px-4 py-3"><StatusBadge :status="r.status" /></td>
                 <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                  <template v-if="r.status === 'pending' || r.status === 'ready_for_pickup'">
+                  <template v-if="authStore.hasPermission('reservations.manage') && (r.status === 'pending' || r.status === 'ready_for_pickup')">
                     <button
                       type="button"
                       :disabled="fulfillingId === r.id"
@@ -172,7 +174,7 @@ onMounted(() => loadReservations(1));
                     </button>
                     <button
                       type="button"
-                      class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold cursor-pointer"
+                      class="rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-1 text-xs font-semibold whitespace-nowrap cursor-pointer"
                       @click="requestCancel(r)"
                     >
                       Cancel

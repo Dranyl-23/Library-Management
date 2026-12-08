@@ -3,8 +3,10 @@
 namespace App\Notifications;
 
 use App\Enums\PurchaseRequestStatus;
+use App\Enums\RoleSlug;
 use App\Mail\FolioMailMessage;
 use App\Models\PurchaseRequest;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -52,9 +54,22 @@ class PurchaseRequestStatusNotification extends Notification implements ShouldQu
             $mail->callout('Library Notes', $this->purchaseRequest->review_notes);
         }
 
+        $portalPath = '/member/requests';
+        if ($notifiable instanceof User) {
+            $roleSlug = $notifiable->relationLoaded('role')
+                ? $notifiable->role?->slug
+                : ($notifiable->exists ? $notifiable->role()->value('slug') : null);
+
+            if ($roleSlug === RoleSlug::Admin->value) {
+                $portalPath = '/admin/acquisitions';
+            } elseif ($roleSlug !== null && $roleSlug !== RoleSlug::Member->value) {
+                $portalPath = '/librarian/acquisitions';
+            }
+        }
+
         return $mail->action(
             'View Purchase Requests',
-            rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').'/member/requests'
+            rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/').$portalPath
         );
     }
 
@@ -66,6 +81,7 @@ class PurchaseRequestStatusNotification extends Notification implements ShouldQu
         $statusLabel = ucfirst($this->purchaseRequest->status->value);
 
         return [
+            'category' => 'purchase_request_updated',
             'type' => 'purchase_request_updated',
             'title' => "Purchase Request {$statusLabel}",
             'message' => "Your request for \"{$this->purchaseRequest->title}\" is now {$statusLabel}."

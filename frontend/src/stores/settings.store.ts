@@ -13,6 +13,9 @@ export const useSettingsStore = defineStore('settings', () => {
     const policies = computed(() => publicData.value?.policies || null);
     const libraryInfo = computed(() => publicData.value?.library || null);
     const publicStats = computed(() => publicData.value?.stats || null);
+    const allowPublicRegistration = computed(
+        () => publicData.value?.policies.allow_public_registration !== false
+    );
 
     async function loadPublicPolicies(force = false): Promise<void> {
         if ((loaded.value || loading.value) && !force) return;
@@ -71,6 +74,7 @@ export const useSettingsStore = defineStore('settings', () => {
         policies,
         libraryInfo,
         publicStats,
+        allowPublicRegistration,
         loadPublicPolicies,
         setCurrency,
     };
