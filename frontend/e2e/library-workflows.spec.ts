@@ -21,7 +21,9 @@ test.describe('Folio Critical Role-Based E2E Workflows', () => {
         await expect(page).toHaveURL(/\/forgot-password/);
         await page.getByLabel('Email Address').fill('member@library.local');
         await page.getByRole('button', { name: /send password reset link/i }).click();
-        await expect(page.getByRole('status')).toContainText(/password reset link has been sent/i);
+        await expect(
+            page.getByRole('status').filter({ hasText: /password reset link has been sent/i })
+        ).toBeVisible();
 
         // 404 page
         await page.goto('/nonexistent-route-check');
@@ -186,6 +188,8 @@ test.describe('Folio Critical Role-Based E2E Workflows', () => {
         await page.locator('#reg-password-confirm').fill('SecurePass123!');
         await page.locator('#reg-address').fill('Manila, Philippines');
         await page.getByRole('button', { name: /submit membership application/i }).click();
-        await expect(page.getByRole('status')).toContainText(/application submitted successfully/i);
+        await expect(
+            page.getByRole('status').filter({ hasText: /application submitted successfully/i })
+        ).toBeVisible();
     });
 });
